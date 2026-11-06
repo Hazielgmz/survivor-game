@@ -1,0 +1,61 @@
+using System;
+using UnityEngine;
+
+public class Health : MonoBehaviour
+{
+    [SerializeField] private float current = 100f;
+    [SerializeField, Min(0f)] private float max = 100f;
+    private bool initialized;
+
+    public float Current => current;
+    public float Max => max;
+    public bool IsDead => current <= 0f;
+    public event Action<float, float> OnHealthChanged;
+    public event Action OnDied;
+
+    private void Awake()
+    {
+        if (!initialized) Initialize(max);
+    }
+
+    public void Initialize(float nuevoMax)
+    {
+        initialized = true;
+        max = Mathf.Max(0f, nuevoMax);
+        current = max;
+        OnHealthChanged?.Invoke(current, max);
+    }
+
+    public void SetMax(float nuevoMax, bool curarLaDiferencia)
+    {
+        if (!initialized) { Initialize(nuevoMax); return; }
+        float previousMax = max;
+        bool wasDead = IsDead;
+        max = Mathf.Max(0f, nuevoMax);
+        float extra = curarLaDiferencia && !wasDead ? Mathf.Max(0f, max - previousMax) : 0f;
+        current = Mathf.Clamp(current + extra, 0f, max);
+        OnHealthChanged?.Invoke(current, max);
+        if (!wasDead && IsDead) OnDied?.Invoke();
+    }
+
+    public void TakeDamage(float amount)
+    {
+        if (IsDead || amount <= 0f) return;
+        current = Mathf.Clamp(current - amount, 0f, max);
+        OnHealthChanged?.Invoke(current, max);
+        if (IsDead) OnDied?.Invoke();
+    }
+
+    public void Heal(float amount)
+    {
+        if (IsDead || amount <= 0f || current >= max) return;
+        current = Mathf.Clamp(current + amount, 0f, max);
+        OnHealthChanged?.Invoke(current, max);
+    }
+
+    [ContextMenu("Probar daño 10")]
+    private void TestDamage() => TakeDamage(10f);
+
+    [ContextMenu("Probar curar 10")]
+    private void TestHeal() => Heal(10f);
+}

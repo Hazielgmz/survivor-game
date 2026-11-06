@@ -268,6 +268,9 @@ GameObject:
   - component: {fileID: 1903696253781475056}
   - component: {fileID: 7321593918695717370}
   - component: {fileID: 7593776419037439433}
+  - component: {fileID: 7013749751186663799}
+  - component: {fileID: 4910540218365415318}
+  - component: {fileID: 8478928775077173151}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -345,3 +348,47 @@ MonoBehaviour:
   jumpHeight: 1.8
   gravity: 25
   maxJumps: 1
+--- !u!114 &7013749751186663799
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6026115487971672500}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b00200746b9846d4953b6081a5a8132, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Health
+  current: 100
+  max: 100
+--- !u!114 &4910540218365415318
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6026115487971672500}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd40cdcbafff548d5be152a32941a1c6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerStats
+  characterData: {fileID: 11400000, guid: 1db62e91b258b452eb476e142bc9e059, type: 2}
+  modifiers: []
+--- !u!114 &8478928775077173151
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6026115487971672500}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01f5748305491482ea00c9b7932495e4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerExperience
+  currentXp: 0
+  level: 1
+  baseXp: 10
+  incremento: 5
