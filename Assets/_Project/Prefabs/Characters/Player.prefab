@@ -271,6 +271,7 @@ GameObject:
   - component: {fileID: 7013749751186663799}
   - component: {fileID: 4910540218365415318}
   - component: {fileID: 8478928775077173151}
+  - component: {fileID: 1061592774072125180}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -392,3 +393,18 @@ MonoBehaviour:
   level: 1
   baseXp: 10
   incremento: 5
+--- !u!114 &1061592774072125180
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6026115487971672500}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b92baeda540241b8b42033b4906c568, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerInventory
+  maxPowers: 3
+  powers: []
+  items: []

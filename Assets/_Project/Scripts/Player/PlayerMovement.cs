@@ -35,7 +35,7 @@ public class PlayerMovement : MonoBehaviour
             verticalSpeed = -2f;
         }
         Vector3 movement = Vector3.zero;
-        if (!IsDead)
+        if (!IsDead && !PauseManager.IsPaused)
         {
             // Input clásico, habilitado por la configuración Ambos.
             Vector2 input = Vector2.ClampMagnitude(new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical")), 1f);

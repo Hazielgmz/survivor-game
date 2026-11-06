@@ -56,7 +56,7 @@ public class CameraFollow : MonoBehaviour
     private void Update()
     {
         if (target == null) return;
-        HandleInput();
+        if (!PauseManager.IsPaused) HandleInput();
     }
 
     private void LateUpdate()
@@ -99,16 +99,16 @@ public class CameraFollow : MonoBehaviour
         // Órbita: mouse a la derecha gira la vista a la derecha; arriba mira hacia arriba.
         if (!holdRightMouseToRotate || rightHeld)
         {
-            yaw += look.x * rotationSpeed;
+            yaw += look.x * rotationSpeed * GameSettings.CameraSensitivity;
             float vertical = invertVertical ? look.y : -look.y;
-            pitch = Mathf.Clamp(pitch + vertical * rotationSpeed, minPitch, maxPitch);
+            pitch = Mathf.Clamp(pitch + vertical * rotationSpeed * GameSettings.CameraSensitivity, minPitch, maxPitch);
         }
 
         // Zoom: rueda hacia adelante acerca, hacia atrás aleja.
         if (Mathf.Abs(scroll) > 0.001f)
         {
             float dir = invertZoom ? 1f : -1f;
-            distance = Mathf.Clamp(distance + dir * scroll * zoomSpeed, minDistance, maxDistance);
+            distance = Mathf.Clamp(distance + dir * scroll * zoomSpeed * GameSettings.ZoomSpeed, minDistance, maxDistance);
         }
     }
 
