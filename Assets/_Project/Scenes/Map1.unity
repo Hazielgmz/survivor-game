@@ -621,6 +621,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 434036948}
+  - component: {fileID: 434036949}
   m_Layer: 0
   m_Name: Enimies
   m_TagString: Untagged
@@ -643,6 +644,29 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &434036949
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 434036947}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f35f18cb5eedfe4e99389b4761b6c3b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GolemSpawner
+  golemPrefabs:
+  - {fileID: 4322094917268319847, guid: c7f2efcf7de02dd46ada1d2c5db21dba, type: 3}
+  - {fileID: 7287709561138306878, guid: 24129c5a0b872d14ba858cdf70b7d408, type: 3}
+  - {fileID: 5126292304128341915, guid: d8edf8fa14a7bed4aafcc13fb40a5b2c, type: 3}
+  enemyContainer: {fileID: 434036948}
+  runStats: {fileID: 1993115651}
+  initialInterval: 8
+  finalInterval: 1.8
+  maximumAlive: 35
+  minimumSpawnRadius: 15
+  maximumSpawnRadius: 22
 --- !u!1 &462864655
 GameObject:
   m_ObjectHideFlags: 0
