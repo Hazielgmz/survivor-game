@@ -9,6 +9,7 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private int maxJumps = 1;
     private CharacterController controller;
     private PlayerAnimationDriver animationDriver;
+    private PlayerStats stats;
     private Transform cameraTransform;
     private float verticalSpeed;
     private int jumpsUsed;
@@ -22,6 +23,7 @@ public class PlayerMovement : MonoBehaviour
     {
         controller = GetComponent<CharacterController>();
         animationDriver = GetComponent<PlayerAnimationDriver>();
+        stats = GetComponent<PlayerStats>();
     }
 
     private void Update()
@@ -33,7 +35,7 @@ public class PlayerMovement : MonoBehaviour
             verticalSpeed = -2f;
         }
         Vector3 movement = Vector3.zero;
-        if (!IsDead)
+        if (!IsDead && !PauseManager.IsPaused)
         {
             // Input clásico, habilitado por la configuración Ambos.
             Vector2 input = Vector2.ClampMagnitude(new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical")), 1f);
@@ -41,7 +43,7 @@ public class PlayerMovement : MonoBehaviour
             {
                 Vector3 forward = Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up).normalized;
                 Vector3 right = Vector3.ProjectOnPlane(cameraTransform.right, Vector3.up).normalized;
-                movement = Vector3.ClampMagnitude(forward * input.y + right * input.x, 1f) * speed;
+                movement = Vector3.ClampMagnitude(forward * input.y + right * input.x, 1f) * (stats != null ? stats.Get(StatType.MoveSpeed) : speed);
             }
             if (Input.GetKeyDown(KeyCode.Space)) TryJump();
         }
