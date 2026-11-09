@@ -14,6 +14,7 @@ public class PlayerStats : MonoBehaviour
     private bool initialized;
 
     public event Action OnStatsChanged;
+    public CharacterData CharacterData => characterData;
 
     private void Awake()
     {

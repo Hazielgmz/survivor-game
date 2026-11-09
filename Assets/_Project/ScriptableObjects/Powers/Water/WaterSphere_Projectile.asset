@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea61b04278008434d99a81e47093d296, type: 3}
+  m_Name: WaterSphere_Projectile
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectileData
+  frames:
+  - {fileID: 351682197, guid: c1ee9412e534f4da4b26fe6ec1ff5347, type: 3}
+  - {fileID: 71396584, guid: c1ee9412e534f4da4b26fe6ec1ff5347, type: 3}
+  - {fileID: 90166338, guid: c1ee9412e534f4da4b26fe6ec1ff5347, type: 3}
+  - {fileID: 1833425965, guid: c1ee9412e534f4da4b26fe6ec1ff5347, type: 3}
+  - {fileID: -1180024739, guid: c1ee9412e534f4da4b26fe6ec1ff5347, type: 3}
+  - {fileID: 1738213019, guid: c1ee9412e534f4da4b26fe6ec1ff5347, type: 3}
+  framesPerSecond: 12
+  visualScale: 1
+  rotateToDirection: 1
+  artFacingDegrees: 0
+  movement: 0
+  speed: 12
+  lifetime: 3
+  hitRadius: 0.4
+  homingTurnRate: 180
+  explosionRadius: 0
+  explosionDamageMultiplier: 0.5

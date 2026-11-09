@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c4de53fa271514cc693ea9849ffee07d, type: 3}
   m_Name: MaleAdventurer
   m_EditorClassIdentifier: Assembly-CSharp::CharacterData
+  element: {fileID: 11400000, guid: b3674c8cd203e46348f34421d6d8c57d, type: 2}
+  startingPower: {fileID: 11400000, guid: 1f8c69f11eee6481b9b0ddfdf9377078, type: 2}
   displayName: MaleAdventurer
   baseStats:
     MaxHealth: 100
