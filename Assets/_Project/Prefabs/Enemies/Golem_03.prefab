@@ -138,7 +138,7 @@ GameObject:
   - component: {fileID: 6286449391626540774}
   - component: {fileID: 4639187150919687194}
   - component: {fileID: 6465457088951807680}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Golem_03
   m_TagString: Untagged
   m_Icon: {fileID: 0}

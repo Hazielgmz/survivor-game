@@ -42,6 +42,8 @@ public struct StatBlock
 [CreateAssetMenu(fileName = "Character", menuName = "Data/Character")]
 public class CharacterData : ScriptableObject
 {
+    public ElementData element;
+    public PowerData startingPower;
     public string displayName = "MaleAdventurer";
     public StatBlock baseStats = StatBlock.Default;
 }
