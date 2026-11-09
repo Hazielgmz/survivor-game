@@ -14,7 +14,9 @@ Este archivo describe cómo está organizado el proyecto. Léelo completo antes 
 8. Enemigos, proyectiles, pickups y efectos se crean y reciclan con un pool (`PoolManager`). No uses `Instantiate` y `Destroy` para ellos en tiempo de juego.
 9. No cambies el material por defecto de los SpriteRenderer.
 10. No decidas por tu cuenta nada de la sección "Decisiones abiertas": si la tarea lo toca, pregunta antes.
-11. Si algo no está contemplado aquí, pregunta antes de improvisar.
+11. Los poderes se hacen por mecánica (proyectil, zona, órbita, impacto directo...) y se diferencian con datos (`PowerData`, `ProjectileData`, `ElementData`). No crees un script nuevo por cada poder ni dupliques lógica.
+12. Todo lo que recibe daño implementa `IDamageable`. Los poderes dependen solo de esa interfaz, no de la clase concreta del enemigo.
+13. Si algo no está contemplado aquí, pregunta antes de improvisar.
 
 ## El juego
 
@@ -24,14 +26,23 @@ Survivors-like 3D (estilo Megabonk) hecho en Unity con URP. Es un enfoque 2.5D: 
 - Mapas: Map1, Map2 y BossFinal.
 - Hay un solo personaje jugable por ahora (MaleAdventurer), pero el diseño debe permitir agregar más sin reescribir scripts.
 - No está definido cuántos tipos de enemigos habrá: el diseño debe permitir agregarlos solo con datos y un prefab.
+- Hay tres elementos por ahora: Fuego, Agua y Rayo. Cada personaje controla un elemento y sus poderes son de ese elemento. MaleAdventurer controla el Agua y su poder inicial es la Esfera de agua.
 
 ### Reglas de la partida (decididas)
 
 - Una partida recorre los mapas en secuencia (Map1, Map2, BossFinal). Lo que el jugador consigue (poderes, niveles de cada poder y objetos de stats) se conserva al pasar al siguiente mapa o fase.
-- La partida empieza con 1 poder.
-- Al subir de nivel el juego se pausa y abre un menú con 3 opciones de mejora de poderes. Las 3 opciones se eligen al azar entre: subir de nivel un poder que el jugador ya tiene y poderes nuevos que todavía no tiene. Los poderes elegidos se conservan.
+- La partida empieza con 1 poder, el poder inicial de su personaje. El jugador puede tener como máximo 3 poderes a la vez.
+- Al subir de nivel el juego se pausa y abre un menú con 3 opciones de mejora de poderes. Las 3 opciones se eligen al azar entre: subir de nivel un poder que el jugador ya tiene (si no está en nivel 10) y poderes nuevos de su elemento que todavía no tiene. Con los 3 espacios ocupados, solo se ofrecen mejoras de los poderes que ya tiene. Los poderes elegidos se conservan.
 - Cada poder sube como máximo hasta el nivel 10.
 - Hay objetos repartidos por el mapa que mejoran las estadísticas del jugador (vida, velocidad, daño, etc.). No aparecen en el menú de subir de nivel: se consiguen en el mapa.
+- Los objetos se acumulan, con un límite que se define objeto por objeto (campo `maxStacks` de cada `ItemData`; no depende de la rareza). Al llegar al límite, la UI muestra "MAX" y el jugador ya no puede conseguir más copias de ese objeto.
+- Cada mapa tiene una cuenta regresiva (10:00 por defecto, editable por escena). Al llegar a cero se dispara un evento y las oleadas siguientes traen enemigos más fuertes y en mucha mayor cantidad.
+- Los monstruos eliminados dan dinero, que se muestra en el HUD.
+- La pausa se abre con Esc. Muestra el inventario del jugador (3 espacios de poderes y una cuadrícula de objetos) a la izquierda, el título y los botones (Continuar, Opciones, Reiniciar, Salir al menú) al centro y las estadísticas a la derecha. Reiniciar vuelve a empezar la partida completa desde Map1.
+- Los elementos son por ahora solo identidad (nombre, color, icono). Los efectos de estado (quemar, ralentizar, aturdir...) se deciden más adelante.
+- El daño de un poder es el daño de su nivel por la estadística Daño. El tiempo entre ataques es el del nivel dividido entre la Velocidad de ataque.
+- Los poderes se agrupan por mecánica y se implementan en este orden: Proyectil (proyectil, ráfaga, teledirigido, esfera explosiva, bumerán); órbita y aura; zona sobre el jugador (onda expansiva, cono, golpe, ola); impacto directo (rayo, cadena, impacto celeste); zona en un punto (meteoro, vórtice, clima); y especiales (embestida, potenciador).
+- La Esfera de agua, primer poder de MaleAdventurer, es un proyectil de un solo objetivo (sin daño de área) que desaparece al golpear, sin animación de impacto por ahora.
 
 ## Escenas
 
@@ -164,9 +175,13 @@ Cada tipo nuevo es un Prefab Variant del prefab base `Enemy` más un `EnemyData`
 
 ## Decisiones de arquitectura
 
-- Datos aparte del comportamiento. `CharacterData`, `EnemyData`, `PowerData`, `ItemData`, `WaveData` son ScriptableObjects (de solo lectura en juego; la vida actual de cada enemigo y el nivel actual de cada poder van en scripts o en `GameSession`, no en el asset). Un solo prefab genérico de Player lee su `CharacterData`; los personajes nuevos son otro `CharacterData` (y un Prefab Variant si cambia el visual).
+- Datos aparte del comportamiento. `CharacterData`, `EnemyData`, `PowerData`, `ProjectileData`, `ElementData`, `ItemData`, `WaveData` son ScriptableObjects (de solo lectura en juego; la vida actual de cada enemigo y el nivel actual de cada poder van en scripts o en `GameSession`, no en el asset). Un solo prefab genérico de Player lee su `CharacterData`; los personajes nuevos son otro `CharacterData` (y un Prefab Variant si cambia el visual). Cada `CharacterData` define su elemento y su poder inicial.
 - Estado de la partida. `GameSession` guarda el personaje elegido, la lista de poderes que tiene el jugador con su nivel actual y los objetos de stats conseguidos. Cada mapa lo lee al cargar y lo actualiza durante el juego. El nivel máximo de poder (10) es un único valor en un solo lugar, no se repite como número en varios scripts.
-- Subir de nivel. `LevelUpManager` pausa el juego (`Time.timeScale = 0`), genera 3 opciones distintas entre sí al azar (poderes nuevos y mejoras de poderes que el jugador ya tiene y no están en nivel 10), y reanuda al elegir. Las animaciones y la lógica del panel usan tiempo no escalado.
+- Poderes. Un `PowerData` por poder (nombre, descripción, icono, elemento, prefab de comportamiento y tabla de niveles 1 a 10). Hay un subtipo por mecánica (por ejemplo `ProjectilePowerData`) y un `ProjectileData` que describe el proyectil: sprites, velocidad, vida útil, radio de golpe, movimiento (recto o teledirigido) y explosión de área (radio y multiplicador; radio 0 significa un solo objetivo). El comportamiento vive en un script por mecánica (`ProjectilePower`) que se instancia como prefab bajo `Player > Powers`, y un `PowerManager` en el Player equipa y sube de nivel los poderes. Un poder nuevo de una mecánica existente es solo datos y un sprite.
+- Daño y objetivos. Todo lo que recibe daño implementa `IDamageable`. Los poderes buscan enemigos con `Physics.OverlapSphereNonAlloc` sobre la layer de enemigos, solo cuando se cumple el cooldown (no cada frame), y apuntan al centro del collider del objetivo.
+- Proyectiles. Se crean con `PoolManager`. Su animación es un `SpriteFlipbook` (sin Animator, para que sean baratos con muchos en pantalla). El sprite usa un billboard completo (copia la rotación de la cámara) y se gira en la pantalla para que la cola quede detrás del movimiento.
+- Elementos. `ElementData` (nombre, color, icono) es un asset por elemento, no un enum, para agregar uno nuevo sin tocar código. Los efectos de estado se agregarán después y requerirán que los enemigos los soporten.
+- Subir de nivel. `LevelUpManager` pausa el juego (`Time.timeScale = 0`), genera 3 opciones distintas entre sí al azar (poderes nuevos de su elemento y mejoras de poderes que el jugador ya tiene y no están en nivel 10), y reanuda al elegir. Las animaciones y la lógica del panel usan tiempo no escalado.
 - Stats del jugador. `CharacterData` define los valores base. Los objetos (`ItemData`) agregan modificadores sobre esos valores, y los poderes y el movimiento leen el resultado final. La lista exacta de stats se define al implementarlo.
 - Enemigos sin NavMesh por ahora: caminan en línea recta hacia el jugador. Los edificios del mapa van en una layer `Obstacle` que no colisiona con la layer `Enemy`, para que los enemigos no se queden pegados contra las paredes.
 - Un `WaveData` por mapa define qué enemigos aparecen y cuándo; el mismo spawner sirve para todos los mapas.
@@ -196,14 +211,15 @@ Cada tipo nuevo es un Prefab Variant del prefab base `Enemy` más un `EnemyData`
   5. Stats del jugador y objetos de stats por el mapa (`ItemData`).
   6. Más poderes y más enemigos.
   7. `GameSession` entre escenas, oleadas por mapa, Map2 y BossFinal.
-  8. Arte final de enemigos y efectos.
+  8. Arte final de enemigos, efectos e interfaz.
 
 ## Decisiones abiertas
 
 No resuelvas estas por tu cuenta: si una tarea las toca, pregunta.
 
-- Cuántos poderes puede tener el jugador a la vez (límite de espacios) y qué se ofrece en el menú de nivel cuando todos sus poderes están en nivel 10 o el límite está lleno.
-- Cómo se consiguen los objetos de stats en el mapa: colocados en puntos fijos, en cofres o soltados por enemigos; si se pueden acumular varias copias y si tienen niveles.
-- Qué más se conserva entre mapas además de poderes, niveles de poder y objetos: nivel y experiencia del jugador, vida actual, tiempo de partida.
+- Qué se ofrece en el menú de nivel cuando los 3 poderes están en nivel 10.
+- Cómo se consiguen los objetos de stats en el mapa (puntos fijos, cofres o soltados por enemigos) y cómo se comporta un objeto del mapa cuando el jugador ya tiene el máximo de ese objeto.
+- Qué más se conserva entre mapas además de poderes, niveles de poder y objetos: nivel y experiencia del jugador, vida actual, dinero, tiempo de partida. Para qué se usa el dinero.
 - Lista completa de las estadísticas del jugador.
-- Cuál es el poder inicial de cada personaje (definido en su `CharacterData`).
+- Cuál es el poder inicial de los demás personajes (el de MaleAdventurer es la Esfera de agua).
+- Efectos de estado de cada elemento (quemar, ralentizar, aturdir, etc.) y si los enemigos tendrán resistencias o debilidades.

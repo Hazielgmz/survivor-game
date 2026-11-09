@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(CharacterController))]
@@ -14,7 +15,10 @@ public sealed class GolemController : MonoBehaviour, IDamageable
     private CharacterController characterController;
     private Transform player;
     private GolemSpawner owner;
-    private Health playerHealth;
+    private Collider playerCollider;
+    private IDamageable playerDamageable;
+    private readonly Collider[] attackHits = new Collider[64];
+    private static readonly HashSet<GolemController> activeGolems = new HashSet<GolemController>();
     private float verticalSpeed;
     private float attackCooldownRemaining;
     private float actionRemaining;
@@ -44,7 +48,9 @@ public sealed class GolemController : MonoBehaviour, IDamageable
         if (characterController == null) Awake();
         player = target;
         owner = spawner;
-        playerHealth = target != null ? target.GetComponent<Health>() : null;
+        playerCollider = target != null ? target.GetComponent<CharacterController>() : null;
+        if (playerCollider == null && target != null) playerCollider = target.GetComponent<Collider>();
+        playerDamageable = target != null ? target.GetComponent<IDamageable>() : null;
         dead = false;
         currentHealth = data != null ? data.maxHealth : 1f;
         verticalSpeed = -2f;
@@ -52,6 +58,7 @@ public sealed class GolemController : MonoBehaviour, IDamageable
         actionRemaining = impactRemaining = 0f;
         impactPending = false;
         if (characterController != null) characterController.enabled = true;
+        IgnoreOtherGolems();
         SetAnimation("Idle");
     }
 
@@ -68,9 +75,7 @@ public sealed class GolemController : MonoBehaviour, IDamageable
             if (impactRemaining <= 0f)
             {
                 impactPending = false;
-                if (player != null && playerHealth != null &&
-                    Vector3.Distance(transform.position, player.position) <= data.attackRange + 0.15f)
-                    playerHealth.TakeDamage(data.contactDamage);
+                ApplyAttackDamage();
             }
         }
 
@@ -80,7 +85,10 @@ public sealed class GolemController : MonoBehaviour, IDamageable
         FacePlayer(towardPlayer);
 
         Vector3 horizontalMove = Vector3.zero;
-        if (distance <= data.attackRange)
+        // Broad phase for choosing the animation; the actual hit uses collider geometry.
+        if (playerCollider != null && playerCollider.enabled &&
+            (playerCollider.bounds.ClosestPoint(AttackCenter) - AttackCenter).sqrMagnitude <=
+            data.attackRange * data.attackRange)
         {
             if (attackCooldownRemaining <= 0f && actionRemaining <= 0f)
                 BeginAttack();
@@ -115,8 +123,66 @@ public sealed class GolemController : MonoBehaviour, IDamageable
         attackCooldownRemaining = data.attackCooldown;
         impactRemaining = attackImpactDelay;
         impactPending = true;
-        actionRemaining = AnimationLength("Attacking", 0.65f);
+        actionRemaining = Mathf.Max(attackImpactDelay, AnimationLength("Attacking", 0.65f));
         SetAnimation("Attacking");
+    }
+
+    private Vector3 AttackCenter
+    {
+        get
+        {
+            CharacterController body = characterController != null
+                ? characterController : GetComponent<CharacterController>();
+            return body != null ? transform.TransformPoint(body.center) : transform.position;
+        }
+    }
+
+    private void ApplyAttackDamage()
+    {
+        if (playerCollider == null || !playerCollider.enabled || playerDamageable == null) return;
+        int playerLayer = LayerMask.NameToLayer("Player");
+        // Existing scenes use Default. Restrict results to the tracked player's collider below.
+        int mask = 1 << (playerLayer >= 0 && playerCollider.gameObject.layer == playerLayer
+            ? playerLayer : playerCollider.gameObject.layer);
+        int count = Physics.OverlapSphereNonAlloc(AttackCenter, data.attackRange,
+            attackHits, mask, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < count; i++)
+        {
+            if (attackHits[i] != playerCollider) continue;
+            playerDamageable.TakeDamage(data.contactDamage);
+            return;
+        }
+
+        // A crowded Default layer can fill the buffer. Test the target alone without allocating.
+        if (count == attackHits.Length && playerCollider is CharacterController capsule)
+        {
+            Vector3 scale = capsule.transform.lossyScale;
+            float radius = capsule.radius * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.z));
+            float halfSegment = Mathf.Max(0f, capsule.height * Mathf.Abs(scale.y) * 0.5f - radius);
+            Vector3 center = capsule.transform.TransformPoint(capsule.center);
+            Vector3 axis = capsule.transform.up;
+            Vector3 closest = center + axis * Mathf.Clamp(Vector3.Dot(AttackCenter - center, axis),
+                -halfSegment, halfSegment);
+            float combinedRadius = data.attackRange + radius;
+            if ((AttackCenter - closest).sqrMagnitude <= combinedRadius * combinedRadius)
+                playerDamageable.TakeDamage(data.contactDamage);
+        }
+    }
+
+    private void IgnoreOtherGolems()
+    {
+        if (characterController == null || !characterController.enabled) return;
+        foreach (GolemController other in activeGolems)
+            if (other != null && other != this && other.characterController != null &&
+                other.characterController.enabled)
+                Physics.IgnoreCollision(characterController, other.characterController, true);
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        if (data == null) return;
+        Gizmos.color = Color.red;
+        Gizmos.DrawWireSphere(AttackCenter, data.attackRange);
     }
 
     public void TakeDamage(float amount)
@@ -179,14 +245,24 @@ public sealed class GolemController : MonoBehaviour, IDamageable
 
     private void OnEnable()
     {
+        if (characterController == null) characterController = GetComponent<CharacterController>();
+        dead = false;
+        attackCooldownRemaining = actionRemaining = impactRemaining = 0f;
+        impactPending = false;
+        verticalSpeed = -2f;
+        animationState = null;
+        activeGolems.Add(this);
+        IgnoreOtherGolems();
         if (data != null) currentHealth = data.maxHealth;
     }
 
     private void OnDisable()
     {
         StopAllCoroutines();
+        activeGolems.Remove(this);
         player = null;
-        playerHealth = null;
+        playerCollider = null;
+        playerDamageable = null;
         impactPending = false;
         animationState = null;
     }
