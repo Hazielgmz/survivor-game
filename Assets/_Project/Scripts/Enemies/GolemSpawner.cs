@@ -79,7 +79,8 @@ public sealed class GolemSpawner : MonoBehaviour
             : Mathf.Clamp01(elapsed / MatchLength);
         nextWave -= Time.deltaTime;
         if (nextWave > 0f) return;
-        nextWave = Mathf.Lerp(initialInterval, finalInterval, progress);
+        float spawnRate=player.TryGetComponent<PlayerStats>(out var stats) ? Mathf.Max(1,stats.Get(StatType.SpawnRate)) : 1;
+        nextWave = Mathf.Lerp(initialInterval, finalInterval, progress) / spawnRate;
 
         int waveSize = Mathf.Clamp(1 + Mathf.FloorToInt(progress * 5f), 1, 5);
         int count = Mathf.Min(waveSize, maximumAlive - alive);

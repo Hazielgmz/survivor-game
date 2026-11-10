@@ -13,6 +13,9 @@ public struct StatBlock
     public float AttackSpeed;
     public float PickupRange;
     public float ExperienceGain;
+    public float ExtraProjectiles, Armor, LifeSteal, Area, Evasion, SpawnRate, Thorns;
+    // CriticalChance stores the bonus over the 100% display baseline, in normalized units.
+    public float CriticalChance, ProjectileSpeed, Luck, MoneyGain, CriticalDamage;
 
     public static StatBlock Default => new StatBlock
     {

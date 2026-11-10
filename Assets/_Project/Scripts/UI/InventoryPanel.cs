@@ -5,7 +5,7 @@ public class InventoryPanel : MonoBehaviour
 {
     public Transform powersRow, itemsGrid;
     public GameObject powerSlotPrefab, itemSlotPrefab;
-    [SerializeField, Min(1)] private int powerSlots = 3, columns = 6, rows = 4;
+    [SerializeField, Min(1)] private int powerSlots = 3;
     private readonly List<GameObject> powerViews = new List<GameObject>(), itemViews = new List<GameObject>();
     private PlayerInventory inventory;
     private TooltipUI tooltip;
@@ -16,8 +16,10 @@ public class InventoryPanel : MonoBehaviour
         tooltip = tooltipUI; theme = uiTheme;
         if (powerViews.Count > 0) return;
         for (int i = 0; i < powerSlots; i++) powerViews.Add(Instantiate(powerSlotPrefab, powersRow));
-        var grid = itemsGrid.GetComponent<UnityEngine.UI.GridLayoutGroup>(); grid.constraintCount = columns;
-        for (int i = 0; i < columns * rows; i++) itemViews.Add(Instantiate(itemSlotPrefab, itemsGrid));
+        var source = FindAnyObjectByType<PlayerInventory>();
+        int slots = source != null ? source.MaxTools : PlayerInventory.DefaultToolSlots;
+        var grid = itemsGrid.GetComponent<UnityEngine.UI.GridLayoutGroup>(); grid.constraintCount = slots;
+        for (int i = 0; i < slots; i++) itemViews.Add(Instantiate(itemSlotPrefab, itemsGrid));
     }
     public void Bind(PlayerInventory source)
     {
@@ -53,11 +55,11 @@ public class InventoryPanel : MonoBehaviour
             if (full)
             {
                 bool max = entry.count >= data.maxStacks;
-                count.text = max ? "MAX" : "x" + entry.count;
+                count.text = max ? "MAX" : "Nv. " + entry.count;
                 var themed = count.GetComponent<ThemedText>(); themed.role = max ? ThemedText.Role.Accent : ThemedText.Role.Body; themed.Apply(theme);
             }
-            view.GetComponent<TooltipTrigger>().Configure(tooltip, full ? data.displayName : null, full ? (entry.count >= data.maxStacks ? "MAX" : $"Cantidad: {entry.count}/{data.maxStacks}") : null, full ? data.description : null);
+            view.GetComponent<TooltipTrigger>().Configure(tooltip, full ? data.displayName : null, full ? (entry.count >= data.maxStacks ? "MAX" : $"Herramienta · Nivel {entry.count}/{data.maxStacks}") : null, full ? data.description : null);
         }
-        if (items != null && items.Count > itemViews.Count && !warned) { warned = true; Debug.LogWarning("El inventario tiene más objetos que espacios visibles.", this); }
+        if (items != null && items.Count > itemViews.Count && !warned) { warned = true; Debug.LogWarning("El inventario tiene más herramientas que espacios visibles.", this); }
     }
 }

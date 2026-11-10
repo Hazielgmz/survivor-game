@@ -18,6 +18,10 @@ public class PlayerStats : MonoBehaviour
 
     private void Awake()
     {
+        var session = GameSession.Ensure();
+        modifiers = session.Modifiers;
+        if (session.Character != null) characterData = session.Character;
+        else session.Character = characterData;
         if (!initialized) Initialize(characterData);
     }
 
@@ -37,6 +41,8 @@ public class PlayerStats : MonoBehaviour
         if (values.Count == 0) Recalculate();
         return values[stat];
     }
+
+    public float EffectiveCriticalChance => Mathf.Clamp01(Get(StatType.CriticalChance) - 1f);
 
     public void AddModifier(StatModifier modifier)
     {
@@ -62,7 +68,13 @@ public class PlayerStats : MonoBehaviour
                 if (modifier.type == StatModifierType.Flat) flat += modifier.value;
                 else percent += modifier.value;
             }
-            values[stat] = (bases.Get(stat) + flat) * (1f + percent);
+            float baseline = bases.Get(stat);
+            if (stat == StatType.Area || stat == StatType.SpawnRate || stat == StatType.ProjectileSpeed ||
+                stat == StatType.MoneyGain || stat == StatType.CriticalChance) baseline += 1f;
+            values[stat] = (baseline + flat) * (1f + percent);
+            var balance = GameSession.Instance != null ? GameSession.Instance.Balance : null;
+            if (stat == StatType.CriticalChance) values[stat] = Mathf.Min(values[stat], balance != null ? balance.maxCriticalDisplay : 2f);
+            if (stat == StatType.Evasion) values[stat] = Mathf.Clamp(values[stat], 0, balance != null ? balance.maxEvasion : .6f);
         }
     }
 

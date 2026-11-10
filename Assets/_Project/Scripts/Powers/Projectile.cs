@@ -9,6 +9,8 @@ public sealed class Projectile : MonoBehaviour
     private ProjectileData data;
     private Vector3 direction;
     private float damage, remaining;
+    private PlayerStats source;
+    private float criticalChance, areaScale, speedScale;
     private LayerMask targets;
     private Collider targetCollider;
     private IDamageable targetHealth;
@@ -31,9 +33,10 @@ public sealed class Projectile : MonoBehaviour
         if (visual != null) { visual.localScale = Vector3.one; visual.localRotation = Quaternion.identity; }
         System.Array.Clear(hits, 0, hits.Length); System.Array.Clear(damaged, 0, damaged.Length);
     }
-    public void Launch(ProjectileData value, Vector3 heading, float amount, LayerMask layers, Transform homingTarget)
+    public void Launch(ProjectileData value, Vector3 heading, float amount, LayerMask layers, Transform homingTarget, PlayerStats attacker = null, float critical = 0, float area = 1, float speed = 1)
     {
         data = value; direction = heading.sqrMagnitude > 0 ? heading.normalized : Vector3.forward;
+        source = attacker; criticalChance = critical; areaScale = area; speedScale = speed;
         damage = amount; targets = layers; remaining = data.lifetime;
         targetCollider = homingTarget != null ? homingTarget.GetComponent<Collider>() : null;
         targetHealth = homingTarget != null ? homingTarget.GetComponentInParent<IDamageable>() : null;
@@ -54,7 +57,7 @@ public sealed class Projectile : MonoBehaviour
             targetCollider.enabled && targetCollider.gameObject.activeInHierarchy && targetHealth != null && !targetHealth.IsDead)
             direction = Vector3.RotateTowards(direction, (targetCollider.bounds.center - body.position).normalized,
                 data.homingTurnRate * Mathf.Deg2Rad * Time.fixedDeltaTime, 0).normalized;
-        body.MovePosition(body.position + direction * data.speed * Time.fixedDeltaTime);
+        body.MovePosition(body.position + direction * data.speed * speedScale * Time.fixedDeltaTime);
     }
     private void OnTriggerEnter(Collider other)
     {
@@ -62,10 +65,10 @@ public sealed class Projectile : MonoBehaviour
         var health = other.GetComponentInParent<IDamageable>();
         if (health == null || health.IsDead) return;
         consumed = true; sphere.enabled = false;
-        health.TakeDamage(damage);
+        DealDamage(health, damage);
         if (data.explosionRadius > 0)
         {
-            int count = Physics.OverlapSphereNonAlloc(body.position, data.explosionRadius, hits, targets, QueryTriggerInteraction.Ignore);
+            int count = Physics.OverlapSphereNonAlloc(body.position, data.explosionRadius * areaScale, hits, targets, QueryTriggerInteraction.Ignore);
             int unique = 0;
             for (int i = 0; i < count; i++)
             {
@@ -75,10 +78,21 @@ public sealed class Projectile : MonoBehaviour
                 for (int j = 0; j < unique; j++) if (damaged[j] == candidate) { duplicate = true; break; }
                 if (duplicate) continue;
                 damaged[unique++] = candidate;
-                candidate.TakeDamage(damage * data.explosionDamageMultiplier);
+                DealDamage(candidate, damage * data.explosionDamageMultiplier);
             }
         }
         Release();
+    }
+    private void DealDamage(IDamageable target, float amount)
+    {
+        if (source != null) {
+            var balance=GameSession.Instance.Balance;
+            if (Random.value < criticalChance) amount *= (balance != null ? balance.criticalMultiplier : 1.75f) + source.Get(StatType.CriticalDamage);
+        }
+        float before = target.CurrentHealth;
+        target.TakeDamage(amount);
+        float actual = Mathf.Max(0,before-target.CurrentHealth);
+        if (source != null) source.GetComponent<Health>().Heal(actual * Mathf.Max(0,source.Get(StatType.LifeSteal)));
     }
     private void Release()
     {

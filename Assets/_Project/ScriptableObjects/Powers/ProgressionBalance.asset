@@ -1,0 +1,104 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ccbba56db524540688122478e2b76240, type: 3}
+  m_Name: ProgressionBalance
+  m_EditorClassIdentifier: Assembly-CSharp::ProgressionBalance
+  refreshUses: 5
+  skipUses: 4
+  banishUses: 5
+  maxCooldownReduction: 0.8
+  criticalMultiplier: 1.75
+  armorScale: 100
+  maxEvasion: 0.6
+  maxCriticalDisplay: 2
+  rarities:
+  - label: "Com\xFAn"
+    color: {r: 0.65, g: 0.65, b: 0.65, a: 1}
+    weight: 55
+    luckWeightGrowth: 0
+    projectiles: 1
+    cooldown: 0.08
+    area: 0.15
+    damage: 0.22
+    criticalChance: 0.05
+    attackSpeed: 0.15
+  - label: "Poco com\xFAn"
+    color: {r: 0.3, g: 0.85, b: 0.4, a: 1}
+    weight: 28
+    luckWeightGrowth: 0.3
+    projectiles: 1
+    cooldown: 0.1
+    area: 0.18
+    damage: 0.26
+    criticalChance: 0.06
+    attackSpeed: 0.18
+  - label: Raro
+    color: {r: 0.3, g: 0.6, b: 1, a: 1}
+    weight: 12
+    luckWeightGrowth: 2
+    projectiles: 1
+    cooldown: 0.12
+    area: 0.22
+    damage: 0.32
+    criticalChance: 0.07
+    attackSpeed: 0.22
+  - label: "\xC9pico"
+    color: {r: 0.75, g: 0.4, b: 1, a: 1}
+    weight: 4
+    luckWeightGrowth: 3
+    projectiles: 2
+    cooldown: 0.14
+    area: 0.26
+    damage: 0.39
+    criticalChance: 0.09
+    attackSpeed: 0.26
+  - label: Legendario
+    color: {r: 1, g: 0.55, b: 0.15, a: 1}
+    weight: 1
+    luckWeightGrowth: 5
+    projectiles: 2
+    cooldown: 0.17
+    area: 0.32
+    damage: 0.46
+    criticalChance: 0.11
+    attackSpeed: 0.32
+  powers:
+  - {fileID: 11400000, guid: 1f8c69f11eee6481b9b0ddfdf9377078, type: 2}
+  items:
+  - {fileID: 11400000, guid: 32fb41099d5c947b5a3038da401388ae, type: 2}
+  - {fileID: 11400000, guid: ea87e60e93e57456a95d6e9b78123ae7, type: 2}
+  - {fileID: 11400000, guid: 2e035da7b1b844d1f9809d0566e34502, type: 2}
+  - {fileID: 11400000, guid: 4966d1cc1261b4faeb2e435da9ddcca4, type: 2}
+  - {fileID: 11400000, guid: c8ed8b0a352b047a49d70d47f55ef779, type: 2}
+  - {fileID: 11400000, guid: 345285e1294444e11b977f3299c1d6d6, type: 2}
+  - {fileID: 11400000, guid: 0c590b8c6ecfa46bb80c4fe52126bec3, type: 2}
+  - {fileID: 11400000, guid: bc5fac8fe36b94263b8e6fc1169c7ac2, type: 2}
+  - {fileID: 11400000, guid: 8ad37f07a39664615b0f51d1c4e924ba, type: 2}
+  - {fileID: 11400000, guid: 29a466a98964e4e48bf6c4b801692c5a, type: 2}
+  - {fileID: 11400000, guid: 924eb3645c5ae48c38ed18ee6aaa407c, type: 2}
+  - {fileID: 11400000, guid: fef118f5401e5442fbac0b9f0262a445, type: 2}
+  - {fileID: 11400000, guid: 53b8d9e9d760547ddb094f1d5b51cc83, type: 2}
+  - {fileID: 11400000, guid: f53d942f2e6214114ab05406a1fe8c04, type: 2}
+  - {fileID: 11400000, guid: 6e7f74cb2be39492ca18b4c5d64b0240, type: 2}
+  - {fileID: 11400000, guid: 194838d166fde4a5bac84eb53f67b79a, type: 2}
+  reserveRewards:
+  - {fileID: 11400000, guid: 95fa30c6f83dd4829ae1b983122506b3, type: 2}
+  - {fileID: 11400000, guid: 30e143a63d54046688807bfa3450d325, type: 2}
+  - {fileID: 11400000, guid: 03ced314f96d44586833487daf6b5448, type: 2}
+  - {fileID: 11400000, guid: 1cbb2ac7cf2a9486ba92572b6917ad2c, type: 2}
+  - {fileID: 11400000, guid: e277c3641cc1b45168484129cb7b21a1, type: 2}
+  - {fileID: 11400000, guid: 7dc3e7ac24328481db50dcfc75042279, type: 2}
+  - {fileID: 11400000, guid: c4ded3fc600b442a08498f6a67a6c79a, type: 2}
+  - {fileID: 11400000, guid: 17087deabc8c04a1c81078b1fd8e1026, type: 2}
+  - {fileID: 11400000, guid: 849e99349ea7b4c5a996237bcd99764b, type: 2}
+  - {fileID: 11400000, guid: e09043c0bd01d4eaebe95870f572c0d6, type: 2}
+  - {fileID: 11400000, guid: 3ad67d871ef51458691c0938bf95cc9c, type: 2}

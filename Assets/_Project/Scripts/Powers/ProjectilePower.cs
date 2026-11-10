@@ -33,16 +33,22 @@ public sealed class ProjectilePower : Power
             if (offset.sqrMagnitude < nearest) { nearest = offset.sqrMagnitude; target = hits[i]; }
         }
         if (target == null) return;
-        var current = settings.levels[Mathf.Clamp(level - 1, 0, settings.levels.Length - 1)];
-        float damage = current.damage * (stats != null ? stats.Get(StatType.Damage) : 1);
-        remaining = Mathf.Max(0.01f, current.cooldown / Mathf.Max(0.1f, stats != null ? stats.Get(StatType.AttackSpeed) : 1));
+        var current = settings.GetLevel(level);
+        var bonuses = owner.GetComponent<PlayerInventory>().FindPower(data)?.bonuses ?? new PowerBonuses();
+        var balance = GameSession.Instance.Balance;
+        int projectileCount = Mathf.Max(1, current.projectileCount + bonuses.projectiles + Mathf.RoundToInt(stats.Get(StatType.ExtraProjectiles)));
+        float damage = current.damage * (1+bonuses.damage) * (stats != null ? stats.Get(StatType.Damage) : 1);
+        remaining = Mathf.Max(0.01f, current.cooldown * (1-Mathf.Clamp(bonuses.cooldown,0,balance != null ? balance.maxCooldownReduction : .8f))
+            / Mathf.Max(.1f, stats.Get(StatType.AttackSpeed) + bonuses.attackSpeed));
         Vector3 direction = (target.bounds.center - owner.position).normalized;
-        for (int i = 0; i < current.projectileCount; i++)
+        for (int i = 0; i < projectileCount; i++)
         {
-            float angle = (i - (current.projectileCount - 1) * 0.5f) * settings.spreadAngle;
+            float angle = (i - (projectileCount - 1) * 0.5f) * settings.spreadAngle;
             var instance = PoolManager.Instance.Get(projectilePrefab, owner.position, Quaternion.identity, container);
             instance.GetComponent<Projectile>().Launch(settings.projectile, Quaternion.AngleAxis(angle, Vector3.up) * direction,
-                damage, settings.targetLayers, target.transform);
+                damage, settings.targetLayers, target.transform, stats,
+                Mathf.Clamp01(stats.EffectiveCriticalChance + data.intrinsicCriticalChance + bonuses.criticalChance),
+                stats.Get(StatType.Area)*(1+bonuses.area), stats.Get(StatType.ProjectileSpeed));
         }
     }
 }

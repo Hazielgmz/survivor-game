@@ -149,7 +149,8 @@ public sealed class GolemController : MonoBehaviour, IDamageable
         for (int i = 0; i < count; i++)
         {
             if (attackHits[i] != playerCollider) continue;
-            playerDamageable.TakeDamage(data.contactDamage);
+            if (playerDamageable is Health playerHealth) playerHealth.TakeDamageFrom(data.contactDamage, this);
+            else playerDamageable.TakeDamage(data.contactDamage);
             return;
         }
 
@@ -164,8 +165,10 @@ public sealed class GolemController : MonoBehaviour, IDamageable
             Vector3 closest = center + axis * Mathf.Clamp(Vector3.Dot(AttackCenter - center, axis),
                 -halfSegment, halfSegment);
             float combinedRadius = data.attackRange + radius;
-            if ((AttackCenter - closest).sqrMagnitude <= combinedRadius * combinedRadius)
-                playerDamageable.TakeDamage(data.contactDamage);
+            if ((AttackCenter - closest).sqrMagnitude <= combinedRadius * combinedRadius) {
+                if (playerDamageable is Health playerHealth) playerHealth.TakeDamageFrom(data.contactDamage, this);
+                else playerDamageable.TakeDamage(data.contactDamage);
+            }
         }
     }
 
@@ -216,7 +219,8 @@ public sealed class GolemController : MonoBehaviour, IDamageable
         if (runStats != null)
         {
             runStats.AddKill();
-            runStats.AddMoney(data.moneyReward);
+            float multiplier=player != null && player.TryGetComponent<PlayerStats>(out var stats) ? stats.Get(StatType.MoneyGain) : 1;
+            runStats.AddMoneyReward(data.moneyReward * multiplier);
         }
         StartCoroutine(ReturnAfterDeath());
     }

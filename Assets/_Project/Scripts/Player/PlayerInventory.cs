@@ -4,9 +4,14 @@ using UnityEngine;
 
 public class PlayerInventory : MonoBehaviour
 {
-    [Serializable] public class PowerEntry { public PowerData data; public int level; }
+    [Serializable] public class PowerEntry { public PowerData data; public int level; public PowerBonuses bonuses = new PowerBonuses(); }
     [Serializable] public class ItemEntry { public ItemData data; public int count; }
     [SerializeField, Min(1)] private int maxPowers = 3;
+    public const int DefaultToolSlots = 4;
+    [SerializeField, Min(1)] private int maxTools = DefaultToolSlots;
+    public int MaxTools => Mathf.Max(1, maxTools);
+    // Existing ItemData/Items serialization represents tools; future objects are not implemented.
+    public int ToolLevel(ItemData data) => data == null ? 0 : items.Find(i => i.data == data)?.count ?? 0;
     [SerializeField] private List<PowerEntry> powers = new List<PowerEntry>();
     [SerializeField] private List<ItemEntry> items = new List<ItemEntry>();
     public IReadOnlyList<PowerEntry> Powers => powers.AsReadOnly();
@@ -16,6 +21,19 @@ public class PlayerInventory : MonoBehaviour
     private ItemData testA, testB;
     private readonly List<UnityEngine.Object> testObjects = new List<UnityEngine.Object>();
 
+    private void Awake()
+    {
+        var session = GameSession.Ensure();
+        powers = session.Powers; items = session.Items;
+    }
+    public PowerEntry FindPower(PowerData data) => powers.Find(p => p.data == data);
+    public bool UpgradePower(PowerData data, PowerStat[] selected, RarityBalance rarity)
+    {
+        var entry=FindPower(data);
+        if (entry == null || entry.level >= data.LevelLimit) return false;
+        foreach(var stat in selected) entry.bonuses.Add(stat, rarity.Get(stat));
+        return LevelUpPower(data);
+    }
     public bool CanAddPower() => powers.Count < maxPowers;
     public bool AddPower(PowerData data)
     {
@@ -26,21 +44,24 @@ public class PlayerInventory : MonoBehaviour
     public bool LevelUpPower(PowerData data)
     {
         var entry = powers.Find(p => p.data == data);
-        if (data == null || entry == null || entry.level >= data.maxLevel) return false;
+        if (data == null || entry == null || entry.level >= data.LevelLimit) return false;
         entry.level++; OnInventoryChanged?.Invoke(); return true;
     }
-    public bool CanAddItem(ItemData data) => data != null && !IsItemAtMax(data);
+    public bool CanAddItem(ItemData data) => data != null && !IsItemAtMax(data)
+        && (ToolLevel(data) > 0 || items.Count < MaxTools);
     public bool IsItemAtMax(ItemData data)
     {
         var entry = items.Find(i => i.data == data);
         return data != null && entry != null && entry.count >= Mathf.Max(1, data.maxStacks);
     }
-    public bool AddItem(ItemData data)
+    public bool AddItem(ItemData data) => AddItem(data, UpgradeRarity.Common);
+    public bool AddItem(ItemData data, UpgradeRarity rarity)
     {
         if (!CanAddItem(data)) return false;
         var entry = items.Find(i => i.data == data);
         if (entry == null) items.Add(new ItemEntry { data = data, count = 1 });
         else entry.count++;
+        data.Apply(GetComponent<PlayerStats>(), rarity);
         OnInventoryChanged?.Invoke(); return true;
     }
     private Sprite Icon(Color color)
