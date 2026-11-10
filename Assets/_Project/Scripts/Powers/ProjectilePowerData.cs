@@ -10,10 +10,23 @@ public class ProjectilePowerData : PowerData
     public ProjectileData projectile;
     public LayerMask targetLayers;
     public float targetingRange = 12, spreadAngle = 8;
-    public Level[] levels = new Level[10];
+    public bool randomUpgrades;
+    public bool guaranteedDamagePerLevel;
+    public Level[] levels = new Level[ProgressionBalance.PowerLevelLimit];
+    public Level GetLevel(int level)
+    {
+        if (levels == null || levels.Length == 0) return default;
+        var result = levels[Mathf.Clamp(level-1, 0, levels.Length-1)];
+        if (randomUpgrades) {
+            if (!guaranteedDamagePerLevel) result.damage=levels[0].damage;
+            result.cooldown=levels[0].cooldown;
+            result.projectileCount=levels[0].projectileCount;
+        }
+        return result;
+    }
     private void OnValidate()
     {
-        maxLevel = Mathf.Max(1, maxLevel);
+        maxLevel = LevelLimit;
         if (levels == null || levels.Length != maxLevel) System.Array.Resize(ref levels, maxLevel);
     }
 }

@@ -14,22 +14,26 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ProjectilePowerData
   element: {fileID: 11400000, guid: b3674c8cd203e46348f34421d6d8c57d, type: 2}
   powerPrefab: {fileID: 4108841829892102978, guid: df225cf1b204247a8a7e7ecc7c664734, type: 3}
-  displayName: Esfera de agua
+  displayName: Disparo de agua
   description: "Lanza esferas de agua al enemigo m\xE1s cercano."
   icon: {fileID: 351682197, guid: c1ee9412e534f4da4b26fe6ec1ff5347, type: 3}
   maxLevel: 10
+  intrinsicCriticalChance: 0
+  upgradeStats: 0000000001000000030000000400000005000000
   projectile: {fileID: 11400000, guid: 5ba425762f49d4950ab228ee0cf64ac3, type: 2}
   targetLayers:
     serializedVersion: 2
     m_Bits: 256
   targetingRange: 12
   spreadAngle: 8
+  randomUpgrades: 1
+  guaranteedDamagePerLevel: 1
   levels:
-  - damage: 15
-    cooldown: 1.2
+  - damage: 8
+    cooldown: 2.4
     projectileCount: 1
-  - damage: 18
-    cooldown: 1.15
+  - damage: 14
+    cooldown: 1
     projectileCount: 1
   - damage: 21
     cooldown: 1.1

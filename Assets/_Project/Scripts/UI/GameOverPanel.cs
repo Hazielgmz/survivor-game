@@ -80,7 +80,7 @@ public sealed class GameOverPanel : MonoBehaviour
     {
         if (!Application.CanStreamedLevelBeLoaded(scene))
         { Debug.LogError($"Game over: la escena '{scene}' no existe o no está habilitada en Build Settings.", this); return; }
-        stats?.ResetRun(); PauseManager.ClearAll(); Time.timeScale = 1f;
+        GameSession.NewRun(); stats?.ResetRun(); PauseManager.ClearAll(); Time.timeScale = 1f;
         SceneManager.LoadScene(scene);
     }
     private void OnDisable()

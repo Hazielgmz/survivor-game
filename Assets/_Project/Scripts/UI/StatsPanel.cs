@@ -28,14 +28,23 @@ public class StatsPanel : MonoBehaviour
     public void Build()
     {
         if (values.Count > 0) return;
+        foreach (StatType stat in Enum.GetValues(typeof(StatType))) {
+            if (rows.Exists(row => row.stat == stat)) continue;
+            bool percent = StatLabels.Ratio(stat) || stat == StatType.Area || stat == StatType.SpawnRate || stat == StatType.ProjectileSpeed || stat == StatType.MoneyGain;
+            rows.Add(new Row(stat, StatLabels.Name(stat), percent ? StatFormat.Percent : StatFormat.Decimal));
+        }
         for (int i = 0; i < rows.Count; i++)
         {
             if (i > 0 && rows[i].startsGroup)
             {
                 var gap = new GameObject("GroupSpace", typeof(RectTransform), typeof(UnityEngine.UI.LayoutElement));
-                gap.transform.SetParent(rowsRoot, false); gap.GetComponent<UnityEngine.UI.LayoutElement>().preferredHeight = 20;
+                gap.transform.SetParent(rowsRoot, false); gap.GetComponent<UnityEngine.UI.LayoutElement>().preferredHeight = 5;
             }
             var row = Instantiate(rowPrefab, rowsRoot);
+            var layout=row.GetComponent<UnityEngine.UI.LayoutElement>();
+            if(layout == null) layout=row.AddComponent<UnityEngine.UI.LayoutElement>();
+            layout.minHeight=layout.preferredHeight=27;
+            foreach(var text in row.GetComponentsInChildren<TMP_Text>()) text.fontSize=18;
             row.transform.Find("Label").GetComponent<TMP_Text>().text = rows[i].label;
             values.Add(row.transform.Find("Value").GetComponent<TMP_Text>());
         }

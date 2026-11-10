@@ -8,6 +8,7 @@ public class Health : MonoBehaviour, IDamageable
     private bool initialized;
 
     public float Current => current;
+    public float CurrentHealth => current;
     public float Max => max;
     public bool IsDead => current <= 0f;
     public event Action<float, float> OnHealthChanged;
@@ -38,10 +39,19 @@ public class Health : MonoBehaviour, IDamageable
         if (!wasDead && IsDead) OnDied?.Invoke();
     }
 
-    public void TakeDamage(float amount)
+    public void TakeDamage(float amount) => TakeDamageFrom(amount, null);
+
+    public void TakeDamageFrom(float amount, IDamageable attacker)
     {
         if (IsDead || amount <= 0f) return;
+        var stats=GetComponent<PlayerStats>();
+        if(stats != null) {
+            if(UnityEngine.Random.value < stats.Get(StatType.Evasion)) return;
+            float armorScale=GameSession.Instance.Balance != null ? GameSession.Instance.Balance.armorScale : 100f;
+            amount *= armorScale / (armorScale + Mathf.Max(0,stats.Get(StatType.Armor)));
+        }
         current = Mathf.Clamp(current - amount, 0f, max);
+        if(stats != null && attacker != null && !attacker.IsDead) attacker.TakeDamage(stats.Get(StatType.Thorns));
         OnHealthChanged?.Invoke(current, max);
         if (IsDead) OnDied?.Invoke();
     }

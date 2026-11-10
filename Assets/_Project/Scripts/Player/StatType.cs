@@ -6,5 +6,7 @@ public enum StatType
     Damage,
     AttackSpeed,
     PickupRange,
-    ExperienceGain
+    ExperienceGain,
+    ExtraProjectiles, Armor, LifeSteal, Area, Evasion, SpawnRate, Thorns,
+    CriticalChance, ProjectileSpeed, Luck, MoneyGain, CriticalDamage
 }

@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc7834af3d9484cfc8b9841a71c0177a, type: 3}
+  m_Name: Reserve_Luck
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  displayName: Suerte
+  description: Mejora permanente de esta partida al agotar las opciones normales.
+  icon: {fileID: 0}
+  maxStacks: 1
+  ranks:
+  - modifiers:
+    - stat: 16
+      type: 0
+      value: 2
+  - modifiers:
+    - stat: 16
+      type: 0
+      value: 2.5
+  - modifiers:
+    - stat: 16
+      type: 0
+      value: 3
+  - modifiers:
+    - stat: 16
+      type: 0
+      value: 3.5
+  - modifiers:
+    - stat: 16
+      type: 0
+      value: 4

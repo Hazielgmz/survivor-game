@@ -9,5 +9,5 @@ public abstract class Power : MonoBehaviour
     {
         data = value; stats = playerStats; owner = player; SetLevel(initialLevel);
     }
-    public void SetLevel(int value) => level = Mathf.Clamp(value, 1, data != null ? Mathf.Max(1, data.maxLevel) : 1);
+    public void SetLevel(int value) => level = Mathf.Clamp(value, 1, data != null ? data.LevelLimit : 1);
 }

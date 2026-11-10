@@ -8,6 +8,7 @@ public class RunStats : MonoBehaviour
     [SerializeField, Min(0f)] private float startSeconds = 600f;
     [SerializeField] private int money;
     private int lastSecond;
+    private float moneyRemainder;
     private float timeRemaining;
     public int HighestLevel { get; private set; } = 1;
     public bool IsStopped { get; private set; }
@@ -63,6 +64,12 @@ public class RunStats : MonoBehaviour
         OnSecondChanged?.Invoke(second);
     }
 
+    public void AddMoneyReward(float amount)
+    {
+        moneyRemainder+=Mathf.Max(0,amount);
+        int whole=Mathf.FloorToInt(moneyRemainder); moneyRemainder-=whole;
+        AddMoney(whole);
+    }
     public void AddMoney(int cantidad)
     {
         if (cantidad <= 0) return;
