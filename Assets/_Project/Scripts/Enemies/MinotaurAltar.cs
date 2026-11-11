@@ -1,0 +1,58 @@
+using UnityEngine;
+#if ENABLE_INPUT_SYSTEM && !ENABLE_LEGACY_INPUT_MANAGER
+using UnityEngine.InputSystem;
+#endif
+
+public sealed class MinotaurAltar : MonoBehaviour
+{
+    [SerializeField] private GameObject bossPrefab;
+    [SerializeField] private Transform spawnPoint, enemyContainer;
+    [SerializeField] private BossEncounterUI ui;
+    [SerializeField] private BossPortal portal;
+    [SerializeField, Min(1f)] private float interactionRadius = 4f;
+    private Transform player;
+    private MinotaurBoss boss;
+    public bool Summoned { get; private set; }
+    private void Start()
+    {
+        var obj = GameObject.FindGameObjectWithTag("Player"); player = obj != null ? obj.transform : null;
+        portal.gameObject.SetActive(false);
+    }
+    private void Update()
+    {
+        if (Summoned || player == null) return;
+        bool near = Vector3.Distance(player.position, transform.position) <= interactionRadius;
+        ui.SetPrompt(near && !PauseManager.IsPaused ? "[E] Invocar al Minotauro" : "");
+        if (near && InteractPressed()) TrySummon(player);
+    }
+    public bool TrySummon(Transform target)
+    {
+        if (Summoned || PauseManager.IsPaused || target == null || !target.CompareTag("Player") ||
+            Vector3.Distance(target.position, transform.position) > interactionRadius ||
+            !target.TryGetComponent<Health>(out var health) || health.IsDead) return false;
+        if (PoolManager.Instance == null || !BossGround.TrySample(spawnPoint.position, out var ground))
+        { Debug.LogError("Altar: falta PoolManager o terreno válido para invocar.", this); return false; }
+        Summoned = true; ui.SetPrompt("");
+        var instance = PoolManager.Instance.Get(bossPrefab, ground, Quaternion.identity);
+        instance.transform.SetParent(enemyContainer, true);
+        boss = instance.GetComponent<MinotaurBoss>(); boss.Initialize(target);
+        boss.Defeated += OpenPortal; ui.Bind(boss);
+        return true;
+    }
+    private void OpenPortal(Vector3 position)
+    {
+        boss.Defeated -= OpenPortal;
+        portal.transform.position = position;
+        portal.gameObject.SetActive(true);
+        portal.Initialize(ui);
+    }
+    private void OnDestroy() { if (boss != null) boss.Defeated -= OpenPortal; }
+    public static bool InteractPressed()
+    {
+#if ENABLE_INPUT_SYSTEM && !ENABLE_LEGACY_INPUT_MANAGER
+        return Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame;
+#else
+        return Input.GetKeyDown(KeyCode.E);
+#endif
+    }
+}
