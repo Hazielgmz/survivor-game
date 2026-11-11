@@ -65,7 +65,7 @@ public sealed class Projectile : MonoBehaviour
         var health = other.GetComponentInParent<IDamageable>();
         if (health == null || health.IsDead) return;
         consumed = true; sphere.enabled = false;
-        DealDamage(health, damage);
+        PlayerDamage.Deal(health, other, damage, source, criticalChance);
         if (data.explosionRadius > 0)
         {
             int count = Physics.OverlapSphereNonAlloc(body.position, data.explosionRadius * areaScale, hits, targets, QueryTriggerInteraction.Ignore);
@@ -78,21 +78,10 @@ public sealed class Projectile : MonoBehaviour
                 for (int j = 0; j < unique; j++) if (damaged[j] == candidate) { duplicate = true; break; }
                 if (duplicate) continue;
                 damaged[unique++] = candidate;
-                DealDamage(candidate, damage * data.explosionDamageMultiplier);
+                PlayerDamage.Deal(candidate, hits[i], damage * data.explosionDamageMultiplier, source, criticalChance);
             }
         }
         Release();
-    }
-    private void DealDamage(IDamageable target, float amount)
-    {
-        if (source != null) {
-            var balance=GameSession.Instance.Balance;
-            if (Random.value < criticalChance) amount *= (balance != null ? balance.criticalMultiplier : 1.75f) + source.Get(StatType.CriticalDamage);
-        }
-        float before = target.CurrentHealth;
-        target.TakeDamage(amount);
-        float actual = Mathf.Max(0,before-target.CurrentHealth);
-        if (source != null) source.GetComponent<Health>().Heal(actual * Mathf.Max(0,source.Get(StatType.LifeSteal)));
     }
     private void Release()
     {
