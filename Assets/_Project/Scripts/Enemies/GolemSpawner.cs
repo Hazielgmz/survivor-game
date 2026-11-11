@@ -12,8 +12,7 @@ public sealed class GolemSpawner : MonoBehaviour
     [SerializeField, Min(0f)] private float minimumSpawnRadius = 15f;
     [SerializeField, Min(0f)] private float maximumSpawnRadius = 22f;
 
-    private readonly Dictionary<GameObject, Stack<GolemController>> pools = new Dictionary<GameObject, Stack<GolemController>>();
-    private readonly Dictionary<GolemController, GameObject> prefabByInstance = new Dictionary<GolemController, GameObject>();
+    private readonly HashSet<GolemController> active = new HashSet<GolemController>();
     private Transform player;
     private float elapsed;
     private float nextWave;
@@ -27,8 +26,9 @@ public sealed class GolemSpawner : MonoBehaviour
         if (runStats == null) runStats = FindAnyObjectByType<RunStats>();
         CachePlayer();
         if (runStats != null) runStats.OnTimerFinished += StopSpawning;
-        PrewarmPools();
     }
+
+    private void Start() => PrewarmPools();
 
     private void OnDestroy()
     {
@@ -44,27 +44,12 @@ public sealed class GolemSpawner : MonoBehaviour
 
     private void PrewarmPools()
     {
+        if (PoolManager.Instance == null) { Debug.LogError("GolemSpawner necesita PoolManager.", this); return; }
         foreach (GameObject prefab in golemPrefabs)
         {
             if (prefab == null) continue;
-            if (!pools.TryGetValue(prefab, out Stack<GolemController> pool))
-            {
-                pool = new Stack<GolemController>();
-                pools.Add(prefab, pool);
-            }
-            GameObject instanceObject = Instantiate(prefab, transform.position, Quaternion.identity);
-            GolemController instance = instanceObject.GetComponent<GolemController>();
-            if (instance == null)
-            {
-                instanceObject.SetActive(false);
-                instanceObject.transform.SetParent(enemyContainer, true);
-                Debug.LogError("El prefab de enemigo no tiene GolemController: " + prefab.name, prefab);
-                continue;
-            }
-            prefabByInstance[instance] = prefab;
-            instanceObject.SetActive(false);
-            instanceObject.transform.SetParent(enemyContainer, true);
-            pool.Push(instance);
+            var instance = PoolManager.Instance.Get(prefab, transform.position, Quaternion.identity);
+            PoolManager.Instance.Release(instance);
         }
     }
 
@@ -124,6 +109,7 @@ public sealed class GolemSpawner : MonoBehaviour
         golem.transform.SetParent(enemyContainer, true);
         golem.transform.position = groundPoint;
         golem.Initialize(player, this);
+        active.Add(golem);
         alive++;
     }
 
@@ -157,39 +143,15 @@ public sealed class GolemSpawner : MonoBehaviour
 
     private GolemController GetFromPool(GameObject prefab, Vector3 position)
     {
-        if (!pools.TryGetValue(prefab, out Stack<GolemController> pool))
-        {
-            pool = new Stack<GolemController>();
-            pools.Add(prefab, pool);
-        }
-        GolemController instance = pool.Count > 0 ? pool.Pop() : null;
-        if (instance == null)
-        {
-            GameObject created = Instantiate(prefab, position, Quaternion.identity);
-            instance = created.GetComponent<GolemController>();
-            prefabByInstance[instance] = prefab;
-        }
-        else
-        {
-            instance.transform.SetParent(null, true);
-            instance.transform.position = position;
-            instance.gameObject.SetActive(true);
-        }
-        return instance;
+        if (PoolManager.Instance == null) return null;
+        return PoolManager.Instance.Get(prefab, position, Quaternion.identity).GetComponent<GolemController>();
     }
 
     public void Recycle(GolemController golem)
     {
-        if (golem == null) return;
+        if (golem == null || !active.Remove(golem)) return;
         alive = Mathf.Max(0, alive - 1);
-        if (!prefabByInstance.TryGetValue(golem, out GameObject prefab) || prefab == null)
-        {
-            golem.gameObject.SetActive(false);
-            return;
-        }
-        golem.gameObject.SetActive(false);
-        golem.transform.SetParent(enemyContainer, true);
-        pools[prefab].Push(golem);
+        if (PoolManager.Instance != null) PoolManager.Instance.Release(golem.gameObject);
     }
 
     private void StopSpawning() => stopped = true;

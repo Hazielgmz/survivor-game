@@ -11,6 +11,7 @@ public sealed class MinotaurBoss : MonoBehaviour, IDamageable
     [SerializeField, Min(0f)] private float windup = 0.55f;
     [SerializeField, Min(0f)] private float recovery = 0.65f;
     [SerializeField, Min(1f)] private float gravity = 28f;
+    [SerializeField] private bool artworkFacesLeft = true;
     private CharacterController body;
     private Transform player;
     private Health playerHealth;
@@ -57,10 +58,11 @@ public sealed class MinotaurBoss : MonoBehaviour, IDamageable
             if (IsDead) return; // Thorns can kill the boss during its own impact.
         }
         Vector3 direction = player.position - transform.position; direction.y = 0f;
-        if (direction.sqrMagnitude > 0.001f && action <= 0f)
+        if (direction.sqrMagnitude > 0.001f)
         {
-            Vector3 right = Camera.main != null ? Camera.main.transform.right : Vector3.right;
-            sprite.flipX = Vector3.Dot(direction, right) < 0;
+            Vector3 right = Camera.main != null ? Vector3.ProjectOnPlane(Camera.main.transform.right, Vector3.up).normalized : Vector3.right;
+            float side = Vector3.Dot(direction, right);
+            if (Mathf.Abs(side) > 0.01f) sprite.flipX = artworkFacesLeft ? side > 0f : side < 0f;
         }
         bool inRange = (playerBody.bounds.ClosestPoint(Center) - Center).sqrMagnitude <= data.attackRange * data.attackRange;
         Vector3 velocity = Vector3.zero;

@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3854052388226799015}
   - component: {fileID: 3449520136337559803}
+  - component: {fileID: 5529743782033498757}
   m_Layer: 0
   m_Name: WaterSphere_Power
   m_TagString: Untagged
@@ -45,3 +46,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectilePower
   projectilePrefab: {fileID: 621040458563204671, guid: c397cf25910a54b7182b95f506cd3c7f, type: 3}
+--- !u!114 &5529743782033498757
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4108841829892102978}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65c4fd7c7027bea43adc47c16bfa85f0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerAttackVisuals

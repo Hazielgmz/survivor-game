@@ -202,6 +202,13 @@ public sealed class GolemController : MonoBehaviour, IDamageable
 
     public void ApplyDamage(float amount) => TakeDamage(amount);
 
+    public void DespawnWithoutRewards()
+    {
+        StopAllCoroutines(); impactPending = false;
+        if (owner != null) owner.Recycle(this);
+        else if (PoolManager.Instance != null) PoolManager.Instance.Release(gameObject);
+    }
+
     private float currentHealth;
 
     private void Die()

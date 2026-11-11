@@ -2,6 +2,27 @@ using UnityEngine;
 
 public static class GameSettings
 {
+    public static event System.Action Changed;
+    public static readonly int[] FrameRateChoices = { 30, 60, 90, 120, 144, -1 };
+    public static int FrameRateLimit
+    {
+        get { int v = PlayerPrefs.GetInt("opt_fps_limit", 60); return System.Array.IndexOf(FrameRateChoices,v)>=0?v:60; }
+        set { if(System.Array.IndexOf(FrameRateChoices,value)<0) return; PlayerPrefs.SetInt("opt_fps_limit",value); ApplyFrameRate(); Save(); }
+    }
+    public static bool HidePlayerAttacks
+    { get => PlayerPrefs.GetInt("opt_hide_attacks",0)!=0; set { PlayerPrefs.SetInt("opt_hide_attacks",value?1:0); Save(); } }
+    public static bool HideDamageNumbers
+    { get => PlayerPrefs.GetInt("opt_hide_damage",0)!=0; set { PlayerPrefs.SetInt("opt_hide_damage",value?1:0); Save(); } }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetEvents() => Changed = null;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void ApplyFrameRate()
+    {
+        // Unlimited also disables vSync, otherwise it would remain limited by the monitor.
+        QualitySettings.vSyncCount = 0;
+        Application.targetFrameRate = FrameRateLimit;
+    }
+    private static void Save() { PlayerPrefs.Save(); Changed?.Invoke(); }
     public static float CameraSensitivity
     {
         get => Read("opt_camera_sensitivity");
@@ -16,6 +37,6 @@ public static class GameSettings
     private static void Write(string key, float value)
     {
         PlayerPrefs.SetFloat(key, Mathf.Clamp(value, .25f, 2f));
-        PlayerPrefs.Save();
+        Save();
     }
 }

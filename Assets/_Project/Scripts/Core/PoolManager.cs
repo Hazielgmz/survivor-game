@@ -34,6 +34,8 @@ public sealed class PoolManager : MonoBehaviour
         }
         var instance = pool.Get();
         instance.transform.SetParent(parent, false);
+        // Restore prefab scale after previous users parented the object under a scaled container.
+        instance.transform.localScale = prefab.transform.localScale;
         instance.transform.SetPositionAndRotation(position, rotation);
         instance.GetComponent<PooledObject>().Released = false;
         instance.SetActive(true);

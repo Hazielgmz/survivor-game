@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 7437749242969651006}
   - component: {fileID: 8324313360648313934}
   - component: {fileID: 1903252770626382139}
+  - component: {fileID: 5594536631029239932}
   m_Layer: 0
   m_Name: WaterSphere
   m_TagString: Untagged
@@ -108,6 +109,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4fe1e573c20d94fb1bac4474c2dde4eb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Projectile
+--- !u!114 &5594536631029239932
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 621040458563204671}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65c4fd7c7027bea43adc47c16bfa85f0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerAttackVisuals
 --- !u!1 &4762775196809898927
 GameObject:
   m_ObjectHideFlags: 0

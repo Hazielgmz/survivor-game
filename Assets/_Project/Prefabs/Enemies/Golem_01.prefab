@@ -138,6 +138,7 @@ GameObject:
   - component: {fileID: 2102507432988900166}
   - component: {fileID: 729878308761547969}
   - component: {fileID: 2015402250364439641}
+  - component: {fileID: 6646133946900349794}
   m_Layer: 8
   m_Name: Golem_01
   m_TagString: Untagged
@@ -204,3 +205,15 @@ MonoBehaviour:
   animator: {fileID: 5275451812124554429}
   gravity: 28
   attackImpactDelay: 0.38
+--- !u!114 &6646133946900349794
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4322094917268319847}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8327c9c3607f0d44bac5014f38683cb2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyPresence
