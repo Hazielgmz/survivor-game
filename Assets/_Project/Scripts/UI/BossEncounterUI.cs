@@ -20,6 +20,6 @@ public sealed class BossEncounterUI : MonoBehaviour
         healthFill.fillAmount = maximum > 0 ? current / maximum : 0;
         healthText.text = $"MINOTAURO   {Mathf.CeilToInt(current)} / {Mathf.CeilToInt(maximum)}";
     }
-    public void SetPrompt(string value) { prompt.text = value; prompt.gameObject.SetActive(!string.IsNullOrEmpty(value)); }
+    public void SetPrompt(string value) { if (prompt == null) return; prompt.text = value; prompt.gameObject.SetActive(!string.IsNullOrEmpty(value)); }
     private void OnDestroy() { if (boss != null) boss.HealthChanged -= UpdateHealth; }
 }

@@ -16,7 +16,12 @@ public class PlayerExperience : MonoBehaviour
     public event Action<float, float> OnExperienceChanged;
     public event Action<int> OnLevelUp;
 
-    private void Awake() => stats = GetComponent<PlayerStats>();
+    private void Awake()
+    {
+        stats = GetComponent<PlayerStats>();
+        var session = GameSession.Ensure();
+        if (session.HasMapProgress) { level = session.SavedLevel; currentXp = session.SavedXp; }
+    }
 
     public void AddExperience(float cantidad)
     {

@@ -12,11 +12,11 @@ public sealed class BossPortal : MonoBehaviour
     private void OnTriggerStay(Collider other)
     { if (other.CompareTag("Player")) player = other; }
     private void OnTriggerExit(Collider other)
-    { if (other == player) { player = null; ui?.SetPrompt(""); } }
+    { if (other == player) { player = null; if (ui != null) ui.SetPrompt(""); } }
     private void Update()
     {
         if (player == null || loading || PauseManager.IsPaused) return;
-        ui?.SetPrompt(unavailable ? "El siguiente mapa todavía no está disponible" : "[E] Viajar al siguiente mapa");
+        if (ui != null) ui.SetPrompt(unavailable ? "El siguiente mapa todavía no está disponible" : "[E] Viajar al siguiente mapa");
         if (MinotaurAltar.InteractPressed()) Travel();
     }
     public bool Travel()
@@ -25,13 +25,13 @@ public sealed class BossPortal : MonoBehaviour
         if (!Application.CanStreamedLevelBeLoaded(nextScene))
         {
             unavailable = true;
-            ui?.SetPrompt("El siguiente mapa todavía no está disponible");
+            if (ui != null) ui.SetPrompt("El siguiente mapa todavía no está disponible");
             Debug.LogError($"Portal: habilita '{nextScene}' en Build Settings para continuar. La partida se conserva.", this);
             return false;
         }
-        loading = true; PauseManager.ClearAll(); Time.timeScale = 1f;
+        loading = true;
         // GameSession already retains powers/tools. Do not reset it at a map transition.
-        SceneManager.LoadScene(nextScene); return true;
+        loading = MapTransition.Travel(nextScene); return loading;
     }
-    private void OnDisable() { player = null; ui?.SetPrompt(""); }
+    private void OnDisable() { player = null; if (ui != null) ui.SetPrompt(""); }
 }

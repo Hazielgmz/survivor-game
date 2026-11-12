@@ -11,6 +11,20 @@ public sealed class GameSession : MonoBehaviour
     public List<StatModifier> Modifiers = new List<StatModifier>();
     public HashSet<ItemData> Banished = new HashSet<ItemData>();
     public CharacterData Character;
+    public bool HasMapProgress;
+    public float SavedHealth, SavedXp, SavedElapsed, SavedMoneyRemainder;
+    public int SavedLevel = 1, SavedMoney, SavedKills, SavedHighestLevel = 1;
+    public void CaptureMapProgress()
+    {
+        var player = GameObject.FindGameObjectWithTag("Player");
+        if (player == null) return;
+        SavedHealth = player.GetComponent<Health>().Current;
+        var xp = player.GetComponent<PlayerExperience>();
+        SavedXp = xp.CurrentXp; SavedLevel = xp.Level;
+        var run = FindAnyObjectByType<RunStats>();
+        if (run != null) run.Capture(this);
+        HasMapProgress = true;
+    }
     public int Refreshes, Skips, Banishes;
     public static GameSession Ensure()
     {
@@ -33,6 +47,6 @@ public sealed class GameSession : MonoBehaviour
         session.Items=new List<PlayerInventory.ItemEntry>();
         session.Modifiers=new List<StatModifier>();
         session.Banished.Clear(); session.Refreshes=session.Skips=session.Banishes=0;
-        session.Character=null;
+        session.Character=null; session.HasMapProgress=false;
     }
 }

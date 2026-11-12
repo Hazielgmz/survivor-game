@@ -39,6 +39,12 @@ public class Health : MonoBehaviour, IDamageable
         if (!wasDead && IsDead) OnDied?.Invoke();
     }
 
+    public void RestoreCurrent(float value)
+    {
+        current = Mathf.Clamp(value, 0f, max);
+        OnHealthChanged?.Invoke(current, max);
+    }
+
     public void TakeDamage(float amount) => TakeDamageFrom(amount, null);
 
     public void TakeDamageFrom(float amount, IDamageable attacker)
