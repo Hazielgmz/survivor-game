@@ -11,6 +11,8 @@ public sealed class GolemController : MonoBehaviour, IDamageable
     [SerializeField] private Animator animator;
     [SerializeField, Min(0f)] private float gravity = 28f;
     [SerializeField, Min(0f)] private float attackImpactDelay = 0.38f;
+    [SerializeField] private bool artworkFacesLeft;
+    [SerializeField] private bool playSpawnAnimation;
 
     private CharacterController characterController;
     private Transform player;
@@ -59,7 +61,12 @@ public sealed class GolemController : MonoBehaviour, IDamageable
         impactPending = false;
         if (characterController != null) characterController.enabled = true;
         IgnoreOtherGolems();
-        SetAnimation("Idle");
+        if (playSpawnAnimation && animator != null && animator.HasState(0, Animator.StringToHash("Spawn")))
+        {
+            actionRemaining = AnimationLength("Spawn", 0.6f);
+            SetAnimation("Spawn");
+        }
+        else SetAnimation("Idle");
     }
 
     private void Update()
@@ -115,7 +122,8 @@ public sealed class GolemController : MonoBehaviour, IDamageable
         Vector3 screenRight = cameraTransform != null
             ? Vector3.ProjectOnPlane(cameraTransform.right, Vector3.up).normalized
             : Vector3.right;
-        spriteRenderer.flipX = Vector3.Dot(towardPlayer, screenRight) < 0f;
+        float side = Vector3.Dot(towardPlayer, screenRight);
+        if (Mathf.Abs(side) > 0.001f) spriteRenderer.flipX = artworkFacesLeft ? side > 0f : side < 0f;
     }
 
     private void BeginAttack()

@@ -408,6 +408,7 @@ MonoBehaviour:
   maximumAlive: 35
   minimumSpawnRadius: 15
   maximumSpawnRadius: 22
+  uniformSelection: 0
 --- !u!1001 &41138864
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -11718,6 +11719,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: GameOverPanel
       objectReference: {fileID: 0}
+    - target: {fileID: 7474335018617985202, guid: 69cc68841d179d144b91c1b09afd019c, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -18410,6 +18415,28 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d05ae1410c5eb45a6a60853128188487, type: 3}
+--- !u!114 &8387642343550550382 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8478928775077173151, guid: d05ae1410c5eb45a6a60853128188487, type: 3}
+  m_PrefabInstance: {fileID: 8387642343550550381}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01f5748305491482ea00c9b7932495e4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerExperience
+--- !u!114 &8387642343550550383 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7013749751186663799, guid: d05ae1410c5eb45a6a60853128188487, type: 3}
+  m_PrefabInstance: {fileID: 8387642343550550381}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b00200746b9846d4953b6081a5a8132, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Health
 --- !u!1001 &9049184870164480617
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -18429,15 +18456,15 @@ PrefabInstance:
     - target: {fileID: 3103140995829654500, guid: 0c3f8c6564c514229a56bd7a4aee7367, type: 3}
       propertyPath: health
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 8387642343550550383}
     - target: {fileID: 3103140995829654500, guid: 0c3f8c6564c514229a56bd7a4aee7367, type: 3}
       propertyPath: runStats
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 1993115651}
     - target: {fileID: 3103140995829654500, guid: 0c3f8c6564c514229a56bd7a4aee7367, type: 3}
       propertyPath: experience
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 8387642343550550382}
     - target: {fileID: 4670400008167490866, guid: 0c3f8c6564c514229a56bd7a4aee7367, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
