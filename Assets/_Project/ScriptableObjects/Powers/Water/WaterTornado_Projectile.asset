@@ -29,6 +29,7 @@ MonoBehaviour:
   hitRadius: 0.75
   homingTurnRate: 180
   piercing: 1
+  groundClearance: 0.55
   slowDuration: 0.4
   explosionRadius: 0
   explosionDamageMultiplier: 0.5

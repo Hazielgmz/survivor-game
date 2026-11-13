@@ -137,3 +137,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GroundAreaEffect
   artwork: {fileID: 7811919383573279682}
+  frames:
+  - {fileID: 21300000, guid: b6dd73d96c1244c78468d0892ff8ac21, type: 3}
+  - {fileID: 21300000, guid: 65a04e5696a44527af5e28c1ac08db0a, type: 3}
+  - {fileID: 21300000, guid: 0f8f347466394482b5497c2e6465b12f, type: 3}
+  - {fileID: 21300000, guid: 1bfa615148984085a36d61a501d8edc0, type: 3}
+  - {fileID: 21300000, guid: bea5af7a0ec54b1b951dd8ff9eb750ab, type: 3}
+  - {fileID: 21300000, guid: 959867f5fce74909bf37ab635f220f71, type: 3}
+  framesPerSecond: 8

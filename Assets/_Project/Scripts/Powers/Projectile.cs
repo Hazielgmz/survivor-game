@@ -62,6 +62,19 @@ public sealed class Projectile : MonoBehaviour
         sphere.radius = data.hitRadius * (data.piercing ? areaScale : 1f); sphere.enabled = true; launched = true;
         if (visual != null) visual.localScale = Vector3.one * data.visualScale * (data.piercing ? areaScale : 1f);
         if (flipbook != null) flipbook.SetFrames(data.frames, data.framesPerSecond);
+        if (data.groundClearance > 0f)
+        {
+            direction = Vector3.ProjectOnPlane(direction, Vector3.up).normalized;
+            if (direction == Vector3.zero) direction = Vector3.forward;
+            body.position = FollowGround(transform.position);
+        }
+    }
+
+    private Vector3 FollowGround(Vector3 position)
+    {
+        return BossGround.TrySample(position, out var floor)
+            ? floor + Vector3.up * data.groundClearance
+            : position;
     }
     public void LaunchStream(ProjectileData value, Transform caster, Collider target, Vector3 heading,
         float amount, LayerMask layers, PlayerStats attacker, float critical, float area)
@@ -203,7 +216,8 @@ public sealed class Projectile : MonoBehaviour
             targetCollider.enabled && targetCollider.gameObject.activeInHierarchy && targetHealth != null && !targetHealth.IsDead)
             direction = Vector3.RotateTowards(direction, (targetCollider.bounds.center - body.position).normalized,
                 data.homingTurnRate * Mathf.Deg2Rad * Time.fixedDeltaTime, 0).normalized;
-        body.MovePosition(body.position + direction * data.speed * speedScale * Time.fixedDeltaTime);
+        Vector3 next = body.position + direction * data.speed * speedScale * Time.fixedDeltaTime;
+        body.MovePosition(data.groundClearance > 0f ? FollowGround(next) : next);
     }
     private void OnTriggerEnter(Collider other)
     {
@@ -288,5 +302,10 @@ public sealed class Projectile : MonoBehaviour
         Vector3 screen = cameraTransform.InverseTransformDirection(direction);
         float angle = !impacting && data.rotateToDirection ? Mathf.Atan2(screen.y, screen.x) * Mathf.Rad2Deg - data.artFacingDegrees : 0;
         visual.rotation = cameraTransform.rotation * Quaternion.Euler(0, 0, angle);
+        if (data.groundClearance > 0f && spriteRenderer.sprite != null)
+        {
+            float bottom = spriteRenderer.sprite.bounds.min.y * visual.lossyScale.y * visual.up.y;
+            visual.position = transform.position + Vector3.up * (0.08f - data.groundClearance - bottom);
+        }
     }
 }

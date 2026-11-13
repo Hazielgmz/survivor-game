@@ -61,8 +61,11 @@ public sealed class MinotaurBoss : MonoBehaviour, IDamageable, ISlowable
         body = GetComponent<CharacterController>();
         forest = GetComponent<ForestEnemyVisual>();
     }
-    public void Initialize(Transform target)
+    private bool finalEncounter;
+
+    public void Initialize(Transform target, bool endsRun = false)
     {
+        finalEncounter = endsRun;
         slowedUntil = 0f;
         if (body == null) Awake();
         player = target; playerHealth = player.GetComponent<Health>();
@@ -357,7 +360,7 @@ public sealed class MinotaurBoss : MonoBehaviour, IDamageable, ISlowable
             var stats = player.GetComponent<PlayerStats>();
             run.AddMoneyReward(data.moneyReward * (stats != null ? stats.Get(StatType.MoneyGain) : 1f));
         }
-        player.GetComponent<PlayerExperience>()?.AddExperience(data.experienceReward);
+        if (!finalEncounter) player.GetComponent<PlayerExperience>()?.AddExperience(data.experienceReward);
         StartCoroutine(FinishDeath());
     }
     private IEnumerator FinishDeath()
@@ -414,6 +417,16 @@ public static class BossGround
             grounded = new Vector3(point.x, supportHeight, point.z);
             return true;
         }
-        grounded = point; return false;
+        int floorCount = Physics.RaycastNonAlloc(point + Vector3.up * 5f, Vector3.down,
+            supports, 12f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        float floorHeight = float.NegativeInfinity;
+        for (int i = 0; i < floorCount; i++)
+        {
+            var hit = supports[i];
+            if (hit.normal.y >= 0.35f && hit.collider.CompareTag("Terrain"))
+                floorHeight = Mathf.Max(floorHeight, hit.point.y);
+        }
+        grounded = float.IsNegativeInfinity(floorHeight) ? point : new Vector3(point.x, floorHeight, point.z);
+        return !float.IsNegativeInfinity(floorHeight);
     }
 }

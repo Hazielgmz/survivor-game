@@ -9,6 +9,7 @@ public sealed class MinotaurAltar : MonoBehaviour
     [SerializeField] private Transform spawnPoint, enemyContainer;
     [SerializeField] private BossEncounterUI ui;
     [SerializeField] private BossPortal portal;
+    [SerializeField] private GameOverPanel victoryPanel;
     [SerializeField, Min(1f)] private float interactionRadius = 4f;
     [SerializeField] private string summonName;
     private Transform player;
@@ -17,7 +18,7 @@ public sealed class MinotaurAltar : MonoBehaviour
     private void Start()
     {
         var obj = GameObject.FindGameObjectWithTag("Player"); player = obj != null ? obj.transform : null;
-        portal.gameObject.SetActive(false);
+        if (portal != null) portal.gameObject.SetActive(false);
     }
     private void Update()
     {
@@ -38,18 +39,24 @@ public sealed class MinotaurAltar : MonoBehaviour
         Summoned = true; ui.SetPrompt("");
         var instance = PoolManager.Instance.Get(bossPrefab, ground, Quaternion.identity);
         instance.transform.SetParent(enemyContainer, true);
-        boss = instance.GetComponent<MinotaurBoss>(); boss.Initialize(target);
-        boss.Defeated += OpenPortal; ui.Bind(boss);
+        boss = instance.GetComponent<MinotaurBoss>(); boss.Initialize(target, endsRun: victoryPanel != null);
+        boss.Defeated += HandleDefeat; ui.Bind(boss);
         return true;
     }
-    private void OpenPortal(Vector3 position)
+    private void HandleDefeat(Vector3 position)
     {
-        boss.Defeated -= OpenPortal;
+        boss.Defeated -= HandleDefeat;
+        if (victoryPanel != null)
+        {
+            victoryPanel.ShowVictory();
+            return;
+        }
+        if (portal == null) return;
         portal.transform.position = position;
         portal.gameObject.SetActive(true);
         portal.Initialize(ui);
     }
-    private void OnDestroy() { if (boss != null) boss.Defeated -= OpenPortal; }
+    private void OnDestroy() { if (boss != null) boss.Defeated -= HandleDefeat; }
     public static bool InteractPressed()
     {
 #if ENABLE_INPUT_SYSTEM && !ENABLE_LEGACY_INPUT_MANAGER

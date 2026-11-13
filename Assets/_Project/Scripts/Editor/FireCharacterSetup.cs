@@ -89,14 +89,16 @@ public static class FireCharacterSetup
         foreach (string direction in new[] { "Down", "Up", "LeftDown", "LeftUp", "RightDown", "RightUp" })
         {
             string name = action + "_" + direction;
-            var sprites = Frames(ActorArt + action + "/" + direction, true);
+            bool idle = action == "Idle";
+            string spritePrefix = ActorArt + action + "/" + direction;
+            var sprites = idle ? new[] { Import(spritePrefix + "_1.png", true) } : Frames(spritePrefix, true);
             var clip = AssetClip(Animations + name + ".anim");
             clip.name = name;
-            float duration = action == "Idle" ? 1f : action == "Death" ? 0.8f : 0.67f;
+            float duration = idle ? 1f : action == "Death" ? 0.8f : 0.67f;
             clip.frameRate = 6f / duration;
             var keys = sprites.Select((sprite, i) => new ObjectReferenceKeyframe
                 { time = i * duration / 6f, value = sprite }).ToList();
-            keys.Add(new ObjectReferenceKeyframe { time = duration, value = sprites[5] });
+            if (!idle) keys.Add(new ObjectReferenceKeyframe { time = duration, value = sprites[5] });
             AnimationUtility.SetObjectReferenceCurve(clip,
                 EditorCurveBinding.PPtrCurve("", typeof(SpriteRenderer), "m_Sprite"), keys.ToArray());
             var settings = AnimationUtility.GetAnimationClipSettings(clip);

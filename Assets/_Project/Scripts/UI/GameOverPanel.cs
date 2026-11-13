@@ -9,6 +9,7 @@ public sealed class GameOverPanel : MonoBehaviour
 {
     [SerializeField] private GameObject summaryPanel, optionsPanel;
     [SerializeField] private TMP_Text timeText, levelText, killsText;
+    [SerializeField] private TMP_Text summaryTitle;
     [SerializeField] private Button continueButton, menuButton, restartButton;
     [SerializeField] private string menuScene = "MainMenu", restartScene = "Map1";
     private Health health;
@@ -30,7 +31,10 @@ public sealed class GameOverPanel : MonoBehaviour
         if (health != null && health.IsDead) HandleDeath();
     }
 
-    private void HandleDeath()
+    private void HandleDeath() => FinishRun(false);
+    public void ShowVictory() => FinishRun(true);
+
+    private void FinishRun(bool victory)
     {
         if (handled) return;
         handled = true;
@@ -43,17 +47,21 @@ public sealed class GameOverPanel : MonoBehaviour
         foreach (var camera in FindObjectsByType<CameraFollow>(FindObjectsSortMode.None)) camera.enabled = false;
         foreach (var pause in FindObjectsByType<PauseMenu>(FindObjectsSortMode.None))
         { pause.Close(); pause.enabled = false; }
-        health.GetComponent<PlayerAnimationDriver>()?.Die();
+        if (victory && summaryTitle != null) summaryTitle.text = "¡VICTORIA!";
+        if (!victory) health.GetComponent<PlayerAnimationDriver>()?.Die();
         PauseManager.Request(this);
         Time.timeScale = 0f;
         float duration = 0f;
-        foreach (var animator in health.GetComponentsInChildren<Animator>())
+        if (!victory)
         {
-            animator.updateMode = AnimatorUpdateMode.UnscaledTime;
-            if (animator.gameObject.name != "Visual") continue;
-            animator.Update(0f);
-            var clips = animator.GetCurrentAnimatorClipInfo(0);
-            foreach (var clip in clips) duration = Mathf.Max(duration, clip.clip.length);
+            foreach (var animator in health.GetComponentsInChildren<Animator>())
+            {
+                animator.updateMode = AnimatorUpdateMode.UnscaledTime;
+                if (animator.gameObject.name != "Visual") continue;
+                animator.Update(0f);
+                var clips = animator.GetCurrentAnimatorClipInfo(0);
+                foreach (var clip in clips) duration = Mathf.Max(duration, clip.clip.length);
+            }
         }
         Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
         StartCoroutine(ShowSummary(duration));
