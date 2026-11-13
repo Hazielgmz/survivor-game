@@ -4,6 +4,8 @@ using UnityEngine;
 public sealed class GroundAreaEffect : MonoBehaviour
 {
     [SerializeField] private SpriteRenderer artwork;
+    [SerializeField] private Sprite[] frames;
+    [SerializeField, Min(0f)] private float framesPerSecond = 8f;
     [SerializeField] private float swirlDegreesPerSecond = 48f;
     private readonly Collider[] hits = new Collider[96];
     private readonly HashSet<IDamageable> damaged = new();
@@ -15,9 +17,6 @@ public sealed class GroundAreaEffect : MonoBehaviour
     private PlayerInventory inventory;
     private float untilTick;
     private float animationTime;
-    private Color baseTint;
-
-    private void Awake() => baseTint = artwork.color;
 
     public void Follow(GroundAreaPowerData power, PlayerStats player, Transform target)
     {
@@ -30,8 +29,8 @@ public sealed class GroundAreaEffect : MonoBehaviour
         untilTick = 0f;
         animationTime = 0f;
         FollowGround();
-        Resize(settings.radius * source.Get(StatType.Area));
         Animate();
+        Resize(settings.radius * source.Get(StatType.Area));
     }
 
     private void LateUpdate()
@@ -81,9 +80,8 @@ public sealed class GroundAreaEffect : MonoBehaviour
         // Rotate around the center of the ground footprint, keeping its radius fixed.
         float yaw = Mathf.Repeat(animationTime * swirlDegreesPerSecond, 360f);
         artwork.transform.rotation = Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(90f, 0f, 0f);
-        Color tint = baseTint;
-        tint.a *= 0.91f + 0.09f * Mathf.Cos(animationTime * 6f);
-        artwork.color = tint;
+        if (frames != null && frames.Length > 0)
+            artwork.sprite = frames[Mathf.FloorToInt(animationTime * framesPerSecond) % frames.Length];
     }
 
     private void Resize(float radius)

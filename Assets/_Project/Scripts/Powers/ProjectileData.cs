@@ -10,6 +10,7 @@ public class ProjectileData : ScriptableObject
     public MovementMode movement;
     public float speed = 12, lifetime = 3, hitRadius = 0.4f, homingTurnRate = 180;
     public bool piercing;
+    [Min(0f)] public float groundClearance;
     public bool fixedProjectileCount;
     public bool targetedStrike;
     [Min(0)] public float streamLength;

@@ -25,6 +25,7 @@ public static class WaterPowerSetup
         projectile.lifetime = 2.2f;
         projectile.hitRadius = 0.75f;
         projectile.piercing = true;
+        projectile.groundClearance = 0.55f;
         projectile.slowDuration = 0.4f;
         EditorUtility.SetDirty(projectile);
 
@@ -118,6 +119,10 @@ public static class WaterPowerSetup
             renderer.sprite = art;
             var serialized = new SerializedObject(root.AddComponent<GroundAreaEffect>());
             serialized.FindProperty("artwork").objectReferenceValue = renderer;
+            var frames = serialized.FindProperty("frames");
+            frames.arraySize = 6;
+            for (int i = 0; i < frames.arraySize; i++)
+                frames.GetArrayElementAtIndex(i).objectReferenceValue = Import($"PiranhaPool_{i + 1}");
             serialized.ApplyModifiedPropertiesWithoutUndo();
             return PrefabUtility.SaveAsPrefabAsset(root, Root + "Prefabs/Projectiles/PiranhaPoolEffect.prefab")
                 .GetComponent<GroundAreaEffect>();
