@@ -37,6 +37,7 @@ public sealed class GameOverPanel : MonoBehaviour
         stats?.StopRun();
         var experience = health.GetComponent<PlayerExperience>();
         stats?.ReportLevel(experience != null ? experience.Level : 1);
+        if (stats != null) RunRecords.SaveCompletedRun(stats);
         var movement = health.GetComponent<PlayerMovement>();
         if (movement != null) movement.enabled = false;
         foreach (var camera in FindObjectsByType<CameraFollow>(FindObjectsSortMode.None)) camera.enabled = false;
@@ -80,7 +81,10 @@ public sealed class GameOverPanel : MonoBehaviour
     {
         if (!Application.CanStreamedLevelBeLoaded(scene))
         { Debug.LogError($"Game over: la escena '{scene}' no existe o no está habilitada en Build Settings.", this); return; }
-        GameSession.NewRun(); stats?.ResetRun(); PauseManager.ClearAll(); Time.timeScale = 1f;
+        var character = GameSession.Ensure().Character;
+        GameSession.NewRun();
+        if (scene == restartScene) GameSession.Ensure().Character = character;
+        stats?.ResetRun(); PauseManager.ClearAll(); Time.timeScale = 1f;
         SceneManager.LoadScene(scene);
     }
     private void OnDisable()

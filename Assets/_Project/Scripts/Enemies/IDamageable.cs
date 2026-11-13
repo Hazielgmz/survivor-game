@@ -5,3 +5,8 @@ public interface IDamageable
     bool IsDead { get; }
     float CurrentHealth { get; }
 }
+
+public interface ISlowable
+{
+    void SlowFor(float seconds);
+}

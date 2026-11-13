@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a53529af57c346e283b1e11584b60cb, type: 3}
+  m_Name: PiranhaPool_Power
+  m_EditorClassIdentifier: Assembly-CSharp::GroundAreaPowerData
+  element: {fileID: 11400000, guid: b3674c8cd203e46348f34421d6d8c57d, type: 2}
+  powerPrefab: {fileID: 8904547705362813462, guid: 176ccf82cb9ba4e67bcd7faf52b84d51, type: 3}
+  displayName: "Mar de pira\xF1as"
+  description: "Un charco permanente te sigue y da\xF1a a los enemigos que lo pisan."
+  icon: {fileID: 21300000, guid: 9bb6d3e3bab9a49428c556603e1d8e45, type: 3}
+  maxLevel: 10
+  intrinsicCriticalChance: 0
+  upgradeStats: 03000000040000000500000002000000
+  effect: {fileID: 4730018794912263829, guid: 369243e2d3cb04380ab419acc6c34992, type: 3}
+  targetLayers:
+    serializedVersion: 2
+    m_Bits: 256
+  radius: 1.8
+  tickInterval: 0.5
+  damage: 6

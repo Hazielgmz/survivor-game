@@ -97,7 +97,11 @@ public class PauseMenu : MonoBehaviour
     private void LoadConfirmed()
     {
         if (string.IsNullOrEmpty(pendingScene)) return;
-        string scene = pendingScene; GameSession.NewRun(); Close(); PauseManager.ClearAll(); SceneManager.LoadScene(scene);
+        string scene = pendingScene;
+        var character = GameSession.Ensure().Character;
+        GameSession.NewRun();
+        if (scene == restartSceneName) GameSession.Ensure().Character = character;
+        Close(); PauseManager.ClearAll(); SceneManager.LoadScene(scene);
     }
     private static void Select(GameObject obj) { if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(obj); }
     [ContextMenu("Aplicar tema")]

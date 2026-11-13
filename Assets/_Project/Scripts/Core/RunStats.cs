@@ -14,7 +14,12 @@ public class RunStats : MonoBehaviour
     public bool IsStopped { get; private set; }
     public void StopRun() => IsStopped = true;
     public void ReportLevel(int level) => HighestLevel = Mathf.Max(HighestLevel, level);
-    // GameSession will save and restore these statistics between maps when implemented.
+    public void Capture(GameSession session)
+    {
+        session.SavedElapsed = elapsedTime; session.SavedMoney = money;
+        session.SavedMoneyRemainder = moneyRemainder; session.SavedKills = kills;
+        session.SavedHighestLevel = HighestLevel;
+    }
     public void ResetRun()
     {
         elapsedTime = 0f; kills = money = 0; HighestLevel = 1; IsStopped = false;
@@ -32,6 +37,13 @@ public class RunStats : MonoBehaviour
 
     private void Awake()
     {
+        var session = GameSession.Ensure();
+        if (session.HasMapProgress)
+        {
+            elapsedTime = session.SavedElapsed; money = session.SavedMoney;
+            moneyRemainder = session.SavedMoneyRemainder; kills = session.SavedKills;
+            HighestLevel = Mathf.Max(session.SavedHighestLevel, session.SavedLevel);
+        }
         timeRemaining = Mathf.Max(0f, startSeconds);
         lastSecond = Mathf.CeilToInt(timeRemaining);
     }
@@ -75,6 +87,14 @@ public class RunStats : MonoBehaviour
         if (cantidad <= 0) return;
         money += cantidad;
         OnMoneyChanged?.Invoke(money);
+    }
+    public bool SpendMoney(int amount)
+    {
+        if (amount < 0 || money < amount) return false;
+        money -= amount;
+        GameSession.Ensure().MoneySpent += amount;
+        OnMoneyChanged?.Invoke(money);
+        return true;
     }
 
     [ContextMenu("Probar: saltar a los últimos 5 segundos")]

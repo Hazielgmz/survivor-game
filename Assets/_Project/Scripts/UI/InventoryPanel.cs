@@ -42,8 +42,8 @@ public class InventoryPanel : MonoBehaviour
             var icon = view.transform.Find("Icon").GetComponent<UnityEngine.UI.Image>(); icon.enabled = full && data.icon != null; icon.sprite = full ? data.icon : null;
             view.transform.Find("EmptyMark").gameObject.SetActive(!full);
             var level = view.transform.Find("LevelText").GetComponent<TMP_Text>(); level.gameObject.SetActive(full);
-            if (full) level.text = entry.level >= data.maxLevel ? "MAX" : "Nv. " + entry.level;
-            view.GetComponent<TooltipTrigger>().Configure(tooltip, full ? data.displayName : null, full ? (entry.level >= data.maxLevel ? "Nivel MAX" : $"Nivel {entry.level}/{data.maxLevel}") : null, full ? data.description : null);
+            if (full) level.text = entry.level >= data.LevelLimit ? "MAX" : "Nv. " + entry.level;
+            view.GetComponent<TooltipTrigger>().Configure(tooltip, full ? data.displayName : null, full ? (entry.level >= data.LevelLimit ? "Nivel MAX" : $"Nivel {entry.level}/{data.LevelLimit}") : null, full ? data.description : null);
         }
         for (int i = 0; i < itemViews.Count; i++)
         {
@@ -54,11 +54,12 @@ public class InventoryPanel : MonoBehaviour
             var count = view.transform.Find("CountText").GetComponent<TMP_Text>(); count.gameObject.SetActive(full);
             if (full)
             {
-                bool max = entry.count >= data.maxStacks;
+                int limit = inventory.ToolLimit(data);
+                bool max = entry.count >= limit;
                 count.text = max ? "MAX" : "Nv. " + entry.count;
                 var themed = count.GetComponent<ThemedText>(); themed.role = max ? ThemedText.Role.Accent : ThemedText.Role.Body; themed.Apply(theme);
             }
-            view.GetComponent<TooltipTrigger>().Configure(tooltip, full ? data.displayName : null, full ? (entry.count >= data.maxStacks ? "MAX" : $"Herramienta · Nivel {entry.count}/{data.maxStacks}") : null, full ? data.description : null);
+            view.GetComponent<TooltipTrigger>().Configure(tooltip, full ? data.displayName : null, full ? (entry.count >= inventory.ToolLimit(data) ? "MAX" : $"Herramienta · Nivel {entry.count}/{inventory.ToolLimit(data)}") : null, full ? data.description : null);
         }
         if (items != null && items.Count > itemViews.Count && !warned) { warned = true; Debug.LogWarning("El inventario tiene más herramientas que espacios visibles.", this); }
     }

@@ -1,0 +1,444 @@
+{
+  "cell_width": 128,
+  "cell_height": 128,
+  "columns": 6,
+  "rows": [
+    "WALK",
+    "ATTACK",
+    "SPAWN",
+    "DEATH"
+  ],
+  "sheet_width": 768,
+  "sheet_height": 512,
+  "row_origin": "top",
+  "bottom_margin_pixels": 2,
+  "unity_pivot": [
+    0.5,
+    0.015625
+  ],
+  "pixels_per_unit": 48,
+  "interpolation": "NEAREST",
+  "enemies": [
+    {
+      "name": "Enemy_01",
+      "source_box": [
+        123,
+        143,
+        232,
+        252
+      ],
+      "extracted_bounds": [
+        9,
+        11,
+        91,
+        101
+      ],
+      "base_size": [
+        82,
+        90
+      ],
+      "sheet": "Enemy_01_Sheet.png",
+      "rig": "quadruped"
+    },
+    {
+      "name": "Enemy_02",
+      "source_box": [
+        232,
+        143,
+        342,
+        252
+      ],
+      "extracted_bounds": [
+        20,
+        21,
+        88,
+        94
+      ],
+      "base_size": [
+        68,
+        73
+      ],
+      "sheet": "Enemy_02_Sheet.png",
+      "rig": "quadruped"
+    },
+    {
+      "name": "Enemy_03",
+      "source_box": [
+        342,
+        143,
+        455,
+        252
+      ],
+      "extracted_bounds": [
+        21,
+        13,
+        92,
+        99
+      ],
+      "base_size": [
+        71,
+        86
+      ],
+      "sheet": "Enemy_03_Sheet.png",
+      "rig": "serpent"
+    },
+    {
+      "name": "Enemy_04",
+      "source_box": [
+        455,
+        143,
+        566,
+        252
+      ],
+      "extracted_bounds": [
+        8,
+        18,
+        109,
+        99
+      ],
+      "base_size": [
+        96,
+        77
+      ],
+      "sheet": "Enemy_04_Sheet.png",
+      "rig": "biped"
+    },
+    {
+      "name": "Enemy_05",
+      "source_box": [
+        566,
+        143,
+        682,
+        252
+      ],
+      "extracted_bounds": [
+        2,
+        2,
+        112,
+        108
+      ],
+      "base_size": [
+        96,
+        93
+      ],
+      "sheet": "Enemy_05_Sheet.png",
+      "rig": "winged"
+    },
+    {
+      "name": "Enemy_06",
+      "source_box": [
+        123,
+        252,
+        232,
+        367
+      ],
+      "extracted_bounds": [
+        10,
+        3,
+        98,
+        113
+      ],
+      "base_size": [
+        77,
+        96
+      ],
+      "sheet": "Enemy_06_Sheet.png",
+      "rig": "serpent"
+    },
+    {
+      "name": "Enemy_07",
+      "source_box": [
+        232,
+        252,
+        342,
+        367
+      ],
+      "extracted_bounds": [
+        4,
+        31,
+        99,
+        99
+      ],
+      "base_size": [
+        95,
+        68
+      ],
+      "sheet": "Enemy_07_Sheet.png",
+      "rig": "quadruped"
+    },
+    {
+      "name": "Enemy_08",
+      "source_box": [
+        342,
+        252,
+        455,
+        367
+      ],
+      "extracted_bounds": [
+        8,
+        6,
+        112,
+        113
+      ],
+      "base_size": [
+        93,
+        96
+      ],
+      "sheet": "Enemy_08_Sheet.png",
+      "rig": "wraith"
+    },
+    {
+      "name": "Enemy_09",
+      "source_box": [
+        455,
+        252,
+        566,
+        367
+      ],
+      "extracted_bounds": [
+        10,
+        7,
+        106,
+        114
+      ],
+      "base_size": [
+        86,
+        96
+      ],
+      "sheet": "Enemy_09_Sheet.png",
+      "rig": "serpent"
+    },
+    {
+      "name": "Enemy_10",
+      "source_box": [
+        566,
+        252,
+        682,
+        367
+      ],
+      "extracted_bounds": [
+        32,
+        27,
+        94,
+        99
+      ],
+      "base_size": [
+        62,
+        72
+      ],
+      "sheet": "Enemy_10_Sheet.png",
+      "rig": "biped"
+    },
+    {
+      "name": "Enemy_11",
+      "source_box": [
+        123,
+        367,
+        232,
+        478
+      ],
+      "extracted_bounds": [
+        21,
+        10,
+        85,
+        104
+      ],
+      "base_size": [
+        64,
+        94
+      ],
+      "sheet": "Enemy_11_Sheet.png",
+      "rig": "robed"
+    },
+    {
+      "name": "Enemy_12",
+      "source_box": [
+        232,
+        367,
+        342,
+        478
+      ],
+      "extracted_bounds": [
+        2,
+        7,
+        104,
+        110
+      ],
+      "base_size": [
+        95,
+        96
+      ],
+      "sheet": "Enemy_12_Sheet.png",
+      "rig": "wraith"
+    },
+    {
+      "name": "Enemy_13",
+      "source_box": [
+        342,
+        367,
+        455,
+        478
+      ],
+      "extracted_bounds": [
+        1,
+        1,
+        111,
+        110
+      ],
+      "base_size": [
+        96,
+        95
+      ],
+      "sheet": "Enemy_13_Sheet.png",
+      "rig": "winged"
+    },
+    {
+      "name": "Enemy_14",
+      "source_box": [
+        455,
+        367,
+        566,
+        478
+      ],
+      "extracted_bounds": [
+        24,
+        19,
+        102,
+        100
+      ],
+      "base_size": [
+        78,
+        81
+      ],
+      "sheet": "Enemy_14_Sheet.png",
+      "rig": "quadruped"
+    },
+    {
+      "name": "Enemy_15",
+      "source_box": [
+        566,
+        367,
+        682,
+        478
+      ],
+      "extracted_bounds": [
+        17,
+        18,
+        102,
+        103
+      ],
+      "base_size": [
+        85,
+        85
+      ],
+      "sheet": "Enemy_15_Sheet.png",
+      "rig": "quadruped"
+    },
+    {
+      "name": "Enemy_16",
+      "source_box": [
+        123,
+        478,
+        232,
+        597
+      ],
+      "extracted_bounds": [
+        19,
+        17,
+        88,
+        105
+      ],
+      "base_size": [
+        69,
+        88
+      ],
+      "sheet": "Enemy_16_Sheet.png",
+      "rig": "biped"
+    },
+    {
+      "name": "Enemy_17",
+      "source_box": [
+        232,
+        478,
+        342,
+        597
+      ],
+      "extracted_bounds": [
+        2,
+        6,
+        96,
+        111
+      ],
+      "base_size": [
+        86,
+        96
+      ],
+      "sheet": "Enemy_17_Sheet.png",
+      "rig": "biped"
+    },
+    {
+      "name": "Enemy_18",
+      "source_box": [
+        342,
+        478,
+        455,
+        597
+      ],
+      "extracted_bounds": [
+        9,
+        1,
+        98,
+        109
+      ],
+      "base_size": [
+        79,
+        96
+      ],
+      "sheet": "Enemy_18_Sheet.png",
+      "rig": "biped"
+    },
+    {
+      "name": "Enemy_19",
+      "source_box": [
+        455,
+        478,
+        566,
+        597
+      ],
+      "extracted_bounds": [
+        1,
+        7,
+        109,
+        106
+      ],
+      "base_size": [
+        96,
+        88
+      ],
+      "sheet": "Enemy_19_Sheet.png",
+      "rig": "biped"
+    },
+    {
+      "name": "Enemy_20",
+      "source_box": [
+        566,
+        478,
+        682,
+        597
+      ],
+      "extracted_bounds": [
+        27,
+        12,
+        89,
+        97
+      ],
+      "base_size": [
+        62,
+        85
+      ],
+      "sheet": "Enemy_20_Sheet.png",
+      "rig": "quadruped"
+    }
+  ],
+  "animation_method": "anatomical cutout rigs, articulated limbs, nearest neighbour"
+}

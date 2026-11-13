@@ -65,7 +65,7 @@ public sealed class LevelUpPanel : MonoBehaviour
             int level=manager.ToolLevel(offer.item);
             text.AppendLine(offer.reserve ? "\nMejora de reserva" : level == 0
                 ? "\nNueva herramienta · Nivel 1"
-                : $"\nHerramienta · Nivel actual: {level}/{offer.item.maxStacks} → Nivel {level+1}");
+                : $"\nHerramienta · Nivel actual: {level}/{FindAnyObjectByType<PlayerInventory>().ToolLimit(offer.item)} → Nivel {level+1}");
             foreach(var mod in offer.item.GetModifiers(offer.rarity)) text.AppendLine(StatLabels.Benefit(mod));
         }
         return text.ToString();

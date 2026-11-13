@@ -11,6 +11,7 @@ public sealed class GolemSpawner : MonoBehaviour
     [SerializeField, Min(1)] private int maximumAlive = 35;
     [SerializeField, Min(0f)] private float minimumSpawnRadius = 15f;
     [SerializeField, Min(0f)] private float maximumSpawnRadius = 22f;
+    [SerializeField] private bool uniformSelection;
 
     private readonly HashSet<GolemController> active = new HashSet<GolemController>();
     private Transform player;
@@ -83,7 +84,7 @@ public sealed class GolemSpawner : MonoBehaviour
             GolemController brain = prefab.GetComponent<GolemController>();
             EnemyData data = brain != null ? brain.Data : null;
             if (data == null || progress < data.spawnUnlockProgress) continue;
-            float weight = i == 0 ? data.spawnWeight : data.spawnWeight * Mathf.Clamp01((progress - data.spawnUnlockProgress + 0.12f) / 0.4f);
+            float weight = uniformSelection || i == 0 ? data.spawnWeight : data.spawnWeight * Mathf.Clamp01((progress - data.spawnUnlockProgress + 0.12f) / 0.4f);
             if (weight <= 0f) continue;
             eligible.Add(i);
             totalWeight += weight;
@@ -95,7 +96,7 @@ public sealed class GolemSpawner : MonoBehaviour
         foreach (int index in eligible)
         {
             EnemyData data = golemPrefabs[index].GetComponent<GolemController>().Data;
-            float weight = index == 0 ? data.spawnWeight : data.spawnWeight * Mathf.Clamp01((progress - data.spawnUnlockProgress + 0.12f) / 0.4f);
+            float weight = uniformSelection || index == 0 ? data.spawnWeight : data.spawnWeight * Mathf.Clamp01((progress - data.spawnUnlockProgress + 0.12f) / 0.4f);
             choice -= weight;
             if (choice <= 0f) { selectedIndex = index; break; }
         }

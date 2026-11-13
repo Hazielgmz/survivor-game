@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea61b04278008434d99a81e47093d296, type: 3}
+  m_Name: Meteoro_Projectile
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectileData
+  frames:
+  - {fileID: 21300000, guid: 59b635f03d04e4d97a1fd191477c89d0, type: 3}
+  - {fileID: 21300000, guid: 15465265249634b409dd110fca9f00a5, type: 3}
+  - {fileID: 21300000, guid: c6853f04a6c4743fa8ad900d27b4ca48, type: 3}
+  - {fileID: 21300000, guid: 9ed7874b088324dc8983d7e9294130b2, type: 3}
+  - {fileID: 21300000, guid: f6b78029c597441b4a11abfdc345d966, type: 3}
+  - {fileID: 21300000, guid: 497bc3f0555c54863b8431489e6328a3, type: 3}
+  framesPerSecond: 20
+  visualScale: 1.55
+  rotateToDirection: 0
+  artFacingDegrees: 0
+  movement: 0
+  speed: 0
+  lifetime: 1
+  hitRadius: 0.4
+  homingTurnRate: 180
+  piercing: 0
+  fixedProjectileCount: 0
+  targetedStrike: 1
+  strikeMarker: {fileID: 21300000, guid: 5ca2b539a2f84d0eab130e3cb168e575, type: 3}
+  impactFramesPerSecond: 12
+  impactFrames:
+  - {fileID: 21300000, guid: d39e483f694a4d118a4b5eadf23df700, type: 3}
+  - {fileID: 21300000, guid: 153eeeb258e94735836a4aafa0702d94, type: 3}
+  - {fileID: 21300000, guid: 58a1f8b6527c4557a096c34cfddb6f1d, type: 3}
+  - {fileID: 21300000, guid: 8cd109d9ca314c7a85b8bf02bbc93fa8, type: 3}
+  - {fileID: 21300000, guid: 87dd06cb1f2d4f5ca3377bdf4d8338cc, type: 3}
+  - {fileID: 21300000, guid: cb88de67ba764a50ab756bc222b2a4b9, type: 3}
+  strikeWarning: 0.72
+  strikeFall: 0.32
+  strikeHeight: 8
+  slowDuration: 0
+  explosionRadius: 2.2
+  explosionDamageMultiplier: 0.5

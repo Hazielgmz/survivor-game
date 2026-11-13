@@ -28,7 +28,13 @@ public sealed class PoolManager : MonoBehaviour
                 if (token == null) token = created.AddComponent<PooledObject>();
                 token.Prefab = prefab; token.Owner = this; token.Released = true;
                 return created;
-            }, null, obj => { obj.SetActive(false); obj.transform.SetParent(inactive, false); },
+            }, null, obj =>
+            {
+                obj.SetActive(false);
+                // During scene teardown the parent may be deactivating; Unity forbids reparenting then.
+                if (obj.transform.parent == null || obj.transform.parent.gameObject.activeInHierarchy)
+                    obj.transform.SetParent(inactive, false);
+            },
             obj => Destroy(obj), true, 20, 200);
             pools.Add(prefab, pool);
         }

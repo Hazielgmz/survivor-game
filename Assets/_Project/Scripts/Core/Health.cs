@@ -39,17 +39,26 @@ public class Health : MonoBehaviour, IDamageable
         if (!wasDead && IsDead) OnDied?.Invoke();
     }
 
+    public void RestoreCurrent(float value)
+    {
+        current = Mathf.Clamp(value, 0f, max);
+        OnHealthChanged?.Invoke(current, max);
+    }
+
     public void TakeDamage(float amount) => TakeDamageFrom(amount, null);
 
     public void TakeDamageFrom(float amount, IDamageable attacker)
     {
         if (IsDead || amount <= 0f) return;
         var stats=GetComponent<PlayerStats>();
+        var chestRuntime=GetComponent<ChestItemRuntime>();
+        if (chestRuntime != null && chestRuntime.Invulnerable) return;
         if(stats != null) {
-            if(UnityEngine.Random.value < stats.Get(StatType.Evasion)) return;
+            if(UnityEngine.Random.value < stats.Get(StatType.Evasion)) { chestRuntime?.OnDodged(); return; }
             float armorScale=GameSession.Instance.Balance != null ? GameSession.Instance.Balance.armorScale : 100f;
             amount *= armorScale / (armorScale + Mathf.Max(0,stats.Get(StatType.Armor)));
         }
+        if (current - amount <= 0f && chestRuntime != null && chestRuntime.TryPreventFatal()) return;
         current = Mathf.Clamp(current - amount, 0f, max);
         if(stats != null && attacker != null && !attacker.IsDead) attacker.TakeDamage(stats.Get(StatType.Thorns));
         OnHealthChanged?.Invoke(current, max);

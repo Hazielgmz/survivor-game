@@ -23,6 +23,7 @@ public class PlayerStats : MonoBehaviour
         if (session.Character != null) characterData = session.Character;
         else session.Character = characterData;
         if (!initialized) Initialize(characterData);
+        if (session.HasMapProgress) health.RestoreCurrent(session.SavedHealth);
     }
 
     public void Initialize(CharacterData data)

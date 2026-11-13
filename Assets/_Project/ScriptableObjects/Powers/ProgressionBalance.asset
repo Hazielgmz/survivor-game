@@ -73,6 +73,11 @@ MonoBehaviour:
     attackSpeed: 0.32
   powers:
   - {fileID: 11400000, guid: 1f8c69f11eee6481b9b0ddfdf9377078, type: 2}
+  - {fileID: 11400000, guid: d0ffabb8862d748ca9f0ee15b3865d9d, type: 2}
+  - {fileID: 11400000, guid: fc869d7a5236f48488b6e72bb178dbbf, type: 2}
+  - {fileID: 11400000, guid: 0275cc6de735d48d68f8c09cb5697acf, type: 2}
+  - {fileID: 11400000, guid: 851c542071bce40d1a165724f1508a8c, type: 2}
+  - {fileID: 11400000, guid: 9cef6c4544aae4e98b197829bc4d1b77, type: 2}
   items:
   - {fileID: 11400000, guid: 32fb41099d5c947b5a3038da401388ae, type: 2}
   - {fileID: 11400000, guid: ea87e60e93e57456a95d6e9b78123ae7, type: 2}

@@ -17,6 +17,8 @@ public class ProjectilePowerData : PowerData
     {
         if (levels == null || levels.Length == 0) return default;
         var result = levels[Mathf.Clamp(level-1, 0, levels.Length-1)];
+        if (level > levels.Length && guaranteedDamagePerLevel && levels.Length > 1)
+            result.damage += (level - levels.Length) * (levels[levels.Length-1].damage - levels[levels.Length-2].damage);
         if (randomUpgrades) {
             if (!guaranteedDamagePerLevel) result.damage=levels[0].damage;
             result.cooldown=levels[0].cooldown;

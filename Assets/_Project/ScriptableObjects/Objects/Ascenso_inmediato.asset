@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed54a556039e3468ea011ae858017e06, type: 3}
+  m_Name: Ascenso_inmediato
+  m_EditorClassIdentifier: Assembly-CSharp::ChestItemData
+  displayName: Ascenso inmediato
+  description: "Subes dos niveles al instante y obtienes +5% da\xF1o."
+  rarity: 4
+  maxCopies: 10
+  modifiers:
+  - stat: 3
+    type: 1
+    value: 0.05
+  effect: 12

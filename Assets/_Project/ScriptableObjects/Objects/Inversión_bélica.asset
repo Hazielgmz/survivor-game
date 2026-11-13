@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed54a556039e3468ea011ae858017e06, type: 3}
+  m_Name: "Inversi\xF3n_b\xE9lica"
+  m_EditorClassIdentifier: Assembly-CSharp::ChestItemData
+  displayName: "Inversi\xF3n b\xE9lica"
+  description: "+10% dinero; da\xF1o \xD71,01 por cada 300 gastados, hasta \xD71,30."
+  rarity: 2
+  maxCopies: 1
+  modifiers:
+  - stat: 17
+    type: 1
+    value: 0.1
+  effect: 6

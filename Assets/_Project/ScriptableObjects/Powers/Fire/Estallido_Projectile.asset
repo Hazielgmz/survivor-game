@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea61b04278008434d99a81e47093d296, type: 3}
+  m_Name: Estallido_Projectile
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectileData
+  frames:
+  - {fileID: 21300000, guid: 73a32471b29b04cb68a468ec897f2876, type: 3}
+  - {fileID: 21300000, guid: d53ee45ba971b46e285cb8d1dacae1d9, type: 3}
+  - {fileID: 21300000, guid: 7f74284ac33634f18a5218e7377e1e16, type: 3}
+  - {fileID: 21300000, guid: faad395a0f2694c2f9cc754ab46ef674, type: 3}
+  - {fileID: 21300000, guid: fc7a8ba77e92249298c7e157d0c5d1db, type: 3}
+  - {fileID: 21300000, guid: 166ee41f2ba294266ab688b17de58071, type: 3}
+  framesPerSecond: 12
+  visualScale: 1
+  rotateToDirection: 1
+  artFacingDegrees: 0
+  movement: 0
+  speed: 10
+  lifetime: 2
+  hitRadius: 0.4
+  homingTurnRate: 180
+  piercing: 0
+  fixedProjectileCount: 0
+  targetedStrike: 0
+  impactFrames:
+  - {fileID: 21300000, guid: 3f3a683effa444c5faeabc4404b9740e, type: 3}
+  - {fileID: 21300000, guid: 2dc0d84afcceb4af08d9dcddc45e7ca1, type: 3}
+  - {fileID: 21300000, guid: 6f249b0e0ba0a4df1991c631f73accf3, type: 3}
+  - {fileID: 21300000, guid: 30d2aee50331943698af0e95b825180b, type: 3}
+  - {fileID: 21300000, guid: 379e2deea679146c29daf8d3fe8f6607, type: 3}
+  - {fileID: 21300000, guid: 955142cc233704967952fd196b586127, type: 3}
+  strikeWarning: 0.65
+  strikeFall: 0.28
+  strikeHeight: 6
+  slowDuration: 0
+  explosionRadius: 1.6
+  explosionDamageMultiplier: 1

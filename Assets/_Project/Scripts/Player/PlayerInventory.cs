@@ -12,10 +12,29 @@ public class PlayerInventory : MonoBehaviour
     public int MaxTools => Mathf.Max(1, maxTools);
     // Existing ItemData/Items serialization represents tools; future objects are not implemented.
     public int ToolLevel(ItemData data) => data == null ? 0 : items.Find(i => i.data == data)?.count ?? 0;
+    public int ToolLimit(ItemData data) => data == null ? 0 : data.maxStacks + (GameSession.Ensure().ChestItems.Exists(e => e.data != null && e.data.effect == ChestItemEffect.ToolLevels) ? 2 : 0);
     [SerializeField] private List<PowerEntry> powers = new List<PowerEntry>();
     [SerializeField] private List<ItemEntry> items = new List<ItemEntry>();
     public IReadOnlyList<PowerEntry> Powers => powers.AsReadOnly();
     public IReadOnlyList<ItemEntry> Items => items.AsReadOnly();
+    public IReadOnlyList<ChestItemEntry> ChestItems => GameSession.Ensure().ChestItems.AsReadOnly();
+    public int ChestItemCount(ChestItemData data) => data == null ? 0 : GameSession.Ensure().ChestItems.Find(e => e.data == data)?.count ?? 0;
+    public bool CanAddChestItem(ChestItemData data) => data != null && ChestItemCount(data) < data.maxCopies;
+    public bool AddChestItem(ChestItemData data)
+    {
+        if (!CanAddChestItem(data)) return false;
+        var entries = GameSession.Ensure().ChestItems;
+        var entry = entries.Find(e => e.data == data);
+        if (entry == null) entries.Add(new ChestItemEntry { data = data, count = 1 });
+        else entry.count++;
+        var stats = GetComponent<PlayerStats>();
+        foreach (var modifier in data.modifiers)
+            stats.AddModifier(new StatModifier(modifier.stat, modifier.type, modifier.value));
+        if (data.effect == ChestItemEffect.InstantLevels)
+            GetComponent<PlayerExperience>()?.GrantLevels(2);
+        OnInventoryChanged?.Invoke();
+        return true;
+    }
     public event Action OnInventoryChanged;
     private PowerData testPower;
     private ItemData testA, testB;
@@ -52,7 +71,7 @@ public class PlayerInventory : MonoBehaviour
     public bool IsItemAtMax(ItemData data)
     {
         var entry = items.Find(i => i.data == data);
-        return data != null && entry != null && entry.count >= Mathf.Max(1, data.maxStacks);
+        return data != null && entry != null && entry.count >= Mathf.Max(1, ToolLimit(data));
     }
     public bool AddItem(ItemData data) => AddItem(data, UpgradeRarity.Common);
     public bool AddItem(ItemData data, UpgradeRarity rarity)
