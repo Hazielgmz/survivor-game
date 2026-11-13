@@ -38,6 +38,11 @@ public class PlayerExperience : MonoBehaviour
         }
         OnExperienceChanged?.Invoke(currentXp, RequiredXp);
     }
+    public void GrantLevels(int count)
+    {
+        for (int i=0; i<count; i++) { level++; OnLevelUp?.Invoke(level); }
+        OnExperienceChanged?.Invoke(currentXp, RequiredXp);
+    }
 
     [ContextMenu("Probar +5 experiencia")]
     private void TestExperience() => AddExperience(5f);

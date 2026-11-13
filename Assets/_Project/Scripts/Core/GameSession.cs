@@ -8,6 +8,10 @@ public sealed class GameSession : MonoBehaviour
     public ProgressionBalance Balance { get; set; }
     public List<PlayerInventory.PowerEntry> Powers = new List<PlayerInventory.PowerEntry>();
     public List<PlayerInventory.ItemEntry> Items = new List<PlayerInventory.ItemEntry>();
+    public List<ChestItemEntry> ChestItems = new List<ChestItemEntry>();
+    public int CrownedOpened;
+    public int MoneySpent;
+    public int FatalSavesUsed;
     public List<StatModifier> Modifiers = new List<StatModifier>();
     public HashSet<ItemData> Banished = new HashSet<ItemData>();
     public CharacterData Character;
@@ -45,6 +49,8 @@ public sealed class GameSession : MonoBehaviour
         var session=Ensure();
         session.Powers=new List<PlayerInventory.PowerEntry>();
         session.Items=new List<PlayerInventory.ItemEntry>();
+        session.ChestItems=new List<ChestItemEntry>();
+        session.CrownedOpened=session.MoneySpent=session.FatalSavesUsed=0;
         session.Modifiers=new List<StatModifier>();
         session.Banished.Clear(); session.Refreshes=session.Skips=session.Banishes=0;
         session.Character=null; session.HasMapProgress=false;

@@ -3,7 +3,7 @@ using System.Collections;
 using UnityEngine;
 
 [RequireComponent(typeof(CharacterController))]
-public sealed class MinotaurBoss : MonoBehaviour, IDamageable
+public sealed class MinotaurBoss : MonoBehaviour, IDamageable, ISlowable
 {
     [SerializeField] private EnemyData data;
     [SerializeField] private Animator animator;
@@ -13,6 +13,32 @@ public sealed class MinotaurBoss : MonoBehaviour, IDamageable
     [SerializeField, Min(1f)] private float gravity = 28f;
     [SerializeField] private bool artworkFacesLeft = true;
     private CharacterController body;
+    private ForestEnemyVisual forest;
+    private bool roots, nextRoots;
+    [SerializeField, Min(1f)] private float rootsRange = 14f;
+    [SerializeField, Min(0.1f)] private float rootsWarning = 0.85f;
+    private Vector3 rootTarget;
+    private ForestRootsEffect rootsEffect;
+    [SerializeField, Range(15f, 90f)] private float sweepHalfAngle = 75f;
+    [SerializeField, Min(0.1f)] private float sweepRange = 3.2f;
+    private LineRenderer sweepWarning;
+    private Vector3 sweepDirection;
+    [SerializeField, Min(1f)] private float throwRange = 10f;
+    [SerializeField, Min(0.1f)] private float throwRadius = 1.45f;
+    [SerializeField, Min(0.1f)] private float flightDuration = 1f;
+    [SerializeField, Min(0.1f)] private float flightHeight = 3.2f;
+    [SerializeField, Min(0.1f)] private float explosionDuration = 0.28f;
+    private const int VolleyShots = 3;
+    private bool throwing, preferThrow;
+    private int shotsRemaining;
+    private float explosionTime;
+    private float flight;
+    private Vector3 throwStart, throwTarget;
+    private LineRenderer landingWarning, ember, explosion;
+    private float MeleeRange => IsGravedigger ? sweepRange : data.attackRange;
+    private bool IsGravedigger => forest != null && forest.EnemyKind == ForestEnemyVisual.Kind.Gravedigger;
+    public string DisplayName => IsGravedigger ? "SEPULTURERO DE CENIZA" :
+        forest != null ? "ROBLE HUECO" : "MINOTAURO";
     private Transform player;
     private Health playerHealth;
     private Collider playerBody;
@@ -26,9 +52,18 @@ public sealed class MinotaurBoss : MonoBehaviour, IDamageable
     public event Action<Vector3> Defeated;
     private readonly Collider[] hits = new Collider[64];
 
-    private void Awake() => body = GetComponent<CharacterController>();
+    private float slowedUntil;
+    public void SlowFor(float seconds) => slowedUntil = Mathf.Max(slowedUntil, Time.time + seconds);
+    private float MoveSpeed => data.moveSpeed * (Time.time < slowedUntil ? 0.55f : 1f);
+
+    private void Awake()
+    {
+        body = GetComponent<CharacterController>();
+        forest = GetComponent<ForestEnemyVisual>();
+    }
     public void Initialize(Transform target)
     {
+        slowedUntil = 0f;
         if (body == null) Awake();
         player = target; playerHealth = player.GetComponent<Health>();
         playerBody = player.GetComponent<Collider>();
@@ -37,6 +72,11 @@ public sealed class MinotaurBoss : MonoBehaviour, IDamageable
         body.enabled = true; initialized = true; state = null;
         foreach (var golem in FindObjectsByType<GolemController>())
             Physics.IgnoreCollision(body, golem.GetComponent<Collider>());
+        CancelThrow(); preferThrow = true;
+        roots = false; nextRoots = false; forest?.ResetPose();
+        if (forest != null && !IsGravedigger && rootsEffect == null)
+            rootsEffect = new ForestRootsEffect(transform, sprite.sharedMaterial);
+        rootsEffect?.Hide();
         Play("Idle"); HealthChanged?.Invoke(CurrentHealth, MaxHealth);
         Ground();
     }
@@ -44,42 +84,239 @@ public sealed class MinotaurBoss : MonoBehaviour, IDamageable
     private void Update()
     {
         if (!initialized || IsDead || PauseManager.IsPaused || Time.deltaTime <= 0f) return;
-        if (playerHealth == null || playerHealth.IsDead) { Play("Idle"); return; }
+        if (playerHealth == null || playerHealth.IsDead)
+        {
+            pending = false;
+            rootsEffect?.Hide();
+            HideSweep();
+            CancelThrow();
+            Play("Idle");
+            return;
+        }
         float dt = Time.deltaTime;
+        rootsEffect?.Step(dt);
+        if (throwing) StepThrow(dt);
+        if (IsDead) return;
         cooldown -= dt; action -= dt; hitFlash -= dt;
         sprite.color = hitFlash > 0f ? new Color(1f, 0.45f, 0.45f) : Color.white;
         if (pending && (impact -= dt) <= 0f)
         {
             pending = false;
-            int count = Physics.OverlapSphereNonAlloc(Center, data.attackRange, hits,
+            HideSweep();
+            if (roots) rootsEffect.Erupt();
+            Vector3 hitCenter = roots ? rootTarget + Vector3.up * 0.25f : Center;
+            float radius = roots ? forest.RootsRadius : MeleeRange;
+            int count = Physics.OverlapSphereNonAlloc(hitCenter, radius, hits,
                 1 << playerBody.gameObject.layer, QueryTriggerInteraction.Ignore);
-            for (int i = 0; i < count; i++) if (hits[i] == playerBody)
+            for (int i = 0; i < count; i++) if (hits[i] == playerBody && (!IsGravedigger || InSweep()))
             { playerHealth.TakeDamageFrom(data.contactDamage, this); break; }
             if (IsDead) return; // Thorns can kill the boss during its own impact.
         }
         Vector3 direction = player.position - transform.position; direction.y = 0f;
-        if (direction.sqrMagnitude > 0.001f)
+        if (forest != null)
+        {
+            if (action <= 0f) forest.Face(direction);
+        }
+        else if (direction.sqrMagnitude > 0.001f)
         {
             Vector3 right = Camera.main != null ? Vector3.ProjectOnPlane(Camera.main.transform.right, Vector3.up).normalized : Vector3.right;
             float side = Vector3.Dot(direction, right);
             if (Mathf.Abs(side) > 0.01f) sprite.flipX = artworkFacesLeft ? side > 0f : side < 0f;
         }
-        bool inRange = (playerBody.bounds.ClosestPoint(Center) - Center).sqrMagnitude <= data.attackRange * data.attackRange;
+        bool inRange = (playerBody.bounds.ClosestPoint(Center) - Center).sqrMagnitude <= MeleeRange * MeleeRange;
+        bool canUseRoots = forest != null && !IsGravedigger && (nextRoots || !inRange) &&
+            direction.sqrMagnitude <= rootsRange * rootsRange;
         Vector3 velocity = Vector3.zero;
-        if (action <= 0f)
+        if (action <= 0f && !throwing)
         {
-            if (inRange && cooldown <= 0f)
+            bool canThrow = IsGravedigger && preferThrow && direction.sqrMagnitude <= throwRange * throwRange;
+            if (canThrow && cooldown <= 0f)
+                BeginThrow();
+            else if ((inRange || canUseRoots) && cooldown <= 0f)
             {
-                cooldown = data.attackCooldown; impact = windup; pending = true;
-                action = Mathf.Max(ClipLength("Attack"), windup + recovery); Play("Attack");
+                roots = canUseRoots;
+                if (forest != null) nextRoots = !roots;
+                if (roots)
+                {
+                    Vector3 target = player.position;
+                    rootTarget = BossGround.TrySample(target, out var ground) ? ground : target;
+                    rootsEffect.Warn(rootTarget, forest.RootsRadius);
+                }
+                cooldown = data.attackCooldown;
+                impact = roots ? rootsWarning : forest != null ? forest.AttackDuration * (IsGravedigger ? 3f : 4f) / 6f : windup;
+                pending = true;
+                action = roots ? rootsWarning + recovery : forest != null ? forest.AttackDuration + recovery :
+                    Mathf.Max(ClipLength("Attack"), windup + recovery);
+                if (roots)
+                {
+                    state = "Roots";
+                    forest.Play(3, rootsWarning * 2f);
+                }
+                else
+                {
+                    if (IsGravedigger)
+                    {
+                        sweepDirection = direction.sqrMagnitude > 0.001f ? direction.normalized : transform.forward;
+                        preferThrow = true;
+                        ShowSweep();
+                        state = "Attack";
+                        forest.Play(2, forest.AttackDuration);
+                    }
+                    else Play("Attack");
+                }
             }
-            else if (!inRange) { velocity = direction.normalized * data.moveSpeed; Play("Walk"); }
+            else if (!inRange) { velocity = direction.normalized * MoveSpeed; Play("Walk"); }
             else Play("Idle");
         }
         verticalSpeed = body.isGrounded ? -2f : verticalSpeed - gravity * dt;
         body.Move((velocity + Vector3.up * verticalSpeed) * dt);
         Ground();
     }
+    private void BeginThrow()
+    {
+        shotsRemaining = VolleyShots;
+        preferThrow = false;
+        cooldown = data.attackCooldown;
+        action = VolleyShots * (flightDuration + explosionDuration) + recovery;
+        LaunchEmber();
+    }
+
+    private void LaunchEmber()
+    {
+        if (!BossGround.TrySample(player.position, out throwTarget))
+            throwTarget = new Vector3(player.position.x, playerBody.bounds.min.y, player.position.z);
+        throwStart = Center + Vector3.up * 0.8f;
+        flight = 0f;
+        throwing = true;
+        forest.Face(throwTarget - transform.position);
+        state = "Throw";
+        forest.Play(2, flightDuration);
+        if (landingWarning == null)
+        {
+            landingWarning = CreateThrowLine("Zona de caída", 40, 0.09f, new Color(1f, 0.38f, 0.05f));
+            landingWarning.loop = true;
+            ember = CreateThrowLine("Brasa en arco", 2, 0.26f, new Color(1f, 0.72f, 0.18f));
+            ember.numCapVertices = 6;
+            explosion = CreateThrowLine("Explosión de ceniza", 40, 0.2f, new Color(1f, 0.57f, 0.12f));
+            explosion.loop = true;
+            explosion.enabled = false;
+        }
+        DrawImpactRing(landingWarning, throwRadius);
+        landingWarning.enabled = true;
+        ember.SetPosition(0, throwStart);
+        ember.SetPosition(1, throwStart + Vector3.up * 0.12f);
+        ember.enabled = true;
+    }
+
+    private void DrawImpactRing(LineRenderer ring, float radius)
+    {
+        for (int i = 0; i < ring.positionCount; i++)
+        {
+            float angle = 2f * Mathf.PI * i / ring.positionCount;
+            Vector3 point = throwTarget + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * radius;
+            ring.SetPosition(i, ring == explosion ? point + Vector3.up * 0.12f : SweepGround(point));
+        }
+    }
+
+    private void StepThrow(float dt)
+    {
+        if (explosion.enabled)
+        {
+            explosionTime += dt;
+            float expansion = Mathf.Clamp01(explosionTime / explosionDuration);
+            explosion.widthMultiplier = Mathf.Lerp(0.2f, 0.04f, expansion);
+            DrawImpactRing(explosion, Mathf.Lerp(throwRadius * 0.25f, throwRadius, expansion));
+            if (expansion < 1f) return;
+            explosion.enabled = false;
+            if (shotsRemaining > 0) LaunchEmber();
+            else CancelThrow();
+            return;
+        }
+
+        flight += dt;
+        float progress = Mathf.Clamp01(flight / flightDuration);
+        Vector3 position = Vector3.Lerp(throwStart, throwTarget, progress) +
+            Vector3.up * (4f * flightHeight * progress * (1f - progress));
+        ember.SetPosition(0, position);
+        ember.SetPosition(1, position + Vector3.up * 0.12f);
+        if (progress < 1f) return;
+
+        shotsRemaining--;
+        landingWarning.enabled = false;
+        ember.enabled = false;
+        explosionTime = 0f;
+        explosion.widthMultiplier = 0.2f;
+        DrawImpactRing(explosion, throwRadius * 0.25f);
+        explosion.enabled = true;
+        Vector3 center = throwTarget + Vector3.up * 0.35f;
+        int count = Physics.OverlapSphereNonAlloc(center, throwRadius, hits,
+            1 << playerBody.gameObject.layer, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < count; i++)
+        {
+            if (hits[i] != playerBody) continue;
+            playerHealth.TakeDamageFrom(data.contactDamage, this);
+            break;
+        }
+    }
+
+    private LineRenderer CreateThrowLine(string objectName, int points, float width, Color color)
+    {
+        var line = new GameObject(objectName).AddComponent<LineRenderer>();
+        line.transform.SetParent(transform, false);
+        line.sharedMaterial = sprite.sharedMaterial;
+        line.positionCount = points;
+        line.startWidth = line.endWidth = width;
+        line.startColor = line.endColor = color;
+        return line;
+    }
+
+    private void CancelThrow()
+    {
+        throwing = false;
+        shotsRemaining = 0;
+        if (explosion != null) explosion.enabled = false;
+        if (landingWarning != null) landingWarning.enabled = false;
+        if (ember != null) ember.enabled = false;
+    }
+
+    private bool InSweep()
+    {
+        Vector3 offset = playerBody.bounds.center - Center;
+        offset.y = 0f;
+        return offset.sqrMagnitude < 0.001f || Vector3.Angle(sweepDirection, offset) <= sweepHalfAngle;
+    }
+
+    private void ShowSweep()
+    {
+        const int arcPoints = 25;
+        if (sweepWarning == null)
+        {
+            sweepWarning = new GameObject("Aviso del Tajo de Lápida").AddComponent<LineRenderer>();
+            sweepWarning.transform.SetParent(transform, false);
+            sweepWarning.sharedMaterial = sprite.sharedMaterial;
+            sweepWarning.startColor = sweepWarning.endColor = new Color(1f, 0.47f, 0.12f);
+            sweepWarning.startWidth = sweepWarning.endWidth = 0.09f;
+            sweepWarning.positionCount = arcPoints + 2;
+        }
+        sweepWarning.SetPosition(0, SweepGround(transform.position));
+        for (int i = 0; i < arcPoints; i++)
+        {
+            float angle = Mathf.Lerp(-sweepHalfAngle, sweepHalfAngle, i / (float)(arcPoints - 1));
+            Vector3 edge = transform.position + Quaternion.AngleAxis(angle, Vector3.up) * sweepDirection * MeleeRange;
+            sweepWarning.SetPosition(i + 1, SweepGround(edge));
+        }
+        sweepWarning.SetPosition(arcPoints + 1, SweepGround(transform.position));
+        sweepWarning.enabled = true;
+    }
+
+    private static Vector3 SweepGround(Vector3 point) =>
+        (BossGround.TrySample(point, out var ground) ? ground : point) + Vector3.up * 0.08f;
+
+    private void HideSweep()
+    {
+        if (sweepWarning != null) sweepWarning.enabled = false;
+    }
+
     private void Ground()
     {
         if (!BossGround.TrySample(transform.position, out var floor)) return;
@@ -107,8 +344,12 @@ public sealed class MinotaurBoss : MonoBehaviour, IDamageable
             if (action <= 0f) { action = 0.18f; Play("Hit"); }
             return;
         }
+        rootsEffect?.Hide();
+        HideSweep();
+        CancelThrow();
         pending = false; body.enabled = false; sprite.color = Color.white;
-        Play("Death");
+        if (forest != null) forest.Die();
+        else Play("Death");
         var run = FindAnyObjectByType<RunStats>();
         if (run != null)
         {
@@ -121,7 +362,7 @@ public sealed class MinotaurBoss : MonoBehaviour, IDamageable
     }
     private IEnumerator FinishDeath()
     {
-        yield return new WaitForSeconds(ClipLength("Death"));
+        yield return new WaitForSeconds(forest != null ? 0.35f : ClipLength("Death"));
         Vector3 position = transform.position;
         if (BossGround.TrySample(position, out var floor)) position = floor;
         Defeated?.Invoke(position);
@@ -134,11 +375,17 @@ public sealed class MinotaurBoss : MonoBehaviour, IDamageable
         return 1f;
     }
     private void Play(string name)
-    { if (state == name) return; state = name; animator.Play(name, 0, 0f); }
+    {
+        if (state == name) return;
+        state = name;
+        if (forest != null)
+            forest.Play(name == "Walk" ? 1 : name == "Attack" ? 2 : name == "Roots" ? 3 : 0);
+        else animator.Play(name, 0, 0f);
+    }
     private void OnDisable()
-    { StopAllCoroutines(); initialized = false; pending = false; HealthChanged = null; Defeated = null; }
+    { StopAllCoroutines(); rootsEffect?.Hide(); HideSweep(); CancelThrow(); initialized = false; pending = false; HealthChanged = null; Defeated = null; }
     private void OnDrawGizmosSelected()
-    { if (data == null) return; var cc = GetComponent<CharacterController>(); Gizmos.color = Color.red; Gizmos.DrawWireSphere(transform.TransformPoint(cc.center), data.attackRange); }
+    { if (data == null) return; var cc = GetComponent<CharacterController>(); Gizmos.color = Color.red; Gizmos.DrawWireSphere(transform.TransformPoint(cc.center), MeleeRange); }
 }
 
 // Shared only by the new encounter. Terrain.SampleHeight requires the terrain's world Y offset.

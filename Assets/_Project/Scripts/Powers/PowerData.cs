@@ -8,7 +8,7 @@ public class PowerData : ScriptableObject
     [TextArea] public string description;
     public Sprite icon;
     [Min(1)] public int maxLevel = ProgressionBalance.PowerLevelLimit;
-    public int LevelLimit => Mathf.Clamp(maxLevel, 1, ProgressionBalance.PowerLevelLimit);
+    public int LevelLimit => Mathf.Clamp(maxLevel + (GameSession.Instance != null && GameSession.Instance.ChestItems.Exists(e => e.data != null && e.data.effect == ChestItemEffect.PowerLevels) ? 2 : 0), 1, ProgressionBalance.PowerLevelLimit + 2);
     [Range(0,1)] public float intrinsicCriticalChance;
     public PowerStat[] upgradeStats = { PowerStat.Projectiles, PowerStat.Cooldown, PowerStat.Damage, PowerStat.CriticalChance, PowerStat.AttackSpeed };
 }

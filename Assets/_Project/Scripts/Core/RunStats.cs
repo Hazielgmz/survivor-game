@@ -88,6 +88,14 @@ public class RunStats : MonoBehaviour
         money += cantidad;
         OnMoneyChanged?.Invoke(money);
     }
+    public bool SpendMoney(int amount)
+    {
+        if (amount < 0 || money < amount) return false;
+        money -= amount;
+        GameSession.Ensure().MoneySpent += amount;
+        OnMoneyChanged?.Invoke(money);
+        return true;
+    }
 
     [ContextMenu("Probar: saltar a los últimos 5 segundos")]
     private void TestLastSeconds()

@@ -95,7 +95,9 @@ public sealed class LevelUpManager : MonoBehaviour
         var entry=inventory.FindPower(power);
         foreach(var stat in power.upgradeStats) {
             if(eligible.Contains(stat)) continue;
-            if(stat == PowerStat.Area && (!(power is ProjectilePowerData projectile) || projectile.projectile == null || projectile.projectile.explosionRadius<=0)) continue;
+            if(stat == PowerStat.Area && !(power is GroundAreaPowerData) &&
+                (!(power is ProjectilePowerData projectile) || projectile.projectile == null ||
+                 (!projectile.projectile.piercing && projectile.projectile.explosionRadius <= 0))) continue;
             if(stat == PowerStat.Projectiles && !(power is ProjectilePowerData)) continue;
             if(stat == PowerStat.Cooldown && entry.bonuses.cooldown>=balance.maxCooldownReduction) continue;
             if(stat == PowerStat.CriticalChance && stats.EffectiveCriticalChance+power.intrinsicCriticalChance+entry.bonuses.criticalChance>=1) continue;

@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed54a556039e3468ea011ae858017e06, type: 3}
+  m_Name: Lluvia_arcana
+  m_EditorClassIdentifier: Assembly-CSharp::ChestItemData
+  displayName: Lluvia arcana
+  description: "+2 proyectiles a todos los poderes y +25% \xE1rea."
+  rarity: 4
+  maxCopies: 2
+  modifiers:
+  - stat: 7
+    type: 0
+    value: 2
+  - stat: 10
+    type: 1
+    value: 0.25
+  effect: 0

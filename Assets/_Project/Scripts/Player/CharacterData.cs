@@ -47,6 +47,8 @@ public class CharacterData : ScriptableObject
 {
     public ElementData element;
     public PowerData startingPower;
+    public RuntimeAnimatorController animationController;
+    public Sprite portrait;
     public string displayName = "MaleAdventurer";
     public StatBlock baseStats = StatBlock.Default;
 }

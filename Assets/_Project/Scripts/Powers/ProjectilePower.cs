@@ -1,16 +1,21 @@
+using System.Collections.Generic;
 using UnityEngine;
 public sealed class ProjectilePower : Power
 {
     [SerializeField] private GameObject projectilePrefab;
     private readonly Collider[] hits = new Collider[64];
+    private readonly List<(Collider collider, float distance)> strikeTargets = new();
+    private readonly HashSet<IDamageable> uniqueTargets = new();
     private Transform container;
     private float remaining;
+    private int automaticShots;
     public override void Initialize(PowerData value, int initialLevel, PlayerStats playerStats, Transform player)
     {
         base.Initialize(value, initialLevel, playerStats, player);
         var root = GameObject.Find("Projectiles");
         container = root != null ? root.transform : null;
         remaining = 0;
+        automaticShots = 0;
     }
     private void Update()
     {
@@ -22,6 +27,9 @@ public sealed class ProjectilePower : Power
             settings.levels == null || settings.levels.Length == 0) return;
         int count = Physics.OverlapSphereNonAlloc(owner.position, settings.targetingRange, hits,
             settings.targetLayers, QueryTriggerInteraction.Ignore);
+        bool targetedStrike = settings.projectile.targetedStrike;
+        strikeTargets.Clear();
+        uniqueTargets.Clear();
         Collider target = null;
         float nearest = float.PositiveInfinity;
         for (int i = 0; i < count; i++)
@@ -30,25 +38,54 @@ public sealed class ProjectilePower : Power
             if (health == null || health.IsDead) continue;
             Vector3 offset = hits[i].bounds.center - owner.position;
             offset.y = 0;
+            if (targetedStrike && uniqueTargets.Add(health))
+                strikeTargets.Add((hits[i], offset.sqrMagnitude));
             if (offset.sqrMagnitude < nearest) { nearest = offset.sqrMagnitude; target = hits[i]; }
         }
         if (target == null) return;
+        if (targetedStrike)
+            strikeTargets.Sort((first, second) => first.distance.CompareTo(second.distance));
         var current = settings.GetLevel(level);
         var bonuses = owner.GetComponent<PlayerInventory>().FindPower(data)?.bonuses ?? new PowerBonuses();
         var balance = GameSession.Instance.Balance;
         int projectileCount = Mathf.Max(1, current.projectileCount + bonuses.projectiles + Mathf.RoundToInt(stats.Get(StatType.ExtraProjectiles)));
+        automaticShots++;
+        if (automaticShots % 10 == 0) projectileCount += owner.GetComponent<ChestItemRuntime>()?.ExtraTenthShots ?? 0;
+        if (settings.projectile.fixedProjectileCount) projectileCount = current.projectileCount;
         float damage = current.damage * (1+bonuses.damage) * (stats != null ? stats.Get(StatType.Damage) : 1);
         remaining = Mathf.Max(0.01f, current.cooldown * (1-Mathf.Clamp(bonuses.cooldown,0,balance != null ? balance.maxCooldownReduction : .8f))
             / Mathf.Max(.1f, stats.Get(StatType.AttackSpeed) + bonuses.attackSpeed));
         Vector3 direction = (target.bounds.center - owner.position).normalized;
+        if (settings.projectile.piercing)
+            direction = Vector3.ProjectOnPlane(direction, Vector3.up).normalized;
+        float area = stats.Get(StatType.Area) * (1 + bonuses.area);
+        float crit = Mathf.Clamp01(stats.EffectiveCriticalChance + data.intrinsicCriticalChance + bonuses.criticalChance);
+        if (settings.projectile.streamLength > 0f)
+        {
+            var stream = PoolManager.Instance.Get(projectilePrefab, owner.position, Quaternion.identity, container)
+                .GetComponent<Projectile>();
+            stream.LaunchStream(settings.projectile, owner, target, direction, damage, settings.targetLayers, stats, crit, area);
+            remaining = Mathf.Max(remaining, settings.projectile.lifetime);
+            return;
+        }
         for (int i = 0; i < projectileCount; i++)
         {
             float angle = (i - (projectileCount - 1) * 0.5f) * settings.spreadAngle;
             var instance = PoolManager.Instance.Get(projectilePrefab, owner.position, Quaternion.identity, container);
-            instance.GetComponent<Projectile>().Launch(settings.projectile, Quaternion.AngleAxis(angle, Vector3.up) * direction,
+            Vector3 heading = Quaternion.AngleAxis(angle, Vector3.up) * direction;
+            var projectile = instance.GetComponent<Projectile>();
+            if (settings.projectile.targetedStrike)
+            {
+                var enemy = strikeTargets[i % strikeTargets.Count].collider;
+                Vector3 point = enemy.bounds.center;
+                point.y = enemy.bounds.min.y;
+                if (BossGround.TrySample(point, out var ground)) point = ground;
+                projectile.LaunchStrike(settings.projectile, point, damage, settings.targetLayers, stats, crit, area, i / strikeTargets.Count * 0.18f);
+                continue;
+            }
+            projectile.Launch(settings.projectile, heading,
                 damage, settings.targetLayers, target.transform, stats,
-                Mathf.Clamp01(stats.EffectiveCriticalChance + data.intrinsicCriticalChance + bonuses.criticalChance),
-                stats.Get(StatType.Area)*(1+bonuses.area), stats.Get(StatType.ProjectileSpeed));
+                crit, area, stats.Get(StatType.ProjectileSpeed));
         }
     }
 }

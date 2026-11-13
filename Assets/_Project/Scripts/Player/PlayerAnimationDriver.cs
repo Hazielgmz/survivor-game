@@ -17,6 +17,9 @@ public class PlayerAnimationDriver : MonoBehaviour
     private static readonly int[] ShadowDeath = System.Array.ConvertAll(Directions, d => Animator.StringToHash("Base Layer.ShadowDeath_" + d));
     private Transform cameraTransform;
     private Vector3 lastWorldDirection;
+    private Vector3? attackDirection;
+
+    public void SetAttackDirection(Vector3? value) => attackDirection = value;
     private bool directionInitialized;
     private int direction = 3;
     private int action = -1;
@@ -36,6 +39,9 @@ public class PlayerAnimationDriver : MonoBehaviour
     {
         controller = GetComponent<CharacterController>();
         animator = transform.Find("Visual")?.GetComponent<Animator>();
+        var character = GetComponent<PlayerStats>()?.CharacterData;
+        if (animator != null && character != null && character.animationController != null)
+            animator.runtimeAnimatorController = character.animationController;
         shadowAnimator = transform.Find("Shadow")?.GetComponent<Animator>();
         movement = GetComponent<PlayerMovement>();
         if (animator != null && animator.runtimeAnimatorController != null)
@@ -105,7 +111,8 @@ public class PlayerAnimationDriver : MonoBehaviour
         if (walking) lastWorldDirection = velocity.normalized;
         Vector3 right = Vector3.ProjectOnPlane(cameraTransform.right, Vector3.up).normalized;
         Vector3 forward = Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up).normalized;
-        float angle = Mathf.Atan2(Vector3.Dot(lastWorldDirection, forward), Vector3.Dot(lastWorldDirection, right)) * Mathf.Rad2Deg;
+        Vector3 facing = attackDirection ?? lastWorldDirection;
+        float angle = Mathf.Atan2(Vector3.Dot(facing, forward), Vector3.Dot(facing, right)) * Mathf.Rad2Deg;
         int nextDirection = direction;
         // El margen de 40 grados evita cambios nerviosos entre sectores.
         if (Mathf.Abs(Mathf.DeltaAngle(angle, Centers[direction])) >= 40f)

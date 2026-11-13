@@ -10,6 +10,7 @@ public sealed class MinotaurAltar : MonoBehaviour
     [SerializeField] private BossEncounterUI ui;
     [SerializeField] private BossPortal portal;
     [SerializeField, Min(1f)] private float interactionRadius = 4f;
+    [SerializeField] private string summonName;
     private Transform player;
     private MinotaurBoss boss;
     public bool Summoned { get; private set; }
@@ -22,7 +23,9 @@ public sealed class MinotaurAltar : MonoBehaviour
     {
         if (Summoned || player == null) return;
         bool near = Vector3.Distance(player.position, transform.position) <= interactionRadius;
-        ui.SetPrompt(near && !PauseManager.IsPaused ? "[E] Invocar al Minotauro" : "");
+        string title = !string.IsNullOrEmpty(summonName) ? summonName :
+            bossPrefab.GetComponent<ForestEnemyVisual>() != null ? "Roble Hueco" : "Minotauro";
+        ui.SetPrompt(near && !PauseManager.IsPaused ? $"[E] Invocar al {title}" : "");
         if (near && InteractPressed()) TrySummon(player);
     }
     public bool TrySummon(Transform target)

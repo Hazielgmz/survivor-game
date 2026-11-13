@@ -10,6 +10,8 @@ public static class PlayerDamage
     public static void Deal(IDamageable target, Collider collider, float amount, PlayerStats source, float criticalChance)
     {
         if (target == null || target.IsDead || amount <= 0) return;
+        var chestRuntime = source != null ? source.GetComponent<ChestItemRuntime>() : null;
+        if (chestRuntime != null) amount *= chestRuntime.SpendDamageMultiplier;
         bool isCritical = source != null && UnityEngine.Random.value < criticalChance;
         if (isCritical)
         {
@@ -20,6 +22,11 @@ public static class PlayerDamage
         bool enemy = collider != null && collider.gameObject.layer == LayerMask.NameToLayer("Enemy");
         Vector3 point = collider != null ? collider.bounds.center + Vector3.up * collider.bounds.extents.y : Vector3.zero;
         float before = target.CurrentHealth;
+        if (chestRuntime != null && !(target is MinotaurBoss) && chestRuntime.ExecuteThreshold > 0f)
+        {
+            if (target is GolemController golem && golem.CurrentHealth / Mathf.Max(1f, golem.MaxHealth) <= chestRuntime.ExecuteThreshold)
+                amount = Mathf.Max(amount, target.CurrentHealth);
+        }
         target.TakeDamage(amount);
         float actual = Mathf.Max(0, before - target.CurrentHealth);
         if (source != null)

@@ -1,0 +1,194 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+public sealed class ChestSpawner : MonoBehaviour
+{
+    [SerializeField] private GameObject epicPrefab, crownedPrefab;
+    [SerializeField] private ChestItemData[] rewards;
+    [SerializeField] private ChestRewardPanel rewardPanel;
+    [SerializeField] private int[] saleByRarity = { 5, 12, 25, 50, 100 };
+    [SerializeField, Min(0)] private int epicCount = 5, crownedCount = 20;
+    [SerializeField, Min(0)] private float edgeMargin = 8f;
+    [SerializeField, Min(0)] private float spacing = 12f;
+    [SerializeField, Range(0, 65)] private float maxSlope = 24f;
+    private readonly List<Vector3> locations = new List<Vector3>();
+    private readonly List<ChestInteraction> spawned = new List<ChestInteraction>();
+    private PlayerInventory inventory;
+    private PlayerStats stats;
+    private RunStats run;
+    private Terrain[] terrains;
+    private Transform player;
+    private MinotaurAltar altar;
+    private ChestItemData pendingReward;
+    public IReadOnlyList<ChestItemData> Rewards => rewards;
+    private void Start()
+    {
+        var playerObject = GameObject.FindGameObjectWithTag("Player");
+        if (playerObject == null) { Debug.LogError("Cofres: falta jugador.", this); return; }
+        player = playerObject.transform; inventory = playerObject.GetComponent<PlayerInventory>();
+        stats = playerObject.GetComponent<PlayerStats>(); run = FindAnyObjectByType<RunStats>();
+        altar = FindAnyObjectByType<MinotaurAltar>();
+        terrains = FindObjectsByType<Terrain>(FindObjectsSortMode.None);
+        if (terrains.Length == 0 || inventory == null || run == null || rewardPanel == null)
+        { Debug.LogError("Cofres: faltan terreno, inventario, dinero o tarjeta de recompensa.", this); return; }
+        rewardPanel.Bind(this);
+        SpawnAll();
+    }
+    private void SpawnAll()
+    {
+        if (epicPrefab == null || crownedPrefab == null) { Debug.LogError("Cofres: prefab faltante.", this); return; }
+        int total = epicCount + crownedCount;
+        if (total == 0) return;
+        // Both gameplay maps use one terrain. Divide it into cells before drawing random positions.
+        var terrain = terrains[0];
+        var size = terrain.terrainData.size;
+        int columns = Mathf.Max(1, Mathf.CeilToInt(Mathf.Sqrt(total * size.x / size.z)));
+        int rows = Mathf.CeilToInt(total / (float)columns);
+        var cells = new List<Vector2Int>();
+        for (int z=0;z<rows;z++) for (int x=0;x<columns;x++) cells.Add(new Vector2Int(x,z));
+        Shuffle(cells);
+        var kinds = new List<bool>();
+        for (int i=0;i<epicCount;i++) kinds.Add(false);
+        for (int i=0;i<crownedCount;i++) kinds.Add(true);
+        Shuffle(kinds);
+        int createdEpic=0, createdCrowned=0;
+        for (int i=0;i<kinds.Count;i++)
+        {
+            var cell = cells[i];
+            Vector3 position = default;
+            bool found = false;
+            float cellWidth = size.x / columns, cellHeight = size.z / rows;
+            for (int attempt=0;attempt<50 && !found;attempt++)
+            {
+                float x = (cell.x + Random.Range(.25f,.75f)) * cellWidth;
+                float z = (cell.y + Random.Range(.25f,.75f)) * cellHeight;
+                found = TryPosition(terrain, x, z, out position);
+            }
+            // If a sector is blocked, search globally while retaining the minimum separation.
+            for (int attempt=0;attempt<300 && !found;attempt++)
+                found = TryPosition(terrain, Random.Range(edgeMargin,size.x-edgeMargin),
+                    Random.Range(edgeMargin,size.z-edgeMargin), out position);
+            if (!found) continue;
+            bool paid = kinds[i];
+            var instance = Instantiate(paid ? crownedPrefab : epicPrefab, position,
+                Quaternion.Euler(0, Random.Range(0,360), 0), transform);
+            var chest = instance.GetComponent<ChestInteraction>();
+            if (chest == null) chest = instance.AddComponent<ChestInteraction>();
+            chest.Initialize(this, paid);
+            locations.Add(position); spawned.Add(chest);
+            if (paid) createdCrowned++; else createdEpic++;
+        }
+        if (createdEpic < epicCount || createdCrowned < crownedCount)
+            Debug.LogWarning($"Cofres: se colocaron {createdEpic}/{epicCount} Epic y {createdCrowned}/{crownedCount} Crowned; reduce margen o separación.", this);
+    }
+    private bool TryPosition(Terrain terrain, float x, float z, out Vector3 position)
+    {
+        var data = terrain.terrainData;
+        var origin = terrain.transform.position;
+        position = default;
+        if (x < edgeMargin || z < edgeMargin || x > data.size.x-edgeMargin || z > data.size.z-edgeMargin) return false;
+        if (data.GetSteepness(x/data.size.x, z/data.size.z) > maxSlope) return false;
+        position = new Vector3(origin.x+x, 0, origin.z+z);
+        position.y = terrain.SampleHeight(position) + origin.y;
+        if (HorizontalDistanceSquared(player.position, position) < 100f ||
+            (altar != null && HorizontalDistanceSquared(altar.transform.position, position) < 100f)) return false;
+        foreach (var placed in locations)
+            if (HorizontalDistanceSquared(placed, position) < spacing*spacing) return false;
+        foreach (var hit in Physics.OverlapSphere(position + Vector3.up, 1.5f, ~0, QueryTriggerInteraction.Ignore))
+            if (!(hit is TerrainCollider) && hit.transform != player && !hit.transform.IsChildOf(player)) return false;
+        return true;
+    }
+    private static float HorizontalDistanceSquared(Vector3 a, Vector3 b)
+    {
+        float dx=a.x-b.x, dz=a.z-b.z;
+        return dx*dx+dz*dz;
+    }
+    private static void Shuffle<T>(List<T> list)
+    {
+        for (int i=list.Count-1;i>0;i--)
+        {
+            int j=Random.Range(0,i+1);
+            (list[i],list[j])=(list[j],list[i]);
+        }
+    }
+    public int Price
+    {
+        get
+        {
+            int opened = Mathf.Min(GameSession.Ensure().CrownedOpened, 25);
+            long basePrice = 17L << opened;
+            float discount = player != null ? player.GetComponent<ChestItemRuntime>()?.ChestDiscount ?? 0f : 0f;
+            return Mathf.Max(1, Mathf.CeilToInt(Mathf.Min(int.MaxValue, basePrice * (1f - discount))));
+        }
+    }
+    public bool TryOpen(ChestInteraction chest)
+    {
+        if (chest == null || chest.Opened || inventory == null || rewardPanel == null || pendingReward != null) return false;
+        var eligible = new List<ChestItemData>();
+        foreach (var item in rewards) if (item != null && inventory.CanAddChestItem(item)) eligible.Add(item);
+        if (eligible.Count == 0) return false;
+        var balance = GameSession.Ensure().Balance;
+        if (balance == null) return false;
+        // Use the same rarity weights and luck growth as progression, excluding exhausted rarities.
+        float luck = Mathf.Max(0, stats.Get(StatType.Luck));
+        float total = 0f;
+        for (int i=0;i<balance.rarities.Length;i++)
+            if (eligible.Exists(item => (int)item.rarity == i))
+                total += Mathf.Max(0, balance.rarities[i].weight) *
+                    (1f + luck/100f * Mathf.Max(0, balance.rarities[i].luckWeightGrowth));
+        if (total <= 0f) return false;
+        float roll = Random.value * total;
+        UpgradeRarity selected = eligible[0].rarity;
+        for (int i=0;i<balance.rarities.Length;i++)
+        {
+            if (!eligible.Exists(item => (int)item.rarity == i)) continue;
+            roll -= Mathf.Max(0, balance.rarities[i].weight) *
+                (1f + luck/100f * Mathf.Max(0, balance.rarities[i].luckWeightGrowth));
+            if (roll <= 0f) { selected = (UpgradeRarity)i; break; }
+        }
+        var matching = eligible.FindAll(item => item.rarity == selected);
+        var chosen = matching[Random.Range(0, matching.Count)];
+        int cost = chest.Paid ? Price : 0;
+        if (chest.Paid && run.Money < cost) return false;
+        if (!rewardPanel.Show(chosen, SaleValue(chosen.rarity))) return false;
+        if (chest.Paid && !run.SpendMoney(cost)) return false;
+        if (chest.Paid)
+        {
+            GameSession.Ensure().CrownedOpened++;
+        }
+        pendingReward = chosen;
+        chest.Open(chosen);
+        return true;
+    }
+    private int SaleValue(UpgradeRarity rarity)
+    {
+        int index = (int)rarity;
+        return saleByRarity != null && index < saleByRarity.Length ? Mathf.Max(0, saleByRarity[index]) : 0;
+    }
+    public bool AcceptReward(ChestItemData item)
+    {
+        if (item == null || pendingReward != item || !inventory.AddChestItem(item)) return false;
+        pendingReward = null;
+        return true;
+    }
+    public void SellReward(ChestItemData item, int value)
+    {
+        if (item == null || pendingReward != item) return;
+        run.AddMoney(Mathf.Max(0, value));
+        pendingReward = null;
+    }
+    private void OnGUI()
+    {
+        if (player == null || PauseManager.IsPaused || pendingReward != null) return;
+        ChestInteraction closest = null; float distance = 12.25f;
+        foreach (var chest in spawned)
+        {
+            if (chest == null || chest.Opened) continue;
+            float sqr = (chest.transform.position - player.position).sqrMagnitude;
+            if (sqr < distance) { distance = sqr; closest = chest; }
+        }
+        if (closest == null) return;
+        string prompt = closest.Paid ? $"[E] Cofre Crowned · {Price} dinero" : "[E] Cofre Epic · Gratis";
+        GUI.Box(new Rect(Screen.width / 2f - 160, Screen.height - 110, 320, 40), prompt);
+    }
+}

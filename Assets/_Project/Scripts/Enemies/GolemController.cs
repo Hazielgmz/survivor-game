@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(CharacterController))]
-public sealed class GolemController : MonoBehaviour, IDamageable
+public sealed class GolemController : MonoBehaviour, IDamageable, ISlowable
 {
     [SerializeField] private EnemyData data;
     [SerializeField] private Transform visual;
@@ -21,6 +21,9 @@ public sealed class GolemController : MonoBehaviour, IDamageable
     private IDamageable playerDamageable;
     private readonly Collider[] attackHits = new Collider[64];
     private static readonly HashSet<GolemController> activeGolems = new HashSet<GolemController>();
+    private ForestEnemyVisual forest;
+    private Vector3 attackDirection;
+    private bool leaping;
     private float verticalSpeed;
     private float attackCooldownRemaining;
     private float actionRemaining;
@@ -34,19 +37,25 @@ public sealed class GolemController : MonoBehaviour, IDamageable
     public float CurrentHealth => currentHealth;
     public float MaxHealth => data != null ? data.maxHealth : 0f;
 
+    private float slowedUntil;
+    public void SlowFor(float seconds) => slowedUntil = Mathf.Max(slowedUntil, Time.time + seconds);
+    private float MoveSpeed => data.moveSpeed * (Time.time < slowedUntil ? 0.55f : 1f);
+
     private void Awake()
     {
         characterController = GetComponent<CharacterController>();
+        forest = GetComponent<ForestEnemyVisual>();
         if (visual == null) visual = transform.Find("Visual");
         if (visual != null)
         {
-            if (spriteRenderer == null) spriteRenderer = visual.GetComponent<SpriteRenderer>();
+        if (spriteRenderer == null) spriteRenderer = visual.GetComponent<SpriteRenderer>();
             if (animator == null) animator = visual.GetComponent<Animator>();
         }
     }
 
     public void Initialize(Transform target, GolemSpawner spawner)
     {
+        slowedUntil = 0f;
         if (characterController == null) Awake();
         player = target;
         owner = spawner;
@@ -54,6 +63,8 @@ public sealed class GolemController : MonoBehaviour, IDamageable
         if (playerCollider == null && target != null) playerCollider = target.GetComponent<Collider>();
         playerDamageable = target != null ? target.GetComponent<IDamageable>() : null;
         dead = false;
+        forest?.ResetPose();
+        leaping = false;
         currentHealth = data != null ? data.maxHealth : 1f;
         verticalSpeed = -2f;
         attackCooldownRemaining = Random.Range(0.15f, 0.6f);
@@ -82,41 +93,64 @@ public sealed class GolemController : MonoBehaviour, IDamageable
             if (impactRemaining <= 0f)
             {
                 impactPending = false;
-                ApplyAttackDamage();
+                if (forest != null && forest.UsesProjectiles)
+                {
+                    if (playerCollider != null && playerCollider.enabled)
+                        forest.Fire(AttackCenter, playerCollider.bounds.center, data.contactDamage, this);
+                }
+                else if (forest != null && forest.UsesLeap)
+                {
+                    leaping = true;
+                    verticalSpeed = forest.JumpSpeed;
+                }
+                else ApplyAttackDamage();
+                if (dead) return;
             }
         }
 
         Vector3 towardPlayer = player.position - transform.position;
         towardPlayer.y = 0f;
         float distance = towardPlayer.magnitude;
-        FacePlayer(towardPlayer);
+        if (forest == null || actionRemaining <= 0f && !leaping) FacePlayer(towardPlayer);
+        float range = forest != null && forest.UsesProjectiles
+            ? forest.RangedDistance : data.attackRange;
 
         Vector3 horizontalMove = Vector3.zero;
         // Broad phase for choosing the animation; the actual hit uses collider geometry.
         if (playerCollider != null && playerCollider.enabled &&
             (playerCollider.bounds.ClosestPoint(AttackCenter) - AttackCenter).sqrMagnitude <=
-            data.attackRange * data.attackRange)
+            range * range)
         {
-            if (attackCooldownRemaining <= 0f && actionRemaining <= 0f)
-                BeginAttack();
+            if (attackCooldownRemaining <= 0f && actionRemaining <= 0f && !leaping)
+                BeginAttack(towardPlayer.normalized);
             else if (actionRemaining <= 0f)
                 SetAnimation("Idle");
         }
         else if (actionRemaining <= 0f)
         {
-            if (distance > 0.001f) horizontalMove = towardPlayer / distance * data.moveSpeed;
+            if (distance > 0.001f) horizontalMove = towardPlayer / distance * MoveSpeed;
             SetAnimation(horizontalMove.sqrMagnitude > 0.001f ? "Walking" : "Idle");
         }
 
+        if (leaping) horizontalMove = attackDirection * forest.JumpForwardSpeed;
         if (characterController.isGrounded && verticalSpeed < 0f) verticalSpeed = -2f;
         verticalSpeed -= gravity * dt;
         CollisionFlags flags = characterController.Move((horizontalMove + Vector3.up * verticalSpeed) * dt);
+        if (leaping && (flags & CollisionFlags.Below) != 0 && verticalSpeed <= 0f)
+        {
+            leaping = false;
+            if (forest.EnemyKind == ForestEnemyVisual.Kind.Wolf)
+                actionRemaining = Mathf.Max(actionRemaining, forest.AttackDuration / 3f);
+            ApplyAttackDamage();
+            if (dead) return;
+        }
         if ((flags & CollisionFlags.Above) != 0 && verticalSpeed > 0f) verticalSpeed = 0f;
         if (characterController.isGrounded && verticalSpeed < 0f) verticalSpeed = -2f;
     }
 
     private void FacePlayer(Vector3 towardPlayer)
     {
+        if (forest != null) { forest.Face(towardPlayer); return; }
         if (spriteRenderer == null || towardPlayer.sqrMagnitude < 0.001f) return;
         Transform cameraTransform = Camera.main != null ? Camera.main.transform : null;
         Vector3 screenRight = cameraTransform != null
@@ -126,12 +160,14 @@ public sealed class GolemController : MonoBehaviour, IDamageable
         if (Mathf.Abs(side) > 0.001f) spriteRenderer.flipX = artworkFacesLeft ? side > 0f : side < 0f;
     }
 
-    private void BeginAttack()
+    private void BeginAttack(Vector3 direction)
     {
         attackCooldownRemaining = data.attackCooldown;
-        impactRemaining = attackImpactDelay;
+        attackDirection = direction;
+        impactRemaining = forest == null ? attackImpactDelay :
+            forest.AttackDuration * (forest.EnemyKind == ForestEnemyVisual.Kind.Wolf ? 2f : forest.UsesLeap ? 1f : 3f) / 6f;
         impactPending = true;
-        actionRemaining = Mathf.Max(attackImpactDelay, AnimationLength("Attacking", 0.65f));
+        actionRemaining = forest != null ? forest.AttackDuration : Mathf.Max(attackImpactDelay, AnimationLength("Attacking", 0.65f));
         SetAnimation("Attacking");
     }
 
@@ -201,7 +237,7 @@ public sealed class GolemController : MonoBehaviour, IDamageable
         if (dead || amount <= 0f || data == null) return;
         currentHealth = Mathf.Max(0f, currentHealth - amount);
         if (currentHealth <= 0f) Die();
-        else if (actionRemaining <= 0f)
+        else if (forest == null && actionRemaining <= 0f)
         {
             actionRemaining = AnimationLength("Hurt", 0.4f);
             SetAnimation("Hurt");
@@ -226,7 +262,8 @@ public sealed class GolemController : MonoBehaviour, IDamageable
         impactPending = false;
         currentHealth = 0f;
         if (characterController != null) characterController.enabled = false;
-        SetAnimation("Dying");
+        if (forest != null) forest.Die();
+        else SetAnimation("Dying");
 
         var xp = player != null ? player.GetComponent<PlayerExperience>() : null;
         if (xp != null) xp.AddExperience(data.experienceReward);
@@ -242,7 +279,7 @@ public sealed class GolemController : MonoBehaviour, IDamageable
 
     private IEnumerator ReturnAfterDeath()
     {
-        yield return new WaitForSeconds(AnimationLength("Dying", 1.1f));
+        yield return new WaitForSeconds(forest != null ? 0.35f : AnimationLength("Dying", 1.1f));
         if (owner != null) owner.Recycle(this);
         else gameObject.SetActive(false);
     }
@@ -257,6 +294,11 @@ public sealed class GolemController : MonoBehaviour, IDamageable
 
     private void SetAnimation(string state)
     {
+        if (forest != null)
+        {
+            forest.Play(state == "Walking" ? 1 : state == "Attacking" ? 2 : 0);
+            return;
+        }
         if (animator == null || animationState == state) return;
         animationState = state;
         animator.Play(state, 0, 0f);
