@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c8334b07cd810804daf2d3552fc21b9a, type: 3}
   m_Name: Minotaur
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
-  maxHealth: 320
+  maxHealth: 360
   moveSpeed: 3.2
-  contactDamage: 16
-  attackCooldown: 2
+  contactDamage: 18
+  attackCooldown: 1.8
   attackRange: 2.1
   experienceReward: 30
   moneyReward: 15

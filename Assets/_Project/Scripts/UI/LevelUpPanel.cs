@@ -6,6 +6,8 @@ public sealed class LevelUpPanel : MonoBehaviour
 {
     public UnityEngine.UI.Button[] cards;
     public TMP_Text[] cardTexts;
+    public TMP_Text[] cardCategories, cardRanks, cardNames;
+    public UnityEngine.UI.Image[] cardIcons, cardBands;
     public TMP_Text heading;
     public UnityEngine.UI.Button refresh, skip, banish, continueEmpty;
     public TMP_Text refreshText, skipText, banishText;
@@ -19,13 +21,32 @@ public sealed class LevelUpPanel : MonoBehaviour
     public void Render()
     {
         var balance=manager.balance; var session=manager.Session;
-        heading.text=manager.ChoosingBanish ? "Elige la herramienta que quieres desterrar" : "¡SUBISTE DE NIVEL!  Elige una mejora";
+        heading.text=manager.ChoosingBanish ? "DESTERRAR HERRAMIENTA" : "ELIGE UNA MEJORA";
         for(int i=0;i<cards.Length;i++) {
             cards[i].gameObject.SetActive(i<manager.Offers.Count);
             if(i>=manager.Offers.Count) continue;
             var offer=manager.Offers[i]; var rarity=balance.rarities[(int)offer.rarity];
-            cards[i].GetComponent<UnityEngine.UI.Image>().color=Color.Lerp(new Color(.08f,.09f,.14f),rarity.color,.22f);
-            cardTexts[i].text=Describe(offer,rarity);
+            bool styled = cardCategories != null && i < cardCategories.Length;
+            cards[i].GetComponent<UnityEngine.UI.Image>().color = styled
+                ? new Color(.96f,.93f,.85f) : Color.Lerp(new Color(.08f,.09f,.14f),rarity.color,.22f);
+            if (styled)
+            {
+                var icon = offer.power != null ? offer.power.icon : offer.item.icon;
+                cardIcons[i].sprite = icon;
+                cardIcons[i].enabled = icon != null;
+                cardBands[i].color = offer.power != null ? new Color(.97f,.70f,.26f)
+                    : offer.reserve ? new Color(.78f,.64f,.95f) : new Color(.38f,.84f,.92f);
+                cardCategories[i].text = offer.power != null ? (offer.newPower ? "PODER NUEVO" : "PODER")
+                    : offer.reserve ? "RESERVA" : "HERRAMIENTA";
+                cardRanks[i].color = rarity.color;
+                int rank = Mathf.Clamp((int)offer.rarity + 1, 1, 5);
+                cardRanks[i].text = new string('|', rank) + "<color=#77727C>" + new string('|', 5 - rank)
+                    + "</color>  " + rarity.label.ToUpperInvariant();
+            }
+            bool separateName = cardNames != null && i < cardNames.Length && cardNames[i] != null;
+            if (separateName)
+                cardNames[i].text = offer.power != null ? offer.power.displayName : offer.item.displayName;
+            cardTexts[i].text=Describe(offer,rarity,styled,separateName);
             cards[i].GetComponent<UnityEngine.UI.Outline>().effectColor=rarity.color;
             cards[i].interactable=!manager.ChoosingBanish || (offer.item!=null && !offer.reserve);
             cards[i].onClick.RemoveAllListeners(); int index=i, generation=manager.Generation;
@@ -44,11 +65,12 @@ public sealed class LevelUpPanel : MonoBehaviour
         if(UnityEngine.EventSystems.EventSystem.current != null)
             UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null);
     }
-    private string Describe(UpgradeOffer offer,RarityBalance rarity)
+    private string Describe(UpgradeOffer offer,RarityBalance rarity,bool styled,bool separateName)
     {
         var text=new StringBuilder();
-        text.AppendLine($"<color=#{ColorUtility.ToHtmlStringRGB(rarity.color)}><b>{rarity.label.ToUpperInvariant()}</b></color>");
-        text.AppendLine($"<size=125%><b>{(offer.power!=null ? offer.power.displayName : offer.item.displayName)}</b></size>");
+        if (!styled) text.AppendLine($"<color=#{ColorUtility.ToHtmlStringRGB(rarity.color)}><b>{rarity.label.ToUpperInvariant()}</b></color>");
+        if (!separateName)
+            text.AppendLine($"<size=125%><b>{(offer.power!=null ? offer.power.displayName : offer.item.displayName)}</b></size>");
         text.AppendLine(offer.power!=null ? offer.power.description : offer.item.description);
         if(offer.power!=null) {
             int level=manager.PowerLevel(offer.power);

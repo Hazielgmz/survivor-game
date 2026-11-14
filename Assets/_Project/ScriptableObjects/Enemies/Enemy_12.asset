@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c8334b07cd810804daf2d3552fc21b9a, type: 3}
   m_Name: Enemy_12
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
-  maxHealth: 40
+  maxHealth: 96
   moveSpeed: 2.5
-  contactDamage: 8
-  attackCooldown: 1.25
+  contactDamage: 13
+  attackCooldown: 1.8
   attackRange: 1.35
   experienceReward: 3
   moneyReward: 1

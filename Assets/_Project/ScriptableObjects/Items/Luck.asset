@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   displayName: Suerte
   description: Mejora las probabilidades de rarezas altas.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: ccde02f322fe58240bb63eb73309c4ff, type: 3}
   maxStacks: 10
   ranks:
   - modifiers:

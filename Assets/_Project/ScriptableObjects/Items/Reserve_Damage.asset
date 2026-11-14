@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   displayName: "Da\xF1o"
   description: Mejora permanente de esta partida al agotar las opciones normales.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 9346e659e11a8ff48b94812b6f24b339, type: 3}
   maxStacks: 1
   ranks:
   - modifiers:

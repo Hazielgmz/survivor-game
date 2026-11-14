@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   displayName: "Probabilidad de cr\xEDtico"
   description: "100% mostrado equivale a 0% efectivo. M\xE1ximo mostrado 200%."
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 2b5edb90c8259ea4c9f45d6f6beeb3ba, type: 3}
   maxStacks: 10
   ranks:
   - modifiers:

@@ -9,6 +9,14 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 
+def sample(values, frame):
+    a = min(int(frame), len(values)-1)
+    b = min(a+1, len(values)-1)
+    t = frame-a
+    t = t*t*(3-2*t)
+    return values[a]*(1-t)+values[b]*t
+
+
 def part(role, polygon, pivot, phase=0):
     return dict(role=role, polygon=polygon, pivot=pivot, phase=phase)
 
@@ -159,7 +167,7 @@ class Rig:
         if self.kind in ('serpent','wraith','robed'):
             b=self.source.getbbox();t=np.clip((self.vertices[:,1]-b[1])/(b[3]-b[1]),0,1)
             wave=np.sin(t*math.tau*1.2-phase)*(3 if self.kind=='serpent' else 2)*t
-            if attack:wave+=np.array([0,-2,6,4,1,0])[frame]*self.direction*(1-t)
+            if attack:wave+=sample([0,-2,6,4,1,0],frame)*self.direction*(1-t)
             vertices[:,0]+=wave
         source=np.array(self.source)
         result=np.zeros_like(source)
@@ -193,35 +201,35 @@ class Rig:
                 # Toe folds on the lifted step; heel returns before weight transfer.
                 sy=1-.10*max(0,wave)
                 if attack:
-                    angle=[0,-9,-18,16,8,0][frame]*(1 if spec['phase']==0 else -1)
-                    dx=[0,1,-2,-3,-1,0][frame]*self.direction
+                    angle=sample([0,-9,-18,16,8,0],frame)*(1 if spec['phase']==0 else -1)
+                    dx=sample([0,1,-2,-3,-1,0],frame)*self.direction
                     dy=0;sy=1
             elif role=='arm':
                 angle=wave*18
                 if attack:
-                    angle=[-15,-30,40,28,10,0][frame]*self.direction*(1 if spec['phase']==0 else -.7)
-                    dx=[0,-2,8,6,2,0][frame]*self.direction
-                    dy=[-1,-4,-2,1,0,0][frame]
+                    angle=sample([-15,-30,40,28,10,0],frame)*self.direction*(1 if spec['phase']==0 else -.7)
+                    dx=sample([0,-2,8,6,2,0],frame)*self.direction
+                    dy=sample([-1,-4,-2,1,0,0],frame)
             elif role=='head':
                 angle=math.sin(phase+.7)*3
                 dy=-round(abs(math.sin(phase))*1)
                 if attack:
-                    angle=[-3,-10,14,10,3,0][frame]*self.direction
-                    dx=[-1,-3,7,5,1,0][frame]*self.direction
-                    dy=[-1,-2,3,2,0,0][frame]
+                    angle=sample([-3,-10,14,10,3,0],frame)*self.direction
+                    dx=sample([-1,-3,7,5,1,0],frame)*self.direction
+                    dy=sample([-1,-2,3,2,0,0],frame)
             elif role=='tail':
                 angle=math.sin(phase-.8)*12
-                if attack:angle=[-6,-16,20,12,5,0][frame]
+                if attack:angle=sample([-6,-16,20,12,5,0],frame)
             elif role=='wing':
                 side=1 if spec['phase']==0 else -1
                 angle=wave*26*side if spec['phase']==0 else -math.sin(phase)*26
                 sy=1-.12*max(0,math.sin(phase))
                 if attack:
-                    angle=[-12,-25,32,20,6,0][frame]*side
-                    sy=[1,1,.82,.9,1,1][frame]
+                    angle=sample([-12,-25,32,20,6,0],frame)*side
+                    sy=sample([1,1,.82,.9,1,1],frame)
             elif role=='ring':
                 dx=wave*3;dy=math.cos(phase+spec['phase'])*2
-                if attack: dx=[0,-3,7,5,2,0][frame]*(1 if spec['phase']==0 else -1)
+                if attack: dx=sample([0,-3,7,5,2,0],frame)*(1 if spec['phase']==0 else -1)
             moved=transform(image,pivot,angle,dx,dy,sx,sy)
             poses.append((angle,dx,dy,sx,sy))
             if role in ('head','arm'):front.append(moved)
@@ -235,7 +243,7 @@ class Rig:
                 t=(y-bbox[1])/max(1,bbox[3]-bbox[1])
                 amplitude=3 if self.kind=='serpent' else 2
                 shift=round(math.sin(t*math.tau*1.2-phase)*amplitude*t)
-                if attack:shift+=round([0,-2,6,4,1,0][frame]*self.direction*(1-t))
+                if attack:shift+=round(sample([0,-2,6,4,1,0],frame)*self.direction*(1-t))
                 dst[y]=np.roll(src[y],shift,axis=0)
             core=Image.fromarray(dst)
         result.alpha_composite(core)
@@ -243,8 +251,8 @@ class Rig:
         result=self.mesh(poses,phase,attack,frame)
         # Final torso weight shift is much smaller than the limb movement.
         if attack:
-            lean=[-2,-6,9,6,2,0][frame]*self.direction
-            lunge=[-1,-3,5,4,1,0][frame]*self.direction
+            lean=sample([-2,-6,9,6,2,0],frame)*self.direction
+            lunge=sample([-1,-3,5,4,1,0],frame)*self.direction
             result=transform(result,(128,190),lean,lunge,0)
         bbox=result.getbbox()
         # Preserve ground contact despite swinging feet. Hovering is only 1-2 pixels.
@@ -258,9 +266,9 @@ class Rig:
         return output
 
 
-def frames(base,index):
+def frames(base,index,count=6):
     rig=Rig(base,index)
-    return [rig.pose(i) for i in range(6)]+[rig.pose(i,True) for i in range(6)]
+    return [rig.pose(i*6/count) for i in range(count)]+[rig.pose(i*5/(count-1),True) for i in range(count)]
 
 
 if __name__=='__main__':

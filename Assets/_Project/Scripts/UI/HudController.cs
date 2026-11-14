@@ -98,7 +98,7 @@ public class HudController : MonoBehaviour
     private void UpdateExperience(float current, float required) =>
         experienceFill.fillAmount = required > 0f ? Mathf.Clamp01(current / required) : 0f;
 
-    private void UpdateLevel(int level) => levelText.SetText("Nv. {0}", level);
+    private void UpdateLevel(int level) => levelText.SetText("NIVEL {0}", level);
 
     private void UpdateTimer(int second)
     {

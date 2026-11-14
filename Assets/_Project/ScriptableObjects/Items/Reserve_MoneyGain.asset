@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   displayName: Dinero
   description: Mejora permanente de esta partida al agotar las opciones normales.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 01b8a237cae5c694c9d91cc72ab9706e, type: 3}
   maxStacks: 1
   ranks:
   - modifiers:

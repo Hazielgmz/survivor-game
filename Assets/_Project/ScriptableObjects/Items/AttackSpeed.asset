@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   displayName: Vel. de ataque
   description: Aumenta la frecuencia de los ataques.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: d923464c070dae94ba158fb456b60d3d, type: 3}
   maxStacks: 10
   ranks:
   - modifiers:

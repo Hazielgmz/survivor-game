@@ -30,6 +30,7 @@ public class RunStats : MonoBehaviour
     }
 
     public float TimeRemaining => timeRemaining;
+    public float Duration => startSeconds;
     public bool TimerFinished { get; private set; }
     public int Money => money;
     public event Action OnTimerFinished;
