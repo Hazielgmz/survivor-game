@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   displayName: "Cr\xEDtico"
   description: Mejora permanente de esta partida al agotar las opciones normales.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 2b5edb90c8259ea4c9f45d6f6beeb3ba, type: 3}
   maxStacks: 1
   ranks:
   - modifiers:

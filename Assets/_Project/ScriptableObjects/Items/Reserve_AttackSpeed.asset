@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   displayName: Velocidad de ataque
   description: Mejora permanente de esta partida al agotar las opciones normales.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: d923464c070dae94ba158fb456b60d3d, type: 3}
   maxStacks: 1
   ranks:
   - modifiers:

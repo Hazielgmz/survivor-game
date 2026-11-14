@@ -23,10 +23,12 @@ public class ThemedImage : MonoBehaviour
         }
         var image = GetComponent<UnityEngine.UI.Image>();
         image.sprite = sprite; image.type = sprite != null ? UnityEngine.UI.Image.Type.Sliced : UnityEngine.UI.Image.Type.Simple;
-        image.color = sprite != null ? Color.white : color;
+        bool spriteSwap = role == Role.Button && sprite != null && theme.buttonHighlighted != null
+            && theme.buttonPressed != null && theme.buttonDisabled != null;
+        image.color = spriteSwap ? Color.white : color;
         if (role != Role.Button || !TryGetComponent<UnityEngine.UI.Button>(out var button)) return;
         button.targetGraphic = image;
-        if (sprite != null)
+        if (spriteSwap)
         {
             button.transition = UnityEngine.UI.Selectable.Transition.SpriteSwap;
             button.spriteState = new UnityEngine.UI.SpriteState { highlightedSprite = theme.buttonHighlighted, selectedSprite = theme.buttonHighlighted, pressedSprite = theme.buttonPressed, disabledSprite = theme.buttonDisabled };

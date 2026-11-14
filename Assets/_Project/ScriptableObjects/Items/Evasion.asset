@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   displayName: "Evasi\xF3n"
   description: "Probabilidad de evitar un golpe. M\xE1ximo 60%."
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: a1d4ae9816bb75d4aab58cd4985b4296, type: 3}
   maxStacks: 10
   ranks:
   - modifiers:

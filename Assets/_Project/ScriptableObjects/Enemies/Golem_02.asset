@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c8334b07cd810804daf2d3552fc21b9a, type: 3}
   m_Name: Golem_02
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
-  maxHealth: 85
+  maxHealth: 64
   moveSpeed: 2.15
-  contactDamage: 13
-  attackCooldown: 1.45
+  contactDamage: 10
+  attackCooldown: 1.65
   attackRange: 1.5
   experienceReward: 6
   moneyReward: 2

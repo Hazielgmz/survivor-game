@@ -16,10 +16,22 @@ MonoBehaviour:
   startingPower: {fileID: 11400000, guid: 1f8c69f11eee6481b9b0ddfdf9377078, type: 2}
   displayName: MaleAdventurer
   baseStats:
-    MaxHealth: 100
+    MaxHealth: 120
     HealthRegen: 0.5
     MoveSpeed: 5
     Damage: 1
     AttackSpeed: 1
     PickupRange: 2
     ExperienceGain: 1
+    ExtraProjectiles: 0
+    Armor: 0
+    LifeSteal: 0
+    Area: 0
+    Evasion: 0
+    SpawnRate: 0
+    Thorns: 0
+    CriticalChance: 0
+    ProjectileSpeed: 0
+    Luck: 0
+    MoneyGain: 0
+    CriticalDamage: 0

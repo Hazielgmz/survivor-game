@@ -35,7 +35,9 @@ public sealed class GolemController : MonoBehaviour, IDamageable, ISlowable
     public EnemyData Data => data;
     public bool IsDead => dead;
     public float CurrentHealth => currentHealth;
-    public float MaxHealth => data != null ? data.maxHealth : 0f;
+    private float spawnHealthMultiplier = 1f;
+    public void ScaleSpawnHealth(float multiplier) { spawnHealthMultiplier = Mathf.Max(1f, multiplier); currentHealth = MaxHealth; }
+    public float MaxHealth => data != null ? data.maxHealth * spawnHealthMultiplier : 0f;
 
     private float slowedUntil;
     public void SlowFor(float seconds) => slowedUntil = Mathf.Max(slowedUntil, Time.time + seconds);
@@ -66,6 +68,7 @@ public sealed class GolemController : MonoBehaviour, IDamageable, ISlowable
         forest?.ResetPose();
         leaping = false;
         currentHealth = data != null ? data.maxHealth : 1f;
+        spawnHealthMultiplier = 1f;
         verticalSpeed = -2f;
         attackCooldownRemaining = Random.Range(0.15f, 0.6f);
         actionRemaining = impactRemaining = 0f;

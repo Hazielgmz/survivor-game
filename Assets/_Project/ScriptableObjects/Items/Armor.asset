@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   displayName: Armadura
   description: "Reduce el da\xF1o recibido: armadura / (100 + armadura)."
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 1195ec7ca4fc9234a9e83a75e29b4322, type: 3}
   maxStacks: 10
   ranks:
   - modifiers:

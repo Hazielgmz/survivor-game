@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   displayName: Espinas
   description: "Devuelve da\xF1o fijo al atacante al recibir un golpe."
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 4c5d93c179bafb34aa34f4b48f372399, type: 3}
   maxStacks: 10
   ranks:
   - modifiers:

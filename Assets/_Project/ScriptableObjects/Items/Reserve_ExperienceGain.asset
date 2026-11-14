@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   displayName: Experiencia
   description: Mejora permanente de esta partida al agotar las opciones normales.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: c92205f9063a7b44ba4eb047791097b6, type: 3}
   maxStacks: 1
   ranks:
   - modifiers:
