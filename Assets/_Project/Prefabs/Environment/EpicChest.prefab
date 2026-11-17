@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1007677142558321877}
+  - component: {fileID: 3996546223027385662}
   m_Layer: 0
   m_Name: EpicChest
   m_TagString: Untagged
@@ -32,6 +33,27 @@ Transform:
   - {fileID: 5623703108827180039}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &3996546223027385662
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2123551918613886121}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 256
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.9482408, y: 1.5825555, z: 2.9668224}
+  m_Center: {x: -0.0000015497208, y: -0.8449741, z: 0.0000013113022}
 --- !u!1 &3482245731242656865
 GameObject:
   m_ObjectHideFlags: 0
