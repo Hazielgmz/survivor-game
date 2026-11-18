@@ -103,3 +103,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2c8f43bf7eac04967a04e3598053a59e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ForestSpore
+  speedMultiplier: 0.75

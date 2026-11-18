@@ -2,6 +2,8 @@ using UnityEngine;
 
 public sealed class ForestSpore : MonoBehaviour
 {
+    [SerializeField, Range(0.1f, 1f)] private float speedMultiplier = 0.75f;
+
     private Vector3 velocity;
     private float damage;
     private float lifetime;
@@ -11,11 +13,12 @@ public sealed class ForestSpore : MonoBehaviour
 
     public void Launch(Vector3 movement, float amount, IDamageable owner, GameObject origin)
     {
-        velocity = movement;
+        velocity = movement * speedMultiplier;
         damage = amount;
         attacker = owner;
         source = origin;
-        lifetime = 2f;
+        // Keep the projectile's travel distance when its speed changes.
+        lifetime = 2f / speedMultiplier;
     }
 
     private void Update()

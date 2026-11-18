@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   displayName: Chupavidas
   description: "Recupera un porcentaje del da\xF1o efectivo causado."
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: a4cbbfabdae0bc447aae93ab8d1c45f6, type: 3}
   maxStacks: 10
   ranks:
   - modifiers:

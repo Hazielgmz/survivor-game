@@ -14,10 +14,12 @@ public class HudController : MonoBehaviour
     [SerializeField] private TMP_Text killText;
     [SerializeField] private TMP_Text moneyText;
     [SerializeField] private Color timerFinishedColor = new Color(224f / 255f, 64f / 255f, 64f / 255f, 1f);
+    private Color timerNormalColor;
     private int displayedMoney = -1;
     private bool subscribed;
-    private int displayedSecond = -1;
     private int displayedKills = -1;
+
+    private void Awake() => timerNormalColor = timerText.color;
 
     private void Start()
     {
@@ -63,9 +65,8 @@ public class HudController : MonoBehaviour
             runStats.OnKillsChanged += UpdateKills;
             runStats.OnMoneyChanged += UpdateMoney;
             runStats.OnTimerFinished += FinishTimer;
-            UpdateTimer(Mathf.CeilToInt(runStats.TimeRemaining));
+            UpdateTimer(runStats.DisplayedSeconds);
             UpdateMoney(runStats.Money);
-            if (runStats.TimerFinished) FinishTimer();
             UpdateKills(runStats.Kills);
         }
     }
@@ -98,20 +99,15 @@ public class HudController : MonoBehaviour
     private void UpdateExperience(float current, float required) =>
         experienceFill.fillAmount = required > 0f ? Mathf.Clamp01(current / required) : 0f;
 
-    private void UpdateLevel(int level) => levelText.SetText("Nv. {0}", level);
+    private void UpdateLevel(int level) => levelText.SetText("NIVEL {0}", level);
 
     private void UpdateTimer(int second)
     {
-        if (second == displayedSecond) return;
-        displayedSecond = second;
         timerText.text = $"{second / 60:00}:{second % 60:00}";
+        timerText.color = runStats.TimerFinished ? timerFinishedColor : timerNormalColor;
     }
 
-    private void FinishTimer()
-    {
-        UpdateTimer(0);
-        timerText.color = timerFinishedColor;
-    }
+    private void FinishTimer() => UpdateTimer(runStats.DisplayedSeconds);
 
     private void UpdateMoney(int total)
     {

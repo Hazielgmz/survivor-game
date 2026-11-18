@@ -6,12 +6,12 @@ using System.Linq;
 public static class DesertMapBuilder
 {
     const string Folder="Assets/_Project/Art/Environment/Maps/Map2/";
-    [MenuItem("Tools/Maps/Build Map2 Desert")]
+    [MenuItem("Tools/Maps/Build BossFinal Desert")]
     public static void Build()
     {
         if(EditorApplication.isPlaying) throw new System.InvalidOperationException("Sal de Play.");
         var scene=UnityEngine.SceneManagement.SceneManager.GetActiveScene();
-        if(scene.name!="Map2") throw new System.InvalidOperationException("Abre Map2.");
+        if(scene.name!="BossFinal") throw new System.InvalidOperationException("Abre BossFinal.");
         if(GameObject.Find("DesertEnvironment")!=null) throw new System.InvalidOperationException("El desierto ya existe; no se sobrescribe.");
         var sourceScene=EditorSceneManager.OpenScene("Assets/_Project/Scenes/Map1.unity",OpenSceneMode.Additive);
         var source=sourceScene.GetRootGameObjects().SelectMany(r=>r.GetComponentsInChildren<Terrain>()).First();
@@ -36,7 +36,8 @@ public static class DesertMapBuilder
         for(int i=0;i<pixels.Length;i++){float n=(float)rng.NextDouble()*.09f; pixels[i]=new Color(.76f+n,.59f+n,.34f+n);}
         texture.SetPixels(pixels);texture.Apply();
         AssetDatabase.CreateAsset(texture,Folder+"SandTexture.asset");
-        var layer=new TerrainLayer {diffuseTexture=texture,tileSize=new Vector2(5,5)};
+        var layer=new TerrainLayer {diffuseTexture=texture,tileSize=new Vector2(5,5), smoothness=0, metallic=0,
+            diffuseRemapMin=new Vector4(0,0,0,0), diffuseRemapMax=new Vector4(1,1,1,0)};
         AssetDatabase.CreateAsset(layer,Folder+"SandLayer.terrainlayer");data.terrainLayers=new[]{layer};
         var ground=Terrain.CreateTerrainGameObject(data);ground.name="DesertTerrain";ground.transform.SetParent(root.transform);ground.transform.position=origin;
         ground.layer=Mathf.Max(0,LayerMask.NameToLayer("Ground"));ground.isStatic=true;
@@ -74,7 +75,7 @@ public static class DesertMapBuilder
         var camera=Camera.main;if(camera!=null){camera.transform.position=origin+new Vector3(50,18,8);camera.transform.rotation=Quaternion.Euler(22,0,0);camera.farClipPlane=300;}
         EditorSceneManager.MarkSceneDirty(scene);EditorSceneManager.SaveScene(scene);AssetDatabase.SaveAssets();
         if(SceneView.lastActiveSceneView!=null)SceneView.lastActiveSceneView.LookAt(origin+new Vector3(50,3,50),Quaternion.Euler(38,0,0),75);
-        Debug.Log("Map2 desierto generado: "+size.x+" x "+size.z);
+        Debug.Log("BossFinal desierto generado: "+size.x+" x "+size.z);
     }
     static Material Material(string name,Color color){var m=new Material(Shader.Find("Universal Render Pipeline/Lit"));m.color=color;m.SetFloat("_Smoothness",0);AssetDatabase.CreateAsset(m,Folder+name+".mat");return m;}
 }

@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ChestItemData
   displayName: "Maestr\xEDa de herramientas"
   description: "Tus herramientas pueden subir dos niveles m\xE1s."
+  icon: {fileID: 21300000, guid: 1cd74ef9e1635b84a29c4e3499f5cdf5, type: 3}
   rarity: 3
   maxCopies: 1
   modifiers: []

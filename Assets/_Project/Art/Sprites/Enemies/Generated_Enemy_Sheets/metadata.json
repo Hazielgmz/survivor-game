@@ -1,14 +1,14 @@
 {
   "cell_width": 128,
   "cell_height": 128,
-  "columns": 6,
+  "columns": 12,
   "rows": [
     "WALK",
     "ATTACK",
     "SPAWN",
     "DEATH"
   ],
-  "sheet_width": 768,
+  "sheet_width": 1536,
   "sheet_height": 512,
   "row_origin": "top",
   "bottom_margin_pixels": 2,
@@ -440,5 +440,5 @@
       "rig": "quadruped"
     }
   ],
-  "animation_method": "anatomical cutout rigs, articulated limbs, nearest neighbour"
+  "animation_method": "continuous articulated mesh poses, nearest neighbour, 12 frames per state"
 }

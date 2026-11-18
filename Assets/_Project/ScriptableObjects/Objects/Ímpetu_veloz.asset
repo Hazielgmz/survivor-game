@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ChestItemData
   displayName: "\xCDmpetu veloz"
   description: +20% velocidad y +10% velocidad de ataque.
+  icon: {fileID: 21300000, guid: 8455309efeaa532abaa25038980a0b86, type: 3}
   rarity: 2
   maxCopies: 5
   modifiers:

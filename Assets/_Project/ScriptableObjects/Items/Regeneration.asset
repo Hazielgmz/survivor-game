@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   displayName: "Regeneraci\xF3n/s"
   description: Recupera vida cada segundo.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 96a230bb01afb7746bb70d79d7b4d567, type: 3}
   maxStacks: 10
   ranks:
   - modifiers:

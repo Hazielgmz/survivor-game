@@ -15,6 +15,40 @@ public static class ChestRewardSetup
     public static void Build()
     {
         if (EditorApplication.isPlaying) throw new InvalidOperationException("Detén Play antes de editar la tarjeta.");
+        var prefab = BuildPrefab();
+        foreach (string map in new[] { "Map1", "Map2" })
+        {
+            var scene = EditorSceneManager.OpenScene("Assets/_Project/Scenes/" + map + ".unity", OpenSceneMode.Single);
+            var roots = scene.GetRootGameObjects();
+            var level = roots.SelectMany(x => x.GetComponentsInChildren<LevelUpPanel>(true)).FirstOrDefault();
+            var spawner = roots.SelectMany(x => x.GetComponentsInChildren<ChestSpawner>(true)).FirstOrDefault();
+            if (level == null || spawner == null || level.transform.parent.parent == null)
+                throw new InvalidOperationException(map + ": falta LevelUpUI, ChestSpawner o Canvas.");
+            var uiGroup = level.transform.parent.parent;
+            var reward = roots.SelectMany(x => x.GetComponentsInChildren<ChestRewardPanel>(true)).FirstOrDefault();
+            if (reward == null)
+            {
+                var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
+                instance.transform.SetParent(uiGroup, false);
+                instance.transform.SetAsLastSibling();
+                reward = instance.GetComponentInChildren<ChestRewardPanel>(true);
+            }
+            var so = new SerializedObject(spawner);
+            so.FindProperty("rewardPanel").objectReferenceValue = reward;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            if (scene.GetRootGameObjects().SelectMany(x => x.GetComponentsInChildren<UnityEngine.EventSystems.EventSystem>(true)).Count() != 1)
+                throw new InvalidOperationException(map + ": se esperaba un EventSystem.");
+            if (reward.GetComponentInParent<UnityEngine.UI.GraphicRaycaster>() == null)
+                throw new InvalidOperationException(map + ": la tarjeta no tiene GraphicRaycaster.");
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+        }
+        AssetDatabase.SaveAssets();
+        Debug.Log("Tarjeta de cofre basada en LevelUpUI conectada en Map1 y Map2.");
+    }
+
+    internal static GameObject BuildPrefab()
+    {
         if (AssetDatabase.LoadAssetAtPath<GameObject>(Target) == null && !AssetDatabase.CopyAsset(Source, Target))
             throw new InvalidOperationException("No se pudo copiar LevelUpUI.");
         var root = PrefabUtility.LoadPrefabContents(Target);
@@ -71,39 +105,11 @@ public static class ChestRewardSetup
             so.FindProperty("takeButton").objectReferenceValue = take.GetComponent<UnityEngine.UI.Button>();
             so.FindProperty("sellButton").objectReferenceValue = sell.GetComponent<UnityEngine.UI.Button>();
             so.ApplyModifiedPropertiesWithoutUndo();
+            SurvivorUIStyle.StyleChestReward(root, controller);
             panel.gameObject.SetActive(false);
             PrefabUtility.SaveAsPrefabAsset(root, Target);
         }
         finally { PrefabUtility.UnloadPrefabContents(root); }
-        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Target);
-        foreach (string map in new[] { "Map1", "Map2" })
-        {
-            var scene = EditorSceneManager.OpenScene("Assets/_Project/Scenes/" + map + ".unity", OpenSceneMode.Single);
-            var roots = scene.GetRootGameObjects();
-            var level = roots.SelectMany(x => x.GetComponentsInChildren<LevelUpPanel>(true)).FirstOrDefault();
-            var spawner = roots.SelectMany(x => x.GetComponentsInChildren<ChestSpawner>(true)).FirstOrDefault();
-            if (level == null || spawner == null || level.transform.parent.parent == null)
-                throw new InvalidOperationException(map + ": falta LevelUpUI, ChestSpawner o Canvas.");
-            var uiGroup = level.transform.parent.parent;
-            var reward = roots.SelectMany(x => x.GetComponentsInChildren<ChestRewardPanel>(true)).FirstOrDefault();
-            if (reward == null)
-            {
-                var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
-                instance.transform.SetParent(uiGroup, false);
-                instance.transform.SetAsLastSibling();
-                reward = instance.GetComponentInChildren<ChestRewardPanel>(true);
-            }
-            var so = new SerializedObject(spawner);
-            so.FindProperty("rewardPanel").objectReferenceValue = reward;
-            so.ApplyModifiedPropertiesWithoutUndo();
-            if (scene.GetRootGameObjects().SelectMany(x => x.GetComponentsInChildren<UnityEngine.EventSystems.EventSystem>(true)).Count() != 1)
-                throw new InvalidOperationException(map + ": se esperaba un EventSystem.");
-            if (reward.GetComponentInParent<UnityEngine.UI.GraphicRaycaster>() == null)
-                throw new InvalidOperationException(map + ": la tarjeta no tiene GraphicRaycaster.");
-            EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene);
-        }
-        AssetDatabase.SaveAssets();
-        Debug.Log("Tarjeta de cofre basada en LevelUpUI conectada en Map1 y Map2.");
+        return AssetDatabase.LoadAssetAtPath<GameObject>(Target);
     }
 }

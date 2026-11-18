@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3316803802724495495}
+  - component: {fileID: 1312563395641809750}
   m_Layer: 0
   m_Name: CrownedChest
   m_TagString: Untagged
@@ -32,6 +33,27 @@ Transform:
   - {fileID: 5920884046092451631}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &1312563395641809750
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2010823831540085140}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 256
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 3.200075, y: 1.1643499, z: 2.0830336}
+  m_Center: {x: 0.00019419193, y: 0.62008536, z: 0.00044178963}
 --- !u!1 &2941952635868756123
 GameObject:
   m_ObjectHideFlags: 0

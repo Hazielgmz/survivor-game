@@ -48,6 +48,7 @@ public static class Map2Polish
             var go=(GameObject)PrefabUtility.InstantiatePrefab(tree,props);
             go.name="WitheredGrove_"+i;go.transform.position=pos;
             go.transform.rotation=Quaternion.Euler(0,i*37,0);go.isStatic=true;
+            Map1Boundary.AddSolid(go);
             int layer=LayerMask.NameToLayer("Obstacle");if(layer>=0)foreach(var t in go.GetComponentsInChildren<Transform>())t.gameObject.layer=layer;
         }
         EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene());AssetDatabase.SaveAssets();

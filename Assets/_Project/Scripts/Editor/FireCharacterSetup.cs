@@ -44,7 +44,7 @@ public static class FireCharacterSetup
         meteor.impactFramesPerSecond = 12f;
         meteor.impactFrames = Frames(Effects + "meteor_impact", bottomAligned: true);
 
-        var starting = MakePower("Lanzallamas", "Escupe un chorro continuo de fuego que atraviesa a los enemigos.", flame, 11f, 1.7f, 5f,
+        var starting = MakePower("Lanzallamas", "Escupe un chorro continuo de fuego que atraviesa a los enemigos.", flame, 21f, 1.7f, 5f,
             PowerStat.Damage, PowerStat.Cooldown, PowerStat.CriticalChance, PowerStat.AttackSpeed, PowerStat.Area);
         var impact = MakePower("Estallido", "Un proyectil que explota al golpear a un enemigo.", burst, 14f, 3.3f, 12f,
             PowerStat.Damage, PowerStat.Cooldown, PowerStat.Projectiles, PowerStat.CriticalChance, PowerStat.AttackSpeed, PowerStat.Area);

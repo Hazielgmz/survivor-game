@@ -18,16 +18,25 @@ public static class GeneratedEnemyImporter
     const string Data = "Assets/_Project/ScriptableObjects/Enemies/";
     static readonly string[] Rows = { "Walking", "Attacking", "Spawn", "Dying" };
 
+    [MenuItem("Tools/Enemies/Refresh generated enemy animations")]
+    public static void RefreshAnimations()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play first.");
+        AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+        for (int i=1;i<=20;i++) BuildEnemy(i);
+        AssetDatabase.SaveAssets();
+    }
+
     public static void Generate()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play first.");
-        if (SceneManager.GetActiveScene().name != "Map2") throw new InvalidOperationException("Open Map2 first.");
+        if (SceneManager.GetActiveScene().name != "BossFinal") throw new InvalidOperationException("Open BossFinal first.");
         AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
         var prefabs = new GameObject[20];
         for (int i = 1; i <= 20; i++) prefabs[i-1] = BuildEnemy(i);
         ConfigureMap(prefabs);
         AssetDatabase.SaveAssets();
-        Debug.Log("Map2: 20 pooled enemy variants, 480 sliced frames and progressive random spawning configured.");
+        Debug.Log("BossFinal: 20 pooled enemy variants configured.");
     }
 
     static GameObject BuildEnemy(int index)
@@ -45,11 +54,11 @@ public static class GeneratedEnemyImporter
             string path = folder + "/" + stateName + ".anim";
             var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
             if (clip == null) { clip = new AnimationClip(); AssetDatabase.CreateAsset(clip, path); }
-            clip.name = stateName; clip.frameRate = 10; clip.ClearCurves();
-            int count = row < 4 ? 6 : 1;
+            clip.name = stateName; clip.frameRate = 20; clip.ClearCurves();
+            int count = row < 4 ? 12 : 1;
             var keys = new ObjectReferenceKeyframe[count+1];
             for (int f = 0; f <= count; f++) keys[f] = new ObjectReferenceKeyframe {
-                time = f/clip.frameRate, value = frames[(row < 4 ? row*6 : 0)+Mathf.Min(f,count-1)] };
+                time = f/clip.frameRate, value = frames[(row < 4 ? row*12 : 0)+Mathf.Min(f,count-1)] };
             AnimationUtility.SetObjectReferenceCurve(clip, EditorCurveBinding.PPtrCurve("", typeof(SpriteRenderer), "m_Sprite"), keys);
             var settings = AnimationUtility.GetAnimationClipSettings(clip);
             settings.loopTime = stateName == "Walking" || stateName == "Idle";
@@ -109,12 +118,12 @@ public static class GeneratedEnemyImporter
             || !capability.GetEditCapability().HasCapability(EEditCapability.EditPivot))
             throw new InvalidOperationException("Sprite importer cannot slice or set pivot: " + path);
         var old = provider.GetSpriteRects();
-        var rects = new SpriteRect[24];
-        for (int r = 0; r < 4; r++) for (int c = 0; c < 6; c++)
+        var rects = new SpriteRect[48];
+        for (int r = 0; r < 4; r++) for (int c = 0; c < 12; c++)
         {
             string spriteName = name + "_" + Rows[r] + "_" + c;
             var previous = old.FirstOrDefault(x => x.name == spriteName);
-            rects[r*6+c] = new SpriteRect { name = spriteName, rect = new Rect(c*128,(3-r)*128,128,128),
+            rects[r*12+c] = new SpriteRect { name = spriteName, rect = new Rect(c*128,(3-r)*128,128,128),
                 alignment = SpriteAlignment.Custom, pivot = new Vector2(.5f,2f/128),
                 spriteID = previous != null ? previous.spriteID : GUID.Generate() };
         }
@@ -124,7 +133,7 @@ public static class GeneratedEnemyImporter
         names.SetNameFileIdPairs(rects.Select(r => new SpriteNameFileIdPair(r.name,r.spriteID)));
         provider.Apply(); importer.SaveAndReimport();
         var sprites = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().ToArray();
-        if (sprites.Length != 24) throw new InvalidOperationException("Expected 24 frames: " + path);
+        if (sprites.Length != 48) throw new InvalidOperationException("Expected 48 frames: " + path);
         return rects.Select(r => sprites.Single(s => s.name == r.name)).ToArray();
     }
 

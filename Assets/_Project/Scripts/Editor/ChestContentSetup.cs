@@ -73,6 +73,9 @@ public static class ChestContentSetup
         var item = AssetDatabase.LoadAssetAtPath<ChestItemData>(path);
         if (item == null) { item = ScriptableObject.CreateInstance<ChestItemData>(); AssetDatabase.CreateAsset(item, path); }
         item.displayName = name; item.description = description; item.rarity = rarity;
+        if (item.icon == null)
+            item.icon = AssetDatabase.LoadAssetAtPath<Sprite>(
+                Root + "Art/UI/ChestItems/Object_" + System.IO.Path.GetFileNameWithoutExtension(path) + ".png");
         item.maxCopies = max; item.effect = effect; item.modifiers = modifiers;
         EditorUtility.SetDirty(item); Created.Add(item);
     }

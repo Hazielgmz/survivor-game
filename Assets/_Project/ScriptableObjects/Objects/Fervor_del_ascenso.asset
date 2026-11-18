@@ -15,6 +15,7 @@ MonoBehaviour:
   displayName: Fervor del ascenso
   description: "Al subir de nivel, +8% cr\xEDtico durante 6 s. El factor \xD71,05
     espera definici\xF3n."
+  icon: {fileID: 21300000, guid: 860dd35f9fb65c41862b2b6a5f3f3dac, type: 3}
   rarity: 1
   maxCopies: 3
   modifiers: []

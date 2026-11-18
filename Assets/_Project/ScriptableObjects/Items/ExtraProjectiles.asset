@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   displayName: "M\xE1s PP"
   description: Proyectiles adicionales para los poderes compatibles.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 93886c0419428cd4e9f4466ba61edf36, type: 3}
   maxStacks: 5
   ranks:
   - modifiers:

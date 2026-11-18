@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ChestItemData
   displayName: Golpe devastador
   description: "+40% da\xF1o cr\xEDtico y +4 puntos de probabilidad cr\xEDtica."
+  icon: {fileID: 21300000, guid: 27300e2813555eec8d73174f92cd2b9f, type: 3}
   rarity: 3
   maxCopies: 10
   modifiers:

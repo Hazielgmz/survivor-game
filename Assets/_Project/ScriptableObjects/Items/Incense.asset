@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   displayName: Incienso
   description: "M\xE1s enemigos disponibles; +6% de EXP y dinero por copia."
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 23db4c09b9c5e1648bafc49aeabe2c18, type: 3}
   maxStacks: 10
   ranks:
   - modifiers:

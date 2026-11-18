@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   displayName: "M\xE1s PS"
   description: "Aumenta la vida m\xE1xima y recupera la diferencia."
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: b72e35222c45d46499cc807deda83396, type: 3}
   maxStacks: 10
   ranks:
   - modifiers:
