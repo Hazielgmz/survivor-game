@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ChestItemData
   displayName: Furia pesada
   description: "+35% da\xF1o y \u22128% velocidad de ataque."
+  icon: {fileID: 21300000, guid: c87ac6a78cf758d9ada773e600666dd2, type: 3}
   rarity: 2
   maxCopies: 5
   modifiers:

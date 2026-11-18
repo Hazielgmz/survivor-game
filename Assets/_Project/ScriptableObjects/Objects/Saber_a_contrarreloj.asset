@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ChestItemData
   displayName: Saber a contrarreloj
   description: "+50% experiencia y \u221210% velocidad."
+  icon: {fileID: 21300000, guid: e94b026923aa580489397c6dbd42ccae, type: 3}
   rarity: 2
   maxCopies: 3
   modifiers:

@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ChestItemData
   displayName: Ascenso inmediato
   description: "Subes dos niveles al instante y obtienes +5% da\xF1o."
+  icon: {fileID: 21300000, guid: 418dc9ca389c5f20b29f7e4ef8cc0a24, type: 3}
   rarity: 4
   maxCopies: 10
   modifiers:

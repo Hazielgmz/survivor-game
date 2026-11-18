@@ -38,7 +38,7 @@ public static class MapRepairTools
             else if (data.name == "Golem_01") { data.maxHealth=32; data.contactDamage=6; data.attackCooldown=1.5f; }
             else if (data.name == "Golem_02") { data.maxHealth=64; data.contactDamage=10; data.attackCooldown=1.65f; }
             else if (data.name == "Golem_03") { data.maxHealth=112; data.contactDamage=14; data.attackCooldown=1.8f; }
-            else if (data.name == "Minotaur") { data.maxHealth=360; data.contactDamage=18; data.attackCooldown=1.8f; }
+            else if (data.name == "Minotaur") { data.contactDamage=18; data.attackCooldown=1.8f; }
             EditorUtility.SetDirty(data);
         }
         var player=AssetDatabase.LoadAssetAtPath<CharacterData>("Assets/_Project/ScriptableObjects/Characters/MaleAdventurer.asset");

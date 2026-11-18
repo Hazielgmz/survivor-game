@@ -15,6 +15,7 @@ MonoBehaviour:
   displayName: Runa del altar
   description: 'Carga de altar +30% y descarga a mitad de velocidad. Pendiente: el
     altar actual se activa con E.'
+  icon: {fileID: 21300000, guid: 53c1bfb8647c5185bfebe225138aad38, type: 3}
   rarity: 1
   maxCopies: 2
   modifiers: []

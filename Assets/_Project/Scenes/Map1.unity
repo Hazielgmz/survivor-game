@@ -44864,15 +44864,21 @@ MonoBehaviour:
   - {fileID: 5126292304128341915, guid: a39e9a4dd77e24bda9961552f568ac85, type: 3}
   enemyContainer: {fileID: 434036948}
   runStats: {fileID: 1993115651}
-  initialInterval: 8
-  finalInterval: 1.8
-  maximumAlive: 35
+  initialInterval: 4
+  finalInterval: 1.25
+  initialWaveSize: 2
+  finalWaveSize: 10
+  initialMaximumAlive: 24
+  maximumAlive: 120
+  finalHealthMultiplier: 1.5
+  mapDifficultyMultiplier: 1
+  fallbackDuration: 600
+  extraWavesPerSecondPerOvertimeMinute: 0.1
+  extraEnemiesPerWavePerOvertimeMinute: 2
+  extraHealthMultiplierPerOvertimeMinute: 0.2
   minimumSpawnRadius: 15
   maximumSpawnRadius: 22
   uniformSelection: 0
-  fallbackDuration: 600
-  overtimeWaveMultiplier: 3
-  overtimeHealthMultiplier: 1.5
 --- !u!1001 &434575080
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -4,6 +4,7 @@ using UnityEngine;
 
 public sealed class LevelUpPanel : MonoBehaviour
 {
+    internal static readonly Color CardPaper = new Color(.96f, .93f, .85f);
     public UnityEngine.UI.Button[] cards;
     public TMP_Text[] cardTexts;
     public TMP_Text[] cardCategories, cardRanks, cardNames;
@@ -28,7 +29,7 @@ public sealed class LevelUpPanel : MonoBehaviour
             var offer=manager.Offers[i]; var rarity=balance.rarities[(int)offer.rarity];
             bool styled = cardCategories != null && i < cardCategories.Length;
             cards[i].GetComponent<UnityEngine.UI.Image>().color = styled
-                ? new Color(.96f,.93f,.85f) : Color.Lerp(new Color(.08f,.09f,.14f),rarity.color,.22f);
+                ? CardPaper : Color.Lerp(new Color(.08f,.09f,.14f),rarity.color,.22f);
             if (styled)
             {
                 var icon = offer.power != null ? offer.power.icon : offer.item.icon;
@@ -38,10 +39,7 @@ public sealed class LevelUpPanel : MonoBehaviour
                     : offer.reserve ? new Color(.78f,.64f,.95f) : new Color(.38f,.84f,.92f);
                 cardCategories[i].text = offer.power != null ? (offer.newPower ? "PODER NUEVO" : "PODER")
                     : offer.reserve ? "RESERVA" : "HERRAMIENTA";
-                cardRanks[i].color = rarity.color;
-                int rank = Mathf.Clamp((int)offer.rarity + 1, 1, 5);
-                cardRanks[i].text = new string('|', rank) + "<color=#77727C>" + new string('|', 5 - rank)
-                    + "</color>  " + rarity.label.ToUpperInvariant();
+                RenderRank(cardRanks[i], offer.rarity, rarity);
             }
             bool separateName = cardNames != null && i < cardNames.Length && cardNames[i] != null;
             if (separateName)
@@ -65,6 +63,14 @@ public sealed class LevelUpPanel : MonoBehaviour
         if(UnityEngine.EventSystems.EventSystem.current != null)
             UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null);
     }
+    internal static void RenderRank(TMP_Text label, UpgradeRarity rarity, RarityBalance balance)
+    {
+        int rank = Mathf.Clamp((int)rarity + 1, 1, 5);
+        label.color = balance.color;
+        label.text = new string('|', rank) + "<color=#77727C>" + new string('|', 5 - rank)
+            + "</color>  " + balance.label.ToUpperInvariant();
+    }
+
     private string Describe(UpgradeOffer offer,RarityBalance rarity,bool styled,bool separateName)
     {
         var text=new StringBuilder();

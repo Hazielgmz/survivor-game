@@ -8,7 +8,8 @@ using UnityEngine.InputSystem;
 public sealed class ChestRewardPanel : MonoBehaviour
 {
     [SerializeField] private TMP_Text heading, cardText, takeText, sellText;
-    [SerializeField] private UnityEngine.UI.Image cardBackground;
+    [SerializeField] private TMP_Text cardCategory, cardRank, cardName;
+    [SerializeField] private UnityEngine.UI.Image cardBackground, cardBand, cardIcon;
     [SerializeField] private UnityEngine.UI.Outline cardOutline;
     [SerializeField] private UnityEngine.UI.Button takeButton, sellButton;
     private ChestSpawner spawner;
@@ -30,10 +31,16 @@ public sealed class ChestRewardPanel : MonoBehaviour
         saleValue = value;
         var balance = GameSession.Ensure().Balance;
         var rarity = balance.rarities[(int)item.rarity];
-        heading.text = "¡COFRE ABIERTO!  Elige qué hacer";
-        cardBackground.color = Color.Lerp(new Color(.08f,.09f,.14f), rarity.color, .22f);
+        heading.text = "¡COFRE ABIERTO!";
+        cardBackground.color = LevelUpPanel.CardPaper;
         cardOutline.effectColor = rarity.color;
-        cardText.text = Describe(item, rarity);
+        cardBand.color = rarity.color;
+        cardCategory.text = "OBJETO";
+        cardName.text = item.displayName;
+        cardIcon.sprite = item.icon;
+        cardIcon.enabled = item.icon != null;
+        LevelUpPanel.RenderRank(cardRank, item.rarity, rarity);
+        cardText.text = Describe(item);
         takeText.text = "Tomar [E]";
         sellText.text = $"Vender [V] · +{value} $";
         shownFrame = Time.frameCount;
@@ -53,11 +60,9 @@ public sealed class ChestRewardPanel : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.V)) Sell();
 #endif
     }
-    private string Describe(ChestItemData item, RarityBalance rarity)
+    private string Describe(ChestItemData item)
     {
         var text = new StringBuilder();
-        text.AppendLine($"<color=#{ColorUtility.ToHtmlStringRGB(rarity.color)}><b>{rarity.label.ToUpperInvariant()}</b></color>");
-        text.AppendLine($"<size=125%><b>{item.displayName}</b></size>");
         text.AppendLine(item.description);
         var inventory = FindAnyObjectByType<PlayerInventory>();
         int owned = inventory != null ? inventory.ChestItemCount(item) : 0;
@@ -72,8 +77,6 @@ public sealed class ChestRewardPanel : MonoBehaviour
                 text.AppendLine($"{(amount >= 0 ? "+" : "−")}{Mathf.Abs(amount):0.##}{(percent ? "%" : "")} {StatLabels.Name(mod.stat)}");
             }
         }
-        if (item.effect != ChestItemEffect.None)
-            text.AppendLine("\nEfecto especial descrito arriba.");
         return text.ToString();
     }
     public void Take()

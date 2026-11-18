@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ChestItemData
   displayName: "Danza rel\xE1mpago"
   description: +20% velocidad y +10% velocidad de ataque.
+  icon: {fileID: 21300000, guid: 241bbafd627c55bfabb7e9f2872d0980, type: 3}
   rarity: 3
   maxCopies: 5
   modifiers:

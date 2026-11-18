@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ChestItemData
   displayName: Verdugo
   description: Remata enemigos no jefes bajo 8% PS; +4 puntos por copia extra.
+  icon: {fileID: 21300000, guid: 1143b2aef8815bfd974c3afdebf92593, type: 3}
   rarity: 2
   maxCopies: 4
   modifiers: []

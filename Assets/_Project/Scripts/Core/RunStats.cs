@@ -24,13 +24,18 @@ public class RunStats : MonoBehaviour
     {
         elapsedTime = 0f; kills = money = 0; HighestLevel = 1; IsStopped = false;
         TimerFinished = false; timeRemaining = Mathf.Max(0f, startSeconds);
-        lastSecond = Mathf.CeilToInt(timeRemaining);
+        OvertimeSeconds = 0f;
+        lastSecond = DisplayedSeconds;
         OnSecondChanged?.Invoke(lastSecond);
         OnKillsChanged?.Invoke(kills); OnMoneyChanged?.Invoke(money);
     }
 
     public float TimeRemaining => timeRemaining;
     public float Duration => startSeconds;
+    public float OvertimeSeconds { get; private set; }
+    public int DisplayedSeconds => TimerFinished
+        ? Mathf.FloorToInt(OvertimeSeconds)
+        : Mathf.CeilToInt(timeRemaining);
     public bool TimerFinished { get; private set; }
     public int Money => money;
     public event Action OnTimerFinished;
@@ -46,7 +51,7 @@ public class RunStats : MonoBehaviour
             HighestLevel = Mathf.Max(session.SavedHighestLevel, session.SavedLevel);
         }
         timeRemaining = Mathf.Max(0f, startSeconds);
-        lastSecond = Mathf.CeilToInt(timeRemaining);
+        lastSecond = DisplayedSeconds;
     }
 
     public float ElapsedTime => elapsedTime;
@@ -57,21 +62,28 @@ public class RunStats : MonoBehaviour
     private void Update()
     {
         if (IsStopped || PauseManager.IsPaused) return;
-        elapsedTime += Time.deltaTime;
-        if (TimerFinished) return;
-        timeRemaining = Mathf.Max(0f, timeRemaining - Time.deltaTime);
-        PublishSecond();
-        if (timeRemaining <= 0f)
+        float delta = Time.deltaTime;
+        elapsedTime += delta;
+        if (TimerFinished)
         {
+            OvertimeSeconds += delta;
+        }
+        else if (delta >= timeRemaining)
+        {
+            OvertimeSeconds = delta - timeRemaining;
+            timeRemaining = 0f;
             TimerFinished = true;
             Debug.Log("Tiempo agotado", this);
             OnTimerFinished?.Invoke();
         }
+        else timeRemaining -= delta;
+
+        PublishSecond();
     }
 
     private void PublishSecond()
     {
-        int second = Mathf.CeilToInt(timeRemaining);
+        int second = DisplayedSeconds;
         if (second == lastSecond) return;
         lastSecond = second;
         OnSecondChanged?.Invoke(second);

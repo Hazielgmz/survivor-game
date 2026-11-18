@@ -64,9 +64,10 @@ public class PauseMenu : MonoBehaviour
         if (opened || PauseManager.IsPaused) return;
         opened = true; PauseManager.Request(this); content.SetActive(true); ShowMain();
         inventoryPanel.Refresh(); statsPanel.Refresh();
-        int seconds = runStats != null ? Mathf.CeilToInt(runStats.TimeRemaining) : 0;
+        int seconds = runStats != null ? runStats.DisplayedSeconds : 0;
+        string timerLabel = runStats != null && runStats.TimerFinished ? "Tiempo extra" : "Tiempo restante";
         summary.text = (string.IsNullOrEmpty(mapDisplayName) ? SceneManager.GetActiveScene().name : mapDisplayName)
-            + $"\nNivel: {(experience != null ? experience.Level : 1)}\nTiempo restante: {seconds/60:00}:{seconds%60:00}\nBajas: {(runStats != null ? runStats.Kills : 0)}\nDinero: {(runStats != null ? runStats.Money : 0)}";
+            + $"\nNivel: {(experience != null ? experience.Level : 1)}\n{timerLabel}: {seconds/60:00}:{seconds%60:00}\nBajas: {(runStats != null ? runStats.Kills : 0)}\nDinero: {(runStats != null ? runStats.Money : 0)}";
     }
     public void Close()
     {

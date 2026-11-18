@@ -63,6 +63,8 @@ public static class SurvivorUIStyle
                 Style(root, theme, plate);
                 if (root.TryGetComponentInChildren<LevelUpPanel>(out var levelUp))
                     StyleCards(levelUp, plate);
+                if (root.TryGetComponentInChildren<ChestRewardPanel>(out var chest))
+                    StyleChestCard(chest, plate);
                 if (name == "HUD")
                     StyleHud(root, plate);
                 PrefabUtility.SaveAsPrefabAsset(root, path);
@@ -260,57 +262,88 @@ public static class SurvivorUIStyle
         screen.cardNames = new TMP_Text[count];
         screen.cardIcons = new Image[count];
         screen.cardBands = new Image[count];
-        if (screen.heading.rectTransform.parent is RectTransform content && content.name == "Content")
-        {
-            CenterCards(content);
-            content.offsetMin = content.offsetMax = Vector2.zero;
-            if (content.GetComponent<Image>() is Image surface)
-            {
-                SetPlate(surface, plate);
-                surface.color = Panel;
-            }
-            var veil = content.parent.GetComponent<Image>();
-            if (veil != null) veil.color = new Color(.05f, .045f, .06f, .54f);
-        }
+        StyleCardScreen(screen.heading, plate);
         for (int i = 0; i < count; i++)
         {
             var button = screen.cards[i];
-            var rect = (RectTransform)button.transform;
-            SetPlate(button.GetComponent<Image>(), plate);
             var colors = button.colors;
             colors.normalColor = Color.white;
             colors.highlightedColor = colors.selectedColor = ColorOf("FFE4AC");
             colors.pressedColor = ColorOf("E4BC87");
             button.colors = colors;
-
-            screen.cardBands[i] = Bar(rect, "SurvivorCategory", plate, Gold, 37, -41, .035f, .965f, true);
-            screen.cardCategories[i] = Label(screen.cardBands[i].rectTransform, "CategoryLabel", Ink, 19, screen.heading.font);
-            var well = Bar(rect, "SurvivorIconWell", plate, Ink, 62, -115, .5f, .5f, true);
-            well.rectTransform.sizeDelta = new Vector2(68, 62);
-            var icon = Bar(rect, "SurvivorIcon", null, Color.white, 50, -109, .5f, .5f, true);
-            icon.transform.SetAsLastSibling();
-            icon.rectTransform.sizeDelta = new Vector2(50, 50);
-            icon.preserveAspect = true;
-            screen.cardIcons[i] = icon;
-            var footer = Bar(rect, "SurvivorRarity", plate, Ink, 35, 3, .035f, .965f);
-            screen.cardRanks[i] = Label(footer.rectTransform, "RarityLabel", Gold, 18, screen.heading.font);
-            var nameplate = Bar(rect, "SurvivorName", plate, Ink, 52, -177, .065f, .935f, true);
-            var name = Label(nameplate.rectTransform, "PowerName", Paper, 25, screen.heading.font);
-            name.enableAutoSizing = true;
-            name.fontSizeMin = 15;
-            name.fontSizeMax = 25;
-            screen.cardNames[i] = name;
-
-            var text = screen.cardTexts[i];
-            text.rectTransform.offsetMin = new Vector2(18, 44);
-            text.rectTransform.offsetMax = new Vector2(-18, -188);
-            text.color = Ink;
-            text.fontStyle = FontStyles.Normal;
-            text.enableAutoSizing = true;
-            text.fontSizeMin = 13;
-            text.fontSizeMax = 25;
-            text.alignment = TextAlignmentOptions.Top;
+            (screen.cardBands[i], screen.cardCategories[i], screen.cardIcons[i],
+                screen.cardRanks[i], screen.cardNames[i]) =
+                StyleCard((RectTransform)button.transform, screen.cardTexts[i], screen.heading.font, plate);
         }
+    }
+
+    internal static void StyleChestReward(GameObject root, ChestRewardPanel screen)
+    {
+        var plate = CreatePlate();
+        var theme = AssetDatabase.LoadAssetAtPath<UITheme>(Root + "ScriptableObjects/UI/UITheme_Default.asset");
+        Style(root, theme, plate);
+        StyleChestCard(screen, plate);
+    }
+
+    private static void StyleChestCard(ChestRewardPanel screen, Sprite plate)
+    {
+        var serialized = new SerializedObject(screen);
+        var heading = (TMP_Text)serialized.FindProperty("heading").objectReferenceValue;
+        var text = (TMP_Text)serialized.FindProperty("cardText").objectReferenceValue;
+        var card = (Image)serialized.FindProperty("cardBackground").objectReferenceValue;
+        StyleCardScreen(heading, plate);
+        var (band, category, icon, rank, name) = StyleCard(card.rectTransform, text, heading.font, plate);
+        serialized.FindProperty("cardBand").objectReferenceValue = band;
+        serialized.FindProperty("cardCategory").objectReferenceValue = category;
+        serialized.FindProperty("cardIcon").objectReferenceValue = icon;
+        serialized.FindProperty("cardRank").objectReferenceValue = rank;
+        serialized.FindProperty("cardName").objectReferenceValue = name;
+        serialized.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    private static void StyleCardScreen(TMP_Text heading, Sprite plate)
+    {
+        if (heading.rectTransform.parent is not RectTransform content || content.name != "Content") return;
+        CenterCards(content);
+        if (content.GetComponent<Image>() is Image surface)
+        {
+            SetPlate(surface, plate);
+            surface.color = Panel;
+        }
+        var veil = content.parent.GetComponent<Image>();
+        if (veil != null) veil.color = new Color(.05f, .045f, .06f, .54f);
+    }
+
+    private static (Image band, TMP_Text category, Image icon, TMP_Text rank, TMP_Text name)
+        StyleCard(RectTransform rect, TMP_Text text, TMP_FontAsset font, Sprite plate)
+    {
+        SetPlate(rect.GetComponent<Image>(), plate);
+        var band = Bar(rect, "SurvivorCategory", plate, Gold, 37, -41, .035f, .965f, true);
+        var category = Label(band.rectTransform, "CategoryLabel", Ink, 19, font);
+        var well = Bar(rect, "SurvivorIconWell", plate, Ink, 62, -115, .5f, .5f, true);
+        well.rectTransform.sizeDelta = new Vector2(68, 62);
+        var icon = Bar(rect, "SurvivorIcon", null, Color.white, 50, -109, .5f, .5f, true);
+        icon.transform.SetAsLastSibling();
+        icon.rectTransform.sizeDelta = new Vector2(56, 56);
+        icon.preserveAspect = true;
+        var footer = Bar(rect, "SurvivorRarity", plate, Ink, 35, 3, .035f, .965f);
+        var rank = Label(footer.rectTransform, "RarityLabel", Gold, 18, font);
+        var nameplate = Bar(rect, "SurvivorName", plate, Ink, 52, -177, .065f, .935f, true);
+        var name = Label(nameplate.rectTransform, "PowerName", Paper, 25, font);
+        name.enableAutoSizing = true;
+        name.fontSizeMin = 15;
+        name.fontSizeMax = 25;
+
+        text.rectTransform.offsetMin = new Vector2(18, 44);
+        text.rectTransform.offsetMax = new Vector2(-18, -188);
+        text.color = Ink;
+        text.fontStyle = FontStyles.Normal;
+        text.enableAutoSizing = true;
+        text.fontSizeMin = 13;
+        text.fontSizeMax = 25;
+        text.alignment = TextAlignmentOptions.Top;
+        text.margin = Vector4.zero;
+        return (band, category, icon, rank, name);
     }
 
     internal static void CenterCards(RectTransform content)

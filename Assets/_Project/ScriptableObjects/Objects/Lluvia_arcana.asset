@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ChestItemData
   displayName: Lluvia arcana
   description: "+2 proyectiles a todos los poderes y +25% \xE1rea."
+  icon: {fileID: 21300000, guid: 89ebf815c4ae57e2b956b433cb76d771, type: 3}
   rarity: 4
   maxCopies: 2
   modifiers:

@@ -13,6 +13,7 @@ public sealed class ChestItemData : ScriptableObject
 {
     public string displayName;
     [TextArea] public string description;
+    public Sprite icon;
     public UpgradeRarity rarity;
     [Min(1)] public int maxCopies = 1;
     public StatModifier[] modifiers = Array.Empty<StatModifier>();

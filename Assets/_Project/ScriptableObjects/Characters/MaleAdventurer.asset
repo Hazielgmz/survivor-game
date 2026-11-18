@@ -14,11 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CharacterData
   element: {fileID: 11400000, guid: b3674c8cd203e46348f34421d6d8c57d, type: 2}
   startingPower: {fileID: 11400000, guid: 1f8c69f11eee6481b9b0ddfdf9377078, type: 2}
+  animationController: {fileID: 0}
+  portrait: {fileID: 0}
   displayName: MaleAdventurer
   baseStats:
     MaxHealth: 120
     HealthRegen: 0.5
-    MoveSpeed: 5
+    MoveSpeed: 3.45
     Damage: 1
     AttackSpeed: 1
     PickupRange: 2
