@@ -63,7 +63,10 @@ public sealed class GroundAreaEffect : MonoBehaviour
             if ((closest - origin).sqrMagnitude > radius * radius) continue;
             var target = hit.GetComponentInParent<IDamageable>();
             if (target != null && damaged.Add(target))
+            {
+                if (damaged.Count == 1) AudioManager.PlayAt(settings.castSound, origin, .74f);
                 PlayerDamage.Deal(target, hit, damage, source, crit);
+            }
         }
     }
 

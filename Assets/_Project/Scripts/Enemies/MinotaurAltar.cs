@@ -41,6 +41,8 @@ public sealed class MinotaurAltar : MonoBehaviour
         instance.transform.SetParent(enemyContainer, true);
         boss = instance.GetComponent<MinotaurBoss>(); boss.Initialize(target, endsRun: victoryPanel != null);
         boss.Defeated += HandleDefeat; ui.Bind(boss);
+        AudioManager.BeginBoss();
+        AudioManager.PlayAt(SoundCue.BossSummon, ground);
         return true;
     }
     private void HandleDefeat(Vector3 position)
@@ -51,6 +53,7 @@ public sealed class MinotaurAltar : MonoBehaviour
             victoryPanel.ShowVictory();
             return;
         }
+        AudioManager.ResumeMapMusic();
         if (portal == null) return;
         portal.transform.position = position;
         portal.gameObject.SetActive(true);

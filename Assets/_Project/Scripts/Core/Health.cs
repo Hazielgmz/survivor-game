@@ -60,6 +60,7 @@ public class Health : MonoBehaviour, IDamageable
         }
         if (current - amount <= 0f && chestRuntime != null && chestRuntime.TryPreventFatal()) return;
         current = Mathf.Clamp(current - amount, 0f, max);
+        if (!IsDead && CompareTag("Player")) AudioManager.PlayUi(SoundCue.Hurt, .82f);
         if(stats != null && attacker != null && !attacker.IsDead) attacker.TakeDamage(stats.Get(StatType.Thorns));
         OnHealthChanged?.Invoke(current, max);
         if (IsDead) OnDied?.Invoke();

@@ -17,6 +17,7 @@ MonoBehaviour:
   displayName: Estallido
   description: Un proyectil que explota al golpear a un enemigo.
   icon: {fileID: 21300000, guid: 7f74284ac33634f18a5218e7377e1e16, type: 3}
+  castSound: 9
   maxLevel: 10
   intrinsicCriticalChance: 0
   upgradeStats: 030000000100000000000000040000000500000002000000

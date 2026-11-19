@@ -168,6 +168,7 @@ public sealed class ChestSpawner : MonoBehaviour
     public bool AcceptReward(ChestItemData item)
     {
         if (item == null || pendingReward != item || !inventory.AddChestItem(item)) return false;
+        AudioManager.PlayUi(SoundCue.Reward);
         pendingReward = null;
         return true;
     }
@@ -175,6 +176,7 @@ public sealed class ChestSpawner : MonoBehaviour
     {
         if (item == null || pendingReward != item) return;
         run.AddMoney(Mathf.Max(0, value));
+        AudioManager.PlayUi(SoundCue.Reward);
         pendingReward = null;
     }
     private void OnGUI()

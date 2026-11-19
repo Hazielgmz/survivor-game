@@ -37,6 +37,7 @@ public sealed class ChestInteraction : MonoBehaviour
     public void Open(ChestItemData reward)
     {
         opened = true;
+        AudioManager.PlayUi(SoundCue.Chest, .84f);
         Play(paid ? "CrownedChest_Opening_ANIM" : "EpicChest_Open_ANIM");
         StartCoroutine(PickupAfterOpening());
         Debug.Log($"Cofre: {reward.displayName} ({reward.rarity})", this);

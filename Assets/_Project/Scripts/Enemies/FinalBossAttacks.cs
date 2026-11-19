@@ -48,6 +48,7 @@ public sealed class FinalBossAttacks : MonoBehaviour
         origin = GroundAt(transform.position);
         direction = offset.sqrMagnitude > .001f ? offset.normalized : transform.forward;
         target = GroundAt(player);
+        AudioManager.PlayAt(SoundCue.BossWindup, attack == Attack.Ember ? target : origin);
         if (attack == Attack.Punch)
         {
             DrawSector(warning, PunchTint, .075f);
@@ -85,11 +86,17 @@ public sealed class FinalBossAttacks : MonoBehaviour
             if (attack == Attack.Shock)
             {
                 visuals?.WaveBurst(origin);
+                AudioManager.PlayAt(SoundCue.BossShock, origin);
                 return "Shock";
             }
-            if (attack == Attack.Ember) return "Ember";
+            if (attack == Attack.Ember)
+            {
+                AudioManager.PlayAt(SoundCue.BossLaunch, origin);
+                return "Ember";
+            }
             DrawSector(effect, PunchTint, .22f);
             visuals?.PunchBurst(origin, direction, closeRange);
+            AudioManager.PlayAt(SoundCue.BossMelee, origin);
             Vector3 offset = FlatOffset(player, origin);
             if (NearGround(player, origin.y, 1.8f) && offset.magnitude <= closeRange + FlatRadius(player)
                 && Vector3.Angle(direction, offset) <= PunchHalfAngle)
@@ -149,6 +156,7 @@ public sealed class FinalBossAttacks : MonoBehaviour
         warning.enabled = false;
         DrawRing(effect, target, emberRadius, EmberTint, .28f);
         visuals?.EmberBurst(target);
+        AudioManager.PlayAt(SoundCue.BossExplosion, target);
         Vector3 center = target + Vector3.up * .38f;
         if ((player.ClosestPoint(center) - center).sqrMagnitude <= emberRadius * emberRadius)
             health.TakeDamageFrom(emberDamage, owner);

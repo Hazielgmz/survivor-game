@@ -254,6 +254,7 @@ public sealed class Projectile : MonoBehaviour
 
     private void StartImpact()
     {
+        if (data.targetedStrike) AudioManager.PlayAt(SoundCue.MeteorImpact, transform.position, .88f);
         if (data.impactFrames == null || data.impactFrames.Length == 0) { Release(); return; }
         consumed = false;
         impacting = true;

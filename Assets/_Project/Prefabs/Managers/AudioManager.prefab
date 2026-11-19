@@ -1,0 +1,89 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &6699861662648817155
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4201842892763587646}
+  - component: {fileID: 5213720846410112186}
+  m_Layer: 0
+  m_Name: AudioManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4201842892763587646
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6699861662648817155}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5213720846410112186
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6699861662648817155}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4404153c5ac17c242b988c20e3a87c2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AudioManager
+  tracks:
+  - {fileID: 8300000, guid: 5c7a6ab9b4f9044459c57fc8b44cc947, type: 3}
+  - {fileID: 8300000, guid: 9608df0fc12c8eb46a4eb38ea11c3d66, type: 3}
+  - {fileID: 8300000, guid: d5c4a08036a863b4c8e03b0f50cd0da6, type: 3}
+  - {fileID: 8300000, guid: c59a48ee13a1c794dbda8b890e8d1a0c, type: 3}
+  - {fileID: 8300000, guid: e38265e5995e7bd449f4be44ca985ac0, type: 3}
+  - {fileID: 8300000, guid: 8a27470acca754e4aaad4dddd68d5241, type: 3}
+  effects:
+  - {fileID: 0}
+  - {fileID: 8300000, guid: 51575301e2013ce479b8b2aa66aad1ec, type: 3}
+  - {fileID: 8300000, guid: a528657d8fdd86945a7704215d9e8366, type: 3}
+  - {fileID: 8300000, guid: d2691e16473cfc74ba0eab1df5265868, type: 3}
+  - {fileID: 8300000, guid: 75556aebc24ea754f8c912cd6622ece0, type: 3}
+  - {fileID: 8300000, guid: cabcd21ced7010947af6de217ff373b1, type: 3}
+  - {fileID: 8300000, guid: dc5c354468a484f43b14714f4c73b2a2, type: 3}
+  - {fileID: 8300000, guid: bc2e573ee464c9647a4750ffdf1bf028, type: 3}
+  - {fileID: 8300000, guid: af53e91cfd737b647b9fc5d620557dc7, type: 3}
+  - {fileID: 8300000, guid: 0abdc33a6afd55f4f96a35d286a82452, type: 3}
+  - {fileID: 8300000, guid: 6945b89a13a11124fb7c51087716dcc2, type: 3}
+  - {fileID: 8300000, guid: e50e535a74afee44da5e97b9e0e7d5de, type: 3}
+  - {fileID: 8300000, guid: 254a276f2c75d4643a0bb2d2b4921c94, type: 3}
+  - {fileID: 8300000, guid: 1249bddfb3e990249a1cc9c2519defed, type: 3}
+  - {fileID: 8300000, guid: 570970592a24ba041bad8dc79d5bd232, type: 3}
+  - {fileID: 8300000, guid: ee4e2d308cdc48c40b5449d94db306cd, type: 3}
+  - {fileID: 8300000, guid: 9ec1ffa916c6ec44a830e87d8e0ec9f0, type: 3}
+  - {fileID: 8300000, guid: 1a9124b0ba3c0254ca812e8f80e29610, type: 3}
+  - {fileID: 8300000, guid: ce5fa32163ed65a4ab9ad27c6eeae10c, type: 3}
+  - {fileID: 8300000, guid: d83825ad71bf48149877df2aed68bc14, type: 3}
+  - {fileID: 8300000, guid: 0fc980ce8e5bffa4a8d9e888a5ddc3ad, type: 3}
+  - {fileID: 8300000, guid: eedbbe58ebcab8947bfd358adaa327c3, type: 3}
+  - {fileID: 8300000, guid: 5544745a35357134fb061e3b3e49f1fa, type: 3}
+  - {fileID: 8300000, guid: 262c081b70c32a64bae2167c660e4faa, type: 3}
+  - {fileID: 8300000, guid: 1cec39955bc65ee4da0d4a9865d6dc94, type: 3}
+  - {fileID: 8300000, guid: 0ff058a767bb324459554ca2af530ea4, type: 3}
+  - {fileID: 8300000, guid: dfed975cfe1c385438a60fe15dfcf4cc, type: 3}
+  - {fileID: 8300000, guid: f7d46dfa410e1e7408130d2b3699132b, type: 3}
+  - {fileID: 8300000, guid: 4e6edf36c7cd9d04c9a522b7c1d34dd1, type: 3}
+  - {fileID: 8300000, guid: 035442a6e7d71194baa991ea49b06ca5, type: 3}
+  - {fileID: 8300000, guid: c4cacb5f65b95a74fa0a87ed09bbf647, type: 3}
+  - {fileID: 8300000, guid: cb3b9e2f21439694da2969f37b7a74c8, type: 3}
+  musicVolume: 0.41
+  effectsVolume: 0.68
+  fadeSeconds: 0.85

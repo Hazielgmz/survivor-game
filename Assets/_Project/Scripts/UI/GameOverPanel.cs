@@ -38,6 +38,7 @@ public sealed class GameOverPanel : MonoBehaviour
     {
         if (handled) return;
         handled = true;
+        AudioManager.EndRun(victory);
         stats?.StopRun();
         var experience = health.GetComponent<PlayerExperience>();
         stats?.ReportLevel(experience != null ? experience.Level : 1);

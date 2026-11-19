@@ -17,6 +17,7 @@ MonoBehaviour:
   displayName: Disparo de agua
   description: "Lanza esferas de agua al enemigo m\xE1s cercano."
   icon: {fileID: 351682197, guid: c1ee9412e534f4da4b26fe6ec1ff5347, type: 3}
+  castSound: 6
   maxLevel: 10
   intrinsicCriticalChance: 0
   upgradeStats: 0000000001000000030000000400000005000000

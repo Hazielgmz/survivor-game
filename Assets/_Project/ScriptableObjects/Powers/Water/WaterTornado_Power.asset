@@ -17,6 +17,7 @@ MonoBehaviour:
   displayName: Tornado de agua
   description: Atraviesa enemigos y los ralentiza durante 0,4 s.
   icon: {fileID: 21300000, guid: 640a2c4af18ae4b0793a9b4f82035aec, type: 3}
+  castSound: 7
   maxLevel: 10
   intrinsicCriticalChance: 0
   upgradeStats: 030000000100000002000000040000000000000005000000

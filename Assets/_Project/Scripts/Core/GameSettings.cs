@@ -2,6 +2,7 @@ using UnityEngine;
 
 public static class GameSettings
 {
+    private const string MasterVolumeKey = "opt_master_volume";
     public static event System.Action Changed;
     public static readonly int[] FrameRateChoices = { 30, 60, 90, 120, 144, -1 };
     public static int FrameRateLimit
@@ -16,6 +17,11 @@ public static class GameSettings
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetEvents() => Changed = null;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void Apply()
+    {
+        ApplyFrameRate();
+        AudioListener.volume = MasterVolume;
+    }
     private static void ApplyFrameRate()
     {
         // Unlimited also disables vSync, otherwise it would remain limited by the monitor.
@@ -32,6 +38,16 @@ public static class GameSettings
     {
         get => Read("opt_zoom_speed");
         set => Write("opt_zoom_speed", value);
+    }
+    public static float MasterVolume
+    {
+        get => Mathf.Clamp01(PlayerPrefs.GetFloat(MasterVolumeKey, 1f));
+        set
+        {
+            float volume = Mathf.Clamp01(value);
+            AudioListener.volume = volume;
+            PlayerPrefs.SetFloat(MasterVolumeKey, volume);
+        }
     }
     private static float Read(string key) => Mathf.Clamp(PlayerPrefs.GetFloat(key, 1f), .25f, 2f);
     private static void Write(string key, float value)

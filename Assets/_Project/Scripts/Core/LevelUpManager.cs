@@ -41,7 +41,12 @@ public sealed class LevelUpManager : MonoBehaviour
     {
         if(health.IsDead) return;
         pending++;
-        if(pending == 1) { PauseManager.Request(this); Generate(); }
+        if(pending == 1)
+        {
+            AudioManager.PlayUi(SoundCue.LevelUp, .9f);
+            PauseManager.Request(this);
+            Generate();
+        }
     }
     private void Cancel() { pending=0; generation++; if(panel != null) panel.gameObject.SetActive(false); PauseManager.Release(this); }
     private void OnDestroy()

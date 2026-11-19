@@ -17,6 +17,7 @@ MonoBehaviour:
   displayName: "Mar de pira\xF1as"
   description: "Un charco permanente te sigue y da\xF1a a los enemigos que lo pisan."
   icon: {fileID: 21300000, guid: 9bb6d3e3bab9a49428c556603e1d8e45, type: 3}
+  castSound: 8
   maxLevel: 10
   intrinsicCriticalChance: 0
   upgradeStats: 03000000040000000500000002000000

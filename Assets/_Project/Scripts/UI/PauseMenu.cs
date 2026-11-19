@@ -62,6 +62,7 @@ public class PauseMenu : MonoBehaviour
     public void Open()
     {
         if (opened || PauseManager.IsPaused) return;
+        AudioManager.PlayUi(SoundCue.Pause);
         opened = true; PauseManager.Request(this); content.SetActive(true); ShowMain();
         inventoryPanel.Refresh(); statsPanel.Refresh();
         int seconds = runStats != null ? Mathf.CeilToInt(runStats.TimeRemaining) : 0;

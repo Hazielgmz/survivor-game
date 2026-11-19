@@ -17,6 +17,7 @@ MonoBehaviour:
   displayName: Meteoro
   description: Marca una zona y deja caer un rayo de fuego que explota.
   icon: {fileID: 21300000, guid: c6853f04a6c4743fa8ad900d27b4ca48, type: 3}
+  castSound: 11
   maxLevel: 10
   intrinsicCriticalChance: 0
   upgradeStats: 03000000010000000000000002000000

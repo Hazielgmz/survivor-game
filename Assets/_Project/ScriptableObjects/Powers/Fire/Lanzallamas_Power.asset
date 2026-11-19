@@ -17,6 +17,7 @@ MonoBehaviour:
   displayName: Lanzallamas
   description: Escupe un chorro continuo de fuego que atraviesa a los enemigos.
   icon: {fileID: 21300000, guid: 5fcf9dc6d8e8b4a9cbb0d7e5911d054a, type: 3}
+  castSound: 10
   maxLevel: 10
   intrinsicCriticalChance: 0
   upgradeStats: 0300000001000000040000000500000002000000

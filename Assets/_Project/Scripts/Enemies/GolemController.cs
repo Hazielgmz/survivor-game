@@ -172,6 +172,7 @@ public sealed class GolemController : MonoBehaviour, IDamageable, ISlowable
         impactPending = true;
         actionRemaining = forest != null ? forest.AttackDuration : Mathf.Max(attackImpactDelay, AnimationLength("Attacking", 0.65f));
         SetAnimation("Attacking");
+        AudioManager.PlayAt(SoundCue.EnemyAttack, transform.position, .47f);
     }
 
     private Vector3 AttackCenter
@@ -267,6 +268,7 @@ public sealed class GolemController : MonoBehaviour, IDamageable, ISlowable
         if (characterController != null) characterController.enabled = false;
         if (forest != null) forest.Die();
         else SetAnimation("Dying");
+        AudioManager.PlayAt(SoundCue.EnemyDefeat, transform.position, .42f);
 
         var xp = player != null ? player.GetComponent<PlayerExperience>() : null;
         if (xp != null) xp.AddExperience(data.experienceReward);

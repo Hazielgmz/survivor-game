@@ -14,6 +14,7 @@ public sealed class ItemPickup : MonoBehaviour
         if(collected || !other.TryGetComponent<PlayerInventory>(out var inventory)) return;
         if(!inventory.AddItem(item,rarity)) return;
         collected=true;
+        AudioManager.PlayUi(SoundCue.Reward);
         var token=GetComponent<PooledObject>();
         if(token.Owner != null) token.Owner.Release(gameObject);
         else gameObject.SetActive(false);

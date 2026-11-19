@@ -116,6 +116,7 @@ public sealed class MinotaurBoss : MonoBehaviour, IDamageable, ISlowable
             pending = false;
             HideSweep();
             if (roots) rootsEffect.Erupt();
+            AudioManager.PlayAt(roots ? SoundCue.BossRoots : SoundCue.BossMelee, roots ? rootTarget : transform.position);
             Vector3 hitCenter = roots ? rootTarget + Vector3.up * 0.25f : Center;
             float radius = roots ? forest.RootsRadius : MeleeRange;
             int count = Physics.OverlapSphereNonAlloc(hitCenter, radius, hits,
@@ -157,6 +158,7 @@ public sealed class MinotaurBoss : MonoBehaviour, IDamageable, ISlowable
                 cooldown = data.attackCooldown;
                 impact = roots ? rootsWarning : forest != null ? forest.AttackDuration * (IsGravedigger ? 3f : 4f) / 6f : windup;
                 pending = true;
+                AudioManager.PlayAt(SoundCue.BossWindup, roots ? rootTarget : transform.position, .75f);
                 action = roots ? rootsWarning + recovery : forest != null ? forest.AttackDuration + recovery :
                     Mathf.Max(ClipLength("Attack"), windup + recovery);
                 if (roots)
@@ -227,6 +229,7 @@ public sealed class MinotaurBoss : MonoBehaviour, IDamageable, ISlowable
         if (!BossGround.TrySample(player.position, out throwTarget))
             throwTarget = new Vector3(player.position.x, playerBody.bounds.min.y, player.position.z);
         throwStart = Center + Vector3.up * 0.8f;
+        AudioManager.PlayAt(SoundCue.BossLaunch, throwStart);
         flight = 0f;
         throwing = true;
         forest.Face(throwTarget - transform.position);
@@ -289,6 +292,7 @@ public sealed class MinotaurBoss : MonoBehaviour, IDamageable, ISlowable
         explosion.widthMultiplier = 0.2f;
         DrawImpactRing(explosion, throwRadius * 0.25f);
         explosion.enabled = true;
+        AudioManager.PlayAt(SoundCue.BossExplosion, throwTarget);
         Vector3 center = throwTarget + Vector3.up * 0.35f;
         int count = Physics.OverlapSphereNonAlloc(center, throwRadius, hits,
             1 << playerBody.gameObject.layer, QueryTriggerInteraction.Ignore);
@@ -392,6 +396,7 @@ public sealed class MinotaurBoss : MonoBehaviour, IDamageable, ISlowable
         pending = false; body.enabled = false; sprite.color = Color.white;
         if (forest != null) forest.Die();
         else Play("Death");
+        AudioManager.PlayAt(SoundCue.BossDefeat, transform.position);
         var run = FindAnyObjectByType<RunStats>();
         if (run != null)
         {

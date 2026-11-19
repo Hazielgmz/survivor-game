@@ -31,7 +31,9 @@ public sealed class BossPortal : MonoBehaviour
         }
         loading = true;
         // GameSession already retains powers/tools. Do not reset it at a map transition.
-        loading = MapTransition.Travel(nextScene); return loading;
+        loading = MapTransition.Travel(nextScene);
+        if (loading) AudioManager.PlayUi(SoundCue.Portal, .9f);
+        return loading;
     }
     private void OnDisable() { player = null; if (ui != null) ui.SetPrompt(""); }
 }

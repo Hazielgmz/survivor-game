@@ -60,6 +60,7 @@ public sealed class ProjectilePower : Power
             direction = Vector3.ProjectOnPlane(direction, Vector3.up).normalized;
         float area = stats.Get(StatType.Area) * (1 + bonuses.area);
         float crit = Mathf.Clamp01(stats.EffectiveCriticalChance + data.intrinsicCriticalChance + bonuses.criticalChance);
+        AudioManager.PlayAt(data.castSound, owner.position, .86f);
         if (settings.projectile.streamLength > 0f)
         {
             var stream = PoolManager.Instance.Get(projectilePrefab, owner.position, Quaternion.identity, container)
