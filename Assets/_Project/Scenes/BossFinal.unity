@@ -9428,10 +9428,10 @@ PrefabInstance:
     - target: {fileID: 8946522295932299718, guid: bd452cd0c455d4aca95d013c4f638fbd, type: 3}
       propertyPath: bossPrefab
       value: 
-      objectReference: {fileID: 3160782360150070736, guid: acdc8cd6ce6a5364c897899178972cdf, type: 3}
+      objectReference: {fileID: 8969260875724451684, guid: dda9621f28e659145a1c48b53c236608, type: 3}
     - target: {fileID: 8946522295932299718, guid: bd452cd0c455d4aca95d013c4f638fbd, type: 3}
       propertyPath: summonName
-      value: Minotauro
+      value: "Guardi\xE1n Carmes\xED"
       objectReference: {fileID: 0}
     - target: {fileID: 8946522295932299718, guid: bd452cd0c455d4aca95d013c4f638fbd, type: 3}
       propertyPath: victoryPanel

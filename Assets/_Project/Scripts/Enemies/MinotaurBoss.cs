@@ -14,6 +14,7 @@ public sealed class MinotaurBoss : MonoBehaviour, IDamageable, ISlowable
     [SerializeField] private bool artworkFacesLeft = true;
     private CharacterController body;
     private ForestEnemyVisual forest;
+    private FinalBossAttacks finalAttacks;
     private bool roots, nextRoots;
     [SerializeField, Min(1f)] private float rootsRange = 14f;
     [SerializeField, Min(0.1f)] private float rootsWarning = 0.85f;
@@ -37,7 +38,7 @@ public sealed class MinotaurBoss : MonoBehaviour, IDamageable, ISlowable
     private LineRenderer landingWarning, ember, explosion;
     private float MeleeRange => IsGravedigger ? sweepRange : data.attackRange;
     private bool IsGravedigger => forest != null && forest.EnemyKind == ForestEnemyVisual.Kind.Gravedigger;
-    public string DisplayName => IsGravedigger ? "SEPULTURERO DE CENIZA" :
+    public string DisplayName => finalAttacks != null ? finalAttacks.DisplayName : IsGravedigger ? "SEPULTURERO DE CENIZA" :
         forest != null ? "ROBLE HUECO" : "MINOTAURO";
     private Transform player;
     private Health playerHealth;
@@ -60,6 +61,7 @@ public sealed class MinotaurBoss : MonoBehaviour, IDamageable, ISlowable
     {
         body = GetComponent<CharacterController>();
         forest = GetComponent<ForestEnemyVisual>();
+        finalAttacks = GetComponent<FinalBossAttacks>();
     }
     private bool finalEncounter;
 
@@ -80,6 +82,7 @@ public sealed class MinotaurBoss : MonoBehaviour, IDamageable, ISlowable
         if (forest != null && !IsGravedigger && rootsEffect == null)
             rootsEffect = new ForestRootsEffect(transform, sprite.sharedMaterial);
         rootsEffect?.Hide();
+        finalAttacks?.ResetAttacks();
         Play("Idle"); HealthChanged?.Invoke(CurrentHealth, MaxHealth);
         Ground();
     }
@@ -93,10 +96,16 @@ public sealed class MinotaurBoss : MonoBehaviour, IDamageable, ISlowable
             rootsEffect?.Hide();
             HideSweep();
             CancelThrow();
+            finalAttacks?.ResetAttacks();
             Play("Idle");
             return;
         }
         float dt = Time.deltaTime;
+        if (finalAttacks != null)
+        {
+            UpdateFinalBoss(dt);
+            return;
+        }
         rootsEffect?.Step(dt);
         if (throwing) StepThrow(dt);
         if (IsDead) return;
@@ -171,6 +180,35 @@ public sealed class MinotaurBoss : MonoBehaviour, IDamageable, ISlowable
             else if (!inRange) { velocity = direction.normalized * MoveSpeed; Play("Walk"); }
             else Play("Idle");
         }
+        verticalSpeed = body.isGrounded ? -2f : verticalSpeed - gravity * dt;
+        body.Move((velocity + Vector3.up * verticalSpeed) * dt);
+        Ground();
+    }
+
+    private void UpdateFinalBoss(float dt)
+    {
+        hitFlash -= dt;
+        sprite.color = hitFlash > 0f ? new Color(1f, .45f, .45f) : Color.white;
+        Vector3 offset = player.position - transform.position;
+        offset.y = 0;
+        var velocity = Vector3.zero;
+        if (!finalAttacks.Busy)
+        {
+            var camera = Camera.main;
+            float side = Vector3.Dot(offset, camera != null ? camera.transform.right : Vector3.right);
+            if (Mathf.Abs(side) > .01f) sprite.flipX = artworkFacesLeft ? side > 0f : side < 0f;
+            var move = finalAttacks.ChooseAttack(player.position, offset);
+            if (move != null) Play(move);
+            else
+            {
+                if (offset.sqrMagnitude > finalAttacks.PreferredDistanceSquared)
+                    velocity = offset.normalized * MoveSpeed;
+                Play(velocity.sqrMagnitude > 0 ? "Walk" : "Idle");
+            }
+        }
+        var strike = finalAttacks.Step(dt, playerBody, playerHealth, this);
+        if (IsDead) return;
+        if (strike != null) Play(strike);
         verticalSpeed = body.isGrounded ? -2f : verticalSpeed - gravity * dt;
         body.Move((velocity + Vector3.up * verticalSpeed) * dt);
         Ground();
@@ -344,12 +382,13 @@ public sealed class MinotaurBoss : MonoBehaviour, IDamageable, ISlowable
         if (!IsDead)
         {
             hitFlash = 0.18f;
-            if (action <= 0f) { action = 0.18f; Play("Hit"); }
+            if (finalAttacks == null && action <= 0f) { action = 0.18f; Play("Hit"); }
             return;
         }
         rootsEffect?.Hide();
         HideSweep();
         CancelThrow();
+        finalAttacks?.ResetAttacks();
         pending = false; body.enabled = false; sprite.color = Color.white;
         if (forest != null) forest.Die();
         else Play("Death");
@@ -386,7 +425,7 @@ public sealed class MinotaurBoss : MonoBehaviour, IDamageable, ISlowable
         else animator.Play(name, 0, 0f);
     }
     private void OnDisable()
-    { StopAllCoroutines(); rootsEffect?.Hide(); HideSweep(); CancelThrow(); initialized = false; pending = false; HealthChanged = null; Defeated = null; }
+    { StopAllCoroutines(); rootsEffect?.Hide(); HideSweep(); CancelThrow(); finalAttacks?.ResetAttacks(); initialized = false; pending = false; HealthChanged = null; Defeated = null; }
     private void OnDrawGizmosSelected()
     { if (data == null) return; var cc = GetComponent<CharacterController>(); Gizmos.color = Color.red; Gizmos.DrawWireSphere(transform.TransformPoint(cc.center), MeleeRange); }
 }
