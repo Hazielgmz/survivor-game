@@ -1,6 +1,9 @@
 using System.Text;
 using TMPro;
 using UnityEngine;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
 public sealed class LevelUpPanel : MonoBehaviour
 {
@@ -11,7 +14,45 @@ public sealed class LevelUpPanel : MonoBehaviour
     public TMP_Text heading;
     public UnityEngine.UI.Button refresh, skip, banish, continueEmpty;
     public TMP_Text refreshText, skipText, banishText;
+    internal static readonly Color CardPaper = new Color(.96f, .93f, .85f);
+
+    internal static void RenderRank(TMP_Text text, UpgradeRarity rank, RarityBalance rarity)
+    {
+        text.color = rarity.color;
+        int bars = Mathf.Clamp((int)rank + 1, 1, 5);
+        text.text = new string('|', bars) + "<color=#77727C>" + new string('|', 5 - bars)
+            + "</color>  " + rarity.label.ToUpperInvariant();
+    }
+
     private LevelUpManager manager;
+    private int renderedFrame;
+
+    private void Update()
+    {
+        if (manager == null || Time.frameCount == renderedFrame) return;
+        int index = ReadCardShortcut();
+        if (index < 0 || index >= cards.Length) return;
+        var card = cards[index];
+        if (card.isActiveAndEnabled && card.IsInteractable()) card.onClick.Invoke();
+    }
+
+    internal static int ReadCardShortcut()
+    {
+#if ENABLE_INPUT_SYSTEM
+        var keyboard = Keyboard.current;
+        if (keyboard == null) return -1;
+        if (keyboard.digit1Key.wasPressedThisFrame || keyboard.numpad1Key.wasPressedThisFrame) return 0;
+        if (keyboard.digit2Key.wasPressedThisFrame || keyboard.numpad2Key.wasPressedThisFrame) return 1;
+        if (keyboard.digit3Key.wasPressedThisFrame || keyboard.numpad3Key.wasPressedThisFrame) return 2;
+        if (keyboard.digit4Key.wasPressedThisFrame || keyboard.numpad4Key.wasPressedThisFrame) return 3;
+#else
+        if (Input.GetKeyDown(KeyCode.Alpha1) || Input.GetKeyDown(KeyCode.Keypad1)) return 0;
+        if (Input.GetKeyDown(KeyCode.Alpha2) || Input.GetKeyDown(KeyCode.Keypad2)) return 1;
+        if (Input.GetKeyDown(KeyCode.Alpha3) || Input.GetKeyDown(KeyCode.Keypad3)) return 2;
+        if (Input.GetKeyDown(KeyCode.Alpha4) || Input.GetKeyDown(KeyCode.Keypad4)) return 3;
+#endif
+        return -1;
+    }
     public void Bind(LevelUpManager value)
     {
         manager=value;
@@ -20,6 +61,7 @@ public sealed class LevelUpPanel : MonoBehaviour
     }
     public void Render()
     {
+        renderedFrame = Time.frameCount;
         var balance=manager.balance; var session=manager.Session;
         heading.text=manager.ChoosingBanish ? "DESTERRAR HERRAMIENTA" : "ELIGE UNA MEJORA";
         for(int i=0;i<cards.Length;i++) {
@@ -28,7 +70,7 @@ public sealed class LevelUpPanel : MonoBehaviour
             var offer=manager.Offers[i]; var rarity=balance.rarities[(int)offer.rarity];
             bool styled = cardCategories != null && i < cardCategories.Length;
             cards[i].GetComponent<UnityEngine.UI.Image>().color = styled
-                ? new Color(.96f,.93f,.85f) : Color.Lerp(new Color(.08f,.09f,.14f),rarity.color,.22f);
+                ? CardPaper : Color.Lerp(new Color(.08f,.09f,.14f),rarity.color,.22f);
             if (styled)
             {
                 var icon = offer.power != null ? offer.power.icon : offer.item.icon;
@@ -36,12 +78,10 @@ public sealed class LevelUpPanel : MonoBehaviour
                 cardIcons[i].enabled = icon != null;
                 cardBands[i].color = offer.power != null ? new Color(.97f,.70f,.26f)
                     : offer.reserve ? new Color(.78f,.64f,.95f) : new Color(.38f,.84f,.92f);
-                cardCategories[i].text = offer.power != null ? (offer.newPower ? "PODER NUEVO" : "PODER")
+                string category = offer.power != null ? (offer.newPower ? "PODER NUEVO" : "PODER")
                     : offer.reserve ? "RESERVA" : "HERRAMIENTA";
-                cardRanks[i].color = rarity.color;
-                int rank = Mathf.Clamp((int)offer.rarity + 1, 1, 5);
-                cardRanks[i].text = new string('|', rank) + "<color=#77727C>" + new string('|', 5 - rank)
-                    + "</color>  " + rarity.label.ToUpperInvariant();
+                cardCategories[i].text = $"[{i + 1}]  {category}";
+                RenderRank(cardRanks[i], offer.rarity, rarity);
             }
             bool separateName = cardNames != null && i < cardNames.Length && cardNames[i] != null;
             if (separateName)
@@ -116,5 +156,6 @@ public static class StatLabels
         }
     }
     public static bool Ratio(StatType stat) => stat==StatType.CriticalChance || stat==StatType.LifeSteal || stat==StatType.Evasion || stat==StatType.CriticalDamage;
-    public static string Benefit(StatModifier mod) => $"+{mod.value * (mod.type==StatModifierType.Percent || Ratio(mod.stat) ? 100 : 1):0.##}{(mod.type==StatModifierType.Percent || Ratio(mod.stat) ? "%" : "")} {Name(mod.stat)}";
+    public static bool AmountAsPercent(StatModifier mod) => mod.type == StatModifierType.Percent || Ratio(mod.stat);
+    public static string Benefit(StatModifier mod) => $"+{mod.value * (AmountAsPercent(mod) ? 100 : 1):0.##}{(AmountAsPercent(mod) ? "%" : "")} {Name(mod.stat)}";
 }

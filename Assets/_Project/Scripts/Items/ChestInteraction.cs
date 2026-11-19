@@ -1,12 +1,10 @@
 using System.Collections;
 using UnityEngine;
 
-public sealed class ChestInteraction : MonoBehaviour
+public sealed class ChestInteraction : MonoBehaviour, IMapInteraction
 {
-    private static int lastOpenFrame = -1;
     private ChestSpawner spawner;
     private Animator animator;
-    private Transform player;
     private bool paid, opened;
     public bool Paid => paid;
     public bool Opened => opened;
@@ -15,8 +13,6 @@ public sealed class ChestInteraction : MonoBehaviour
         spawner = owner; paid = isPaid;
         animator = GetComponentInChildren<Animator>(true);
         if (animator != null) animator.updateMode = AnimatorUpdateMode.UnscaledTime;
-        var gamePlayer = GameObject.FindGameObjectWithTag("Player");
-        player = gamePlayer != null ? gamePlayer.transform : null;
         Play(paid ? "CrownedChest_Intro_ANIM" : "EpicChest_Intro_ANIM");
         StartCoroutine(IdleAfterIntro());
     }
@@ -25,15 +21,7 @@ public sealed class ChestInteraction : MonoBehaviour
         yield return new WaitForSecondsRealtime(Duration(paid ? "CrownedChest_Intro_ANIM" : "EpicChest_Intro_ANIM"));
         if (!opened) Play(paid ? "CrownedChest_Idle_ANIM" : "EpicChest_Idle_ANIM");
     }
-    private void Update()
-    {
-        if (opened || player == null || PauseManager.IsPaused) return;
-        if ((player.position - transform.position).sqrMagnitude > 12.25f) return;
-        if (MinotaurAltar.InteractPressed() && lastOpenFrame != Time.frameCount)
-        {
-            if (spawner.TryOpen(this)) lastOpenFrame = Time.frameCount;
-        }
-    }
+    bool IMapInteraction.TryInteract() => spawner != null && spawner.TryOpen(this);
     public void Open(ChestItemData reward)
     {
         opened = true;

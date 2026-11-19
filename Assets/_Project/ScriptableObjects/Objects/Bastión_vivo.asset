@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: "Basti\xF3n_vivo"
   m_EditorClassIdentifier: Assembly-CSharp::ChestItemData
   displayName: "Basti\xF3n vivo"
+  icon: {fileID: 1645263181, guid: 733a0b7373bb840c0b156d7dcba9defd, type: 3}
   description: "+12% armadura y +12% PS m\xE1ximos."
   rarity: 2
   maxCopies: 10

@@ -138,7 +138,7 @@ public static class Map2DesertRelief
         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Root + destination);
         if (prefab != null) return prefab;
         var source = AssetDatabase.LoadAssetAtPath<GameObject>(
-            "Assets/ThirdParty/Polytope Studio/Lowpoly_Environments/Prefabs/Rocks/PT_Menhir_Rock_02.prefab");
+            "Assets/_Project/Art/Environment/Imported/Polytope Studio/Lowpoly_Environments/Prefabs/Rocks/PT_Menhir_Rock_02.prefab");
         var sandstone = Load<Material>("Art/Environment/Maps/Map2/Sandstone.mat");
         var model = UnityEngine.Object.Instantiate(source);
         try

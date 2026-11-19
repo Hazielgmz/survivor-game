@@ -27,36 +27,37 @@ MonoBehaviour:
     m_Bits: 256
   targetingRange: 12
   spreadAngle: 8
+  projectileSpacing: 0.65
   randomUpgrades: 1
   guaranteedDamagePerLevel: 1
   levels:
-  - damage: 8
+  - damage: 18
     cooldown: 2.4
     projectileCount: 1
-  - damage: 14
+  - damage: 24
     cooldown: 1
     projectileCount: 1
-  - damage: 21
+  - damage: 31
     cooldown: 1.1
     projectileCount: 2
-  - damage: 25
+  - damage: 35
     cooldown: 1.05
     projectileCount: 2
-  - damage: 29
+  - damage: 39
     cooldown: 1
     projectileCount: 2
-  - damage: 33
+  - damage: 43
     cooldown: 0.95
     projectileCount: 3
-  - damage: 38
+  - damage: 48
     cooldown: 0.9
     projectileCount: 3
-  - damage: 43
+  - damage: 53
     cooldown: 0.85
     projectileCount: 3
-  - damage: 49
+  - damage: 59
     cooldown: 0.8
     projectileCount: 4
-  - damage: 55
+  - damage: 65
     cooldown: 0.7
     projectileCount: 4

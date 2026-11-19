@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Segunda_oportunidad
   m_EditorClassIdentifier: Assembly-CSharp::ChestItemData
   displayName: Segunda oportunidad
+  icon: {fileID: 1483570179, guid: 733a0b7373bb840c0b156d7dcba9defd, type: 3}
   description: Un golpe mortal te deja con 60% PS y 3 s de invulnerabilidad.
   rarity: 4
   maxCopies: 2

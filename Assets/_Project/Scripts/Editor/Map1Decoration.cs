@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 public static class Map1Decoration
 {
     private const string Root = "Assets/_Project/";
-    private const string Pack = "Assets/ThirdParty/Polytope Studio/Lowpoly_Environments/Prefabs/";
+    private const string Pack = "Assets/_Project/Art/Environment/Imported/Polytope Studio/Lowpoly_Environments/Prefabs/";
 
     [MenuItem("Tools/Maps/Decorate Map1")]
     public static void Apply()

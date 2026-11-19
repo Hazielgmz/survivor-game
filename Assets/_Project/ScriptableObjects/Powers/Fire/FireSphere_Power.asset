@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 96fe7d02e308f47fd88dea90b28b0563, type: 3}
+  m_Name: FireSphere_Power
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectilePowerData
+  element: {fileID: 11400000, guid: adfa622d271924bdf8b3728259ca7a48, type: 2}
+  powerPrefab: {fileID: 4108841829892102978, guid: df225cf1b204247a8a7e7ecc7c664734, type: 3}
+  displayName: Disparo de fuego
+  description: "Lanza esferas de fuego al enemigo m\xE1s cercano."
+  icon: {fileID: 21300000, guid: b707b3a7e0d5e49eb87e7a433da703ee, type: 3}
+  castSound: 9
+  maxLevel: 10
+  intrinsicCriticalChance: 0
+  upgradeStats: 0000000001000000030000000400000005000000
+  projectile: {fileID: 11400000, guid: 1a5fd500717674e3a92a71b2c28136d6, type: 2}
+  targetLayers:
+    serializedVersion: 2
+    m_Bits: 256
+  targetingRange: 12
+  spreadAngle: 8
+  projectileSpacing: 0.65
+  randomUpgrades: 1
+  guaranteedDamagePerLevel: 1
+  levels:
+  - damage: 18
+    cooldown: 2.4
+    projectileCount: 1
+  - damage: 24
+    cooldown: 1
+    projectileCount: 1
+  - damage: 31
+    cooldown: 1.1
+    projectileCount: 2
+  - damage: 35
+    cooldown: 1.05
+    projectileCount: 2
+  - damage: 39
+    cooldown: 1
+    projectileCount: 2
+  - damage: 43
+    cooldown: 0.95
+    projectileCount: 3
+  - damage: 48
+    cooldown: 0.9
+    projectileCount: 3
+  - damage: 53
+    cooldown: 0.85
+    projectileCount: 3
+  - damage: 59
+    cooldown: 0.8
+    projectileCount: 4
+  - damage: 65
+    cooldown: 0.7
+    projectileCount: 4

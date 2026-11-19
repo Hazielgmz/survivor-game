@@ -69,10 +69,23 @@ public sealed class ProjectilePower : Power
             remaining = Mathf.Max(remaining, settings.projectile.lifetime);
             return;
         }
+        bool separated = settings.projectileSpacing > 0f && !targetedStrike;
+        Vector3 sideways = separated ? Vector3.Cross(Vector3.up, direction).normalized : Vector3.zero;
+        // Keep wide volleys in front of the caster and limit how far away they spawn.
+        float laneScale = separated ? Mathf.Clamp01(3f / Mathf.Max(1, projectileCount / 2)) : 1f;
         for (int i = 0; i < projectileCount; i++)
         {
-            float angle = (i - (projectileCount - 1) * 0.5f) * settings.spreadAngle;
-            var instance = PoolManager.Instance.Get(projectilePrefab, owner.position, Quaternion.identity, container);
+            var origin = owner.position;
+            float lane = i - (projectileCount - 1) * 0.5f;
+            if (separated)
+            {
+                // One shot stays on target. Alternate which side gets the extra shot.
+                int side = (i + automaticShots) % 2 == 0 ? -1 : 1;
+                lane = ((i + 1) / 2) * side * laneScale;
+                origin += sideways * (lane * settings.projectileSpacing);
+            }
+            float angle = lane * settings.spreadAngle;
+            var instance = PoolManager.Instance.Get(projectilePrefab, origin, Quaternion.identity, container);
             Vector3 heading = Quaternion.AngleAxis(angle, Vector3.up) * direction;
             var projectile = instance.GetComponent<Projectile>();
             if (settings.projectile.targetedStrike)

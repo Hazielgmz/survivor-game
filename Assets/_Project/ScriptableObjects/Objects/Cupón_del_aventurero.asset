@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: "Cup\xF3n_del_aventurero"
   m_EditorClassIdentifier: Assembly-CSharp::ChestItemData
   displayName: "Cup\xF3n del aventurero"
+  icon: {fileID: 1401889667, guid: 733a0b7373bb840c0b156d7dcba9defd, type: 3}
   description: "Cofres Crowned 8% m\xE1s baratos por copia, hasta 40%. +5% dinero."
   rarity: 0
   maxCopies: 5

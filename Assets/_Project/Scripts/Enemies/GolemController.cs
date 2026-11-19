@@ -36,7 +36,7 @@ public sealed class GolemController : MonoBehaviour, IDamageable, ISlowable
     public bool IsDead => dead;
     public float CurrentHealth => currentHealth;
     private float spawnHealthMultiplier = 1f;
-    public void ScaleSpawnHealth(float multiplier) { spawnHealthMultiplier = Mathf.Max(1f, multiplier); currentHealth = MaxHealth; }
+    private float spawnExperienceMultiplier = 1f;
     public float MaxHealth => data != null ? data.maxHealth * spawnHealthMultiplier : 0f;
 
     private float slowedUntil;
@@ -55,7 +55,7 @@ public sealed class GolemController : MonoBehaviour, IDamageable, ISlowable
         }
     }
 
-    public void Initialize(Transform target, GolemSpawner spawner)
+    public void Initialize(Transform target, GolemSpawner spawner, float healthMultiplier, float experienceMultiplier)
     {
         slowedUntil = 0f;
         if (characterController == null) Awake();
@@ -67,8 +67,9 @@ public sealed class GolemController : MonoBehaviour, IDamageable, ISlowable
         dead = false;
         forest?.ResetPose();
         leaping = false;
-        currentHealth = data != null ? data.maxHealth : 1f;
-        spawnHealthMultiplier = 1f;
+        spawnHealthMultiplier = healthMultiplier;
+        spawnExperienceMultiplier = experienceMultiplier;
+        currentHealth = data != null ? MaxHealth : 1f;
         verticalSpeed = -2f;
         attackCooldownRemaining = Random.Range(0.15f, 0.6f);
         actionRemaining = impactRemaining = 0f;
@@ -271,7 +272,7 @@ public sealed class GolemController : MonoBehaviour, IDamageable, ISlowable
         AudioManager.PlayAt(SoundCue.EnemyDefeat, transform.position, .42f);
 
         var xp = player != null ? player.GetComponent<PlayerExperience>() : null;
-        if (xp != null) xp.AddExperience(data.experienceReward);
+        if (xp != null) xp.AddExperience(data.experienceReward * spawnExperienceMultiplier);
         RunStats runStats = FindAnyObjectByType<RunStats>();
         if (runStats != null)
         {
@@ -319,7 +320,8 @@ public sealed class GolemController : MonoBehaviour, IDamageable, ISlowable
         animationState = null;
         activeGolems.Add(this);
         IgnoreOtherGolems();
-        if (data != null) currentHealth = data.maxHealth;
+        spawnHealthMultiplier = spawnExperienceMultiplier = 1f;
+        if (data != null) currentHealth = MaxHealth;
     }
 
     private void OnDisable()

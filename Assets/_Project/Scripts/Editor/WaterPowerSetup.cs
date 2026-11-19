@@ -35,6 +35,7 @@ public static class WaterPowerSetup
         tornado.projectile = projectile;
         tornado.targetLayers = basePower.targetLayers;
         tornado.randomUpgrades = true;
+        tornado.projectileSpacing = 1.05f;
         tornado.levels[0] = new ProjectilePowerData.Level { damage = 12f, cooldown = 4f, projectileCount = 1 };
         tornado.powerPrefab = SavePower<ProjectilePower>("WaterTornado", power =>
         {

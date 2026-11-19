@@ -1,8 +1,11 @@
 using System;
 using System.IO;
+using System.Linq;
+using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public static class GameAudioSetup
 {
@@ -15,7 +18,7 @@ public static class GameAudioSetup
         ("Water/WaterTornado_Power", SoundCue.WaterWhirl),
         ("Water/PiranhaPool_Power", SoundCue.WaterPool),
         ("Fire/Estallido_Power", SoundCue.FireShot),
-        ("Fire/Lanzallamas_Power", SoundCue.FireStream),
+        ("Fire/FireSphere_Power", SoundCue.FireShot),
         ("Fire/Meteoro_Power", SoundCue.MeteorCast)
     };
 
@@ -65,6 +68,77 @@ public static class GameAudioSetup
         var prefab = BuildPrefab(musicClips, soundClips);
         foreach (string scene in Scenes) BindScene(ScenePath(scene), prefab);
         Debug.Log($"Audio del juego integrado: {musicClips.Length} pistas y {soundClips.Length - 1} efectos.");
+    }
+
+    [MenuItem("Tools/Audio/Integrar controles de volumen")]
+    public static void ConfigureVolumeControls()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+            throw new InvalidOperationException("Sal de Play antes de configurar el audio.");
+
+        const string path = Project + "Prefabs/UI/PauseMenu.prefab";
+        var root = PrefabUtility.LoadPrefabContents(path);
+        try
+        {
+            var panel = (RectTransform)root.GetComponent<PauseMenu>().optionsPanel.transform;
+            ConfigureVolumePanel(panel, panel);
+            PrefabUtility.SaveAsPrefabAsset(root, path);
+        }
+        finally { PrefabUtility.UnloadPrefabContents(root); }
+
+        var template = AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponent<PauseMenu>().optionsPanel.transform;
+        ConfigureSceneVolume("MainMenu", template, scene => scene.GetRootGameObjects()
+            .SelectMany(obj => obj.GetComponentsInChildren<MainMenuScreen>(true)).Single().options
+            .GetComponentInChildren<GameplayOptions>(true).transform);
+        ConfigureSceneVolume("BossFinal", template, scene => scene.GetRootGameObjects()
+            .SelectMany(obj => obj.GetComponentsInChildren<PauseMenu>(true)).Single().optionsPanel.transform);
+    }
+
+    private static void ConfigureSceneVolume(string name, Transform template, Func<Scene, Transform> findPanel)
+    {
+        string path = ScenePath(name);
+        var scene = SceneManager.GetSceneByPath(path);
+        bool opened = !scene.isLoaded;
+        if (opened) scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
+        try
+        {
+            if (scene.isDirty) throw new InvalidOperationException($"Guarda {name} antes de configurar el audio.");
+            ConfigureVolumePanel((RectTransform)findPanel(scene), template);
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene)) throw new InvalidOperationException($"No se pudo guardar {name}.");
+        }
+        finally { if (opened && !scene.isDirty) EditorSceneManager.CloseScene(scene, true); }
+    }
+
+    private static void ConfigureVolumePanel(RectTransform panel, Transform template)
+    {
+        panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 900f);
+        AddVolumeRow(panel, template, "MasterVolume", "Volumen general", MasterVolumeSlider.Channel.Master, 0f);
+        AddVolumeRow(panel, template, "EffectsVolume", "Efectos de sonido (SFX)", MasterVolumeSlider.Channel.Effects, -72f);
+        AddVolumeRow(panel, template, "MusicVolume", "Música ambiental", MasterVolumeSlider.Channel.Music, -144f);
+    }
+
+    private static void AddVolumeRow(Transform panel, Transform template, string name, string label,
+        MasterVolumeSlider.Channel channel, float offset)
+    {
+        RectTransform Copy(string suffix)
+        {
+            var source = (RectTransform)template.Find("MasterVolume" + suffix);
+            var target = (RectTransform)panel.Find(name + suffix);
+            if (target == null)
+                target = UnityEngine.Object.Instantiate(source, panel, false);
+            target.name = name + suffix;
+            target.anchoredPosition = source.anchoredPosition + Vector2.up * offset;
+            return target;
+        }
+
+        Copy("Label").GetComponent<TMP_Text>().text = label;
+        var percentage = Copy("Percent").GetComponent<TMP_Text>();
+        var slider = Copy("").GetComponent<MasterVolumeSlider>();
+        var serialized = new SerializedObject(slider);
+        serialized.FindProperty("channel").enumValueIndex = (int)channel;
+        serialized.FindProperty("percentage").objectReferenceValue = percentage;
+        serialized.ApplyModifiedPropertiesWithoutUndo();
     }
 
     private static AudioClip Import(string path, bool music)

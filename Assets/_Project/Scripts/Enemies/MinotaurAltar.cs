@@ -1,9 +1,6 @@
 using UnityEngine;
-#if ENABLE_INPUT_SYSTEM && !ENABLE_LEGACY_INPUT_MANAGER
-using UnityEngine.InputSystem;
-#endif
 
-public sealed class MinotaurAltar : MonoBehaviour
+public sealed class MinotaurAltar : MonoBehaviour, IMapInteraction
 {
     [SerializeField] private GameObject bossPrefab;
     [SerializeField] private Transform spawnPoint, enemyContainer;
@@ -14,21 +11,25 @@ public sealed class MinotaurAltar : MonoBehaviour
     [SerializeField] private string summonName;
     private Transform player;
     private MinotaurBoss boss;
+    private string bossName;
     public bool Summoned { get; private set; }
     private void Start()
     {
         var obj = GameObject.FindGameObjectWithTag("Player"); player = obj != null ? obj.transform : null;
         if (portal != null) portal.gameObject.SetActive(false);
+        bossName = !string.IsNullOrEmpty(summonName) ? summonName :
+            bossPrefab.GetComponent<ForestEnemyVisual>() != null ? "Roble Hueco" : "Minotauro";
     }
     private void Update()
     {
-        if (Summoned || player == null) return;
-        bool near = Vector3.Distance(player.position, transform.position) <= interactionRadius;
-        string title = !string.IsNullOrEmpty(summonName) ? summonName :
-            bossPrefab.GetComponent<ForestEnemyVisual>() != null ? "Roble Hueco" : "Minotauro";
-        ui.SetPrompt(near && !PauseManager.IsPaused ? $"[E] Invocar al {title}" : "");
-        if (near && InteractPressed()) TrySummon(player);
+        if (Summoned || player == null || PauseManager.IsPaused) return;
+        float distance = (player.position - transform.position).sqrMagnitude;
+        if (distance <= interactionRadius * interactionRadius)
+            InteractionPrompt.Offer(this, distance, "Invocar a " + bossName, "Altar del jefe");
     }
+
+    bool IMapInteraction.TryInteract() => TrySummon(player);
+
     public bool TrySummon(Transform target)
     {
         if (Summoned || PauseManager.IsPaused || target == null || !target.CompareTag("Player") ||
@@ -36,7 +37,7 @@ public sealed class MinotaurAltar : MonoBehaviour
             !target.TryGetComponent<Health>(out var health) || health.IsDead) return false;
         if (PoolManager.Instance == null || !BossGround.TrySample(spawnPoint.position, out var ground))
         { Debug.LogError("Altar: falta PoolManager o terreno válido para invocar.", this); return false; }
-        Summoned = true; ui.SetPrompt("");
+        Summoned = true;
         var instance = PoolManager.Instance.Get(bossPrefab, ground, Quaternion.identity);
         instance.transform.SetParent(enemyContainer, true);
         boss = instance.GetComponent<MinotaurBoss>(); boss.Initialize(target, endsRun: victoryPanel != null);
@@ -57,15 +58,7 @@ public sealed class MinotaurAltar : MonoBehaviour
         if (portal == null) return;
         portal.transform.position = position;
         portal.gameObject.SetActive(true);
-        portal.Initialize(ui);
+        portal.Initialize();
     }
     private void OnDestroy() { if (boss != null) boss.Defeated -= HandleDefeat; }
-    public static bool InteractPressed()
-    {
-#if ENABLE_INPUT_SYSTEM && !ENABLE_LEGACY_INPUT_MANAGER
-        return Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame;
-#else
-        return Input.GetKeyDown(KeyCode.E);
-#endif
-    }
 }

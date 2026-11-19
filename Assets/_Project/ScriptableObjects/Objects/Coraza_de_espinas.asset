@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Coraza_de_espinas
   m_EditorClassIdentifier: Assembly-CSharp::ChestItemData
   displayName: Coraza de espinas
+  icon: {fileID: -1096777793, guid: 733a0b7373bb840c0b156d7dcba9defd, type: 3}
   description: "+20 armadura, +15% PS m\xE1ximos y +40 espinas."
   rarity: 3
   maxCopies: 3

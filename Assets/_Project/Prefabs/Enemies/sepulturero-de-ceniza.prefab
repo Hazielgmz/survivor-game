@@ -188,7 +188,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d7da47b8535b455479f84fcead566c0d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MinotaurBoss
-  data: {fileID: 11400000, guid: d76406a1d28d87b4f88087bc04b0e9eb, type: 2}
+  data: {fileID: 11400000, guid: ae7a658d8e5d94722854f1f1315bb90c, type: 2}
   animator: {fileID: 6905326297179756538}
   sprite: {fileID: 1184472796377882943}
   windup: 0.55

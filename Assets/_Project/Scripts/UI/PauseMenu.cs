@@ -1,6 +1,5 @@
 using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.EventSystems;
 #if ENABLE_INPUT_SYSTEM && !ENABLE_LEGACY_INPUT_MANAGER
 using UnityEngine.InputSystem;
@@ -13,12 +12,10 @@ public class PauseMenu : MonoBehaviour
     public InventoryPanel inventoryPanel;
     public StatsPanel statsPanel;
     public TooltipUI tooltip;
-    public TMP_Text summary, confirmMessage, sensitivityPercent, zoomPercent;
+    public TMP_Text confirmMessage, sensitivityPercent, zoomPercent;
     public UnityEngine.UI.Button continueButton, optionsButton, restartButton, exitButton, backButton, yesButton, noButton;
     public UnityEngine.UI.Slider sensitivitySlider, zoomSlider;
-    [SerializeField] private string mainMenuSceneName = "MainMenu", restartSceneName = "Map1", mapDisplayName;
-    private PlayerExperience experience;
-    private RunStats runStats;
+    [SerializeField] private string mainMenuSceneName = "MainMenu", restartSceneName = "Map1";
     private string pendingScene;
     private bool opened;
     private void Awake()
@@ -39,13 +36,9 @@ public class PauseMenu : MonoBehaviour
         var player = GameObject.FindGameObjectWithTag("Player");
         if (player != null)
         {
-            experience = player.GetComponent<PlayerExperience>();
             inventoryPanel.Bind(player.GetComponent<PlayerInventory>());
             statsPanel.Bind(player.GetComponent<PlayerStats>());
         }
-#pragma warning disable CS0618
-        runStats = FindFirstObjectByType<RunStats>();
-#pragma warning restore CS0618
     }
     private void Update()
     {
@@ -54,7 +47,7 @@ public class PauseMenu : MonoBehaviour
 #else
         bool escape = Input.GetKeyDown(KeyCode.Escape);
 #endif
-        if (!escape) return;
+        if (!escape || MapTransition.IsActive) return;
         if (!opened) { if (!PauseManager.IsPaused) Open(); }
         else if (optionsPanel.activeSelf || confirmPanel.activeSelf) ShowMain();
         else Close();
@@ -65,9 +58,6 @@ public class PauseMenu : MonoBehaviour
         AudioManager.PlayUi(SoundCue.Pause);
         opened = true; PauseManager.Request(this); content.SetActive(true); ShowMain();
         inventoryPanel.Refresh(); statsPanel.Refresh();
-        int seconds = runStats != null ? Mathf.CeilToInt(runStats.TimeRemaining) : 0;
-        summary.text = (string.IsNullOrEmpty(mapDisplayName) ? SceneManager.GetActiveScene().name : mapDisplayName)
-            + $"\nNivel: {(experience != null ? experience.Level : 1)}\nTiempo restante: {seconds/60:00}:{seconds%60:00}\nBajas: {(runStats != null ? runStats.Kills : 0)}\nDinero: {(runStats != null ? runStats.Money : 0)}";
     }
     public void Close()
     {
@@ -98,11 +88,8 @@ public class PauseMenu : MonoBehaviour
     private void LoadConfirmed()
     {
         if (string.IsNullOrEmpty(pendingScene)) return;
-        string scene = pendingScene;
-        var character = GameSession.Ensure().Character;
-        GameSession.NewRun();
-        if (scene == restartSceneName) GameSession.Ensure().Character = character;
-        Close(); PauseManager.ClearAll(); SceneManager.LoadScene(scene);
+        var character = pendingScene == restartSceneName ? GameSession.Ensure().Character : null;
+        MapTransition.StartRun(pendingScene, character);
     }
     private static void Select(GameObject obj) { if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(obj); }
     [ContextMenu("Aplicar tema")]

@@ -244,8 +244,8 @@ MonoBehaviour:
   - {fileID: 2800000, guid: bed1fba2a10954c55aea027d34655a68, type: 3}
   rendererTarget: {fileID: 7751736837706198270}
   attackDuration: 0.8
-  rangedDistance: 8
-  projectileSpeed: 6
+  rangedDistance: 4
+  projectileSpeed: 4
   jumpSpeed: 4.5
   jumpForwardSpeed: 5
   rootsRadius: 1.6

@@ -18,6 +18,10 @@ public class HudController : MonoBehaviour
     private bool subscribed;
     private int displayedSecond = -1;
     private int displayedKills = -1;
+    private bool displayedOvertime;
+    private Color normalTimerColor;
+
+    private void Awake() => normalTimerColor = timerText.color;
 
     private void Start()
     {
@@ -63,9 +67,8 @@ public class HudController : MonoBehaviour
             runStats.OnKillsChanged += UpdateKills;
             runStats.OnMoneyChanged += UpdateMoney;
             runStats.OnTimerFinished += FinishTimer;
-            UpdateTimer(Mathf.CeilToInt(runStats.TimeRemaining));
+            UpdateTimer(runStats.DisplayedSecond);
             UpdateMoney(runStats.Money);
-            if (runStats.TimerFinished) FinishTimer();
             UpdateKills(runStats.Kills);
         }
     }
@@ -102,16 +105,15 @@ public class HudController : MonoBehaviour
 
     private void UpdateTimer(int second)
     {
-        if (second == displayedSecond) return;
+        bool overtime = runStats.TimerFinished;
+        if (second == displayedSecond && overtime == displayedOvertime) return;
         displayedSecond = second;
-        timerText.text = $"{second / 60:00}:{second % 60:00}";
+        displayedOvertime = overtime;
+        timerText.color = overtime ? timerFinishedColor : normalTimerColor;
+        timerText.text = $"{(overtime ? "+" : "")}{second / 60:00}:{second % 60:00}";
     }
 
-    private void FinishTimer()
-    {
-        UpdateTimer(0);
-        timerText.color = timerFinishedColor;
-    }
+    private void FinishTimer() => UpdateTimer(runStats.DisplayedSecond);
 
     private void UpdateMoney(int total)
     {

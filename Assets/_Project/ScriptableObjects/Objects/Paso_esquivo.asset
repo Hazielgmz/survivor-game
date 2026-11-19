@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Paso_esquivo
   m_EditorClassIdentifier: Assembly-CSharp::ChestItemData
   displayName: Paso esquivo
+  icon: {fileID: 602110126, guid: 733a0b7373bb840c0b156d7dcba9defd, type: 3}
   description: "+4% evasi\xF3n. Al esquivar, +15% velocidad durante 1,5 s."
   rarity: 0
   maxCopies: 10

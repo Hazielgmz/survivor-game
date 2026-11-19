@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Marca_del_cazador
   m_EditorClassIdentifier: Assembly-CSharp::ChestItemData
   displayName: Marca del cazador
+  icon: {fileID: 571417924, guid: 733a0b7373bb840c0b156d7dcba9defd, type: 3}
   description: "Cada 100 bajas: +1% da\xF1o, hasta +30% por copia."
   rarity: 3
   maxCopies: 2

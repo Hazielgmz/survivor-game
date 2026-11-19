@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Runa_del_altar
   m_EditorClassIdentifier: Assembly-CSharp::ChestItemData
   displayName: Runa del altar
-  description: 'Carga de altar +30% y descarga a mitad de velocidad. Pendiente: el
-    altar actual se activa con E.'
+  icon: {fileID: 771201761, guid: 733a0b7373bb840c0b156d7dcba9defd, type: 3}
+  description: "Carga de altares de bendici\xF3n +30% y descarga a mitad de velocidad
+    por copia."
   rarity: 1
   maxCopies: 2
   modifiers: []

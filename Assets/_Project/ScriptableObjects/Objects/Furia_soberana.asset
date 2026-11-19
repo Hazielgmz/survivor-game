@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Furia_soberana
   m_EditorClassIdentifier: Assembly-CSharp::ChestItemData
   displayName: Furia soberana
+  icon: {fileID: 1413796921, guid: 733a0b7373bb840c0b156d7dcba9defd, type: 3}
   description: "+30% da\xF1o y +20% velocidad de ataque."
   rarity: 4
   maxCopies: 2

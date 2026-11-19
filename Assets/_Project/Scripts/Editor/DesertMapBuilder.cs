@@ -45,7 +45,7 @@ public static class DesertMapBuilder
         var rock=Material("Sandstone",new Color(.56f,.32f,.16f));
         var wood=Material("DryWood",new Color(.28f,.19f,.12f));
         var grass=Material("DryGrass",new Color(.57f,.43f,.20f));
-        string pack="Assets/ThirdParty/Polytope Studio/Lowpoly_Environments/Prefabs/";
+        string pack="Assets/_Project/Art/Environment/Imported/Polytope Studio/Lowpoly_Environments/Prefabs/";
         for(int i=0;i<160;i++)
         {
             float x=(float)rng.NextDouble()*96+2,z=(float)rng.NextDouble()*96+2;

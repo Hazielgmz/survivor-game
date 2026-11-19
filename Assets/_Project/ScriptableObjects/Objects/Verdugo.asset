@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Verdugo
   m_EditorClassIdentifier: Assembly-CSharp::ChestItemData
   displayName: Verdugo
+  icon: {fileID: -165215310, guid: 733a0b7373bb840c0b156d7dcba9defd, type: 3}
   description: Remata enemigos no jefes bajo 8% PS; +4 puntos por copia extra.
   rarity: 2
   maxCopies: 4

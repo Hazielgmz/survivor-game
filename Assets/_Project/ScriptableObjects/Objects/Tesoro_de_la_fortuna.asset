@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Tesoro_de_la_fortuna
   m_EditorClassIdentifier: Assembly-CSharp::ChestItemData
   displayName: Tesoro de la fortuna
+  icon: {fileID: -2024927045, guid: 733a0b7373bb840c0b156d7dcba9defd, type: 3}
   description: +40% dinero y +30% suerte.
   rarity: 3
   maxCopies: 10

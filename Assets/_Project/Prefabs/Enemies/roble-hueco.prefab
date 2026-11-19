@@ -188,13 +188,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d7da47b8535b455479f84fcead566c0d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MinotaurBoss
-  data: {fileID: 11400000, guid: d76406a1d28d87b4f88087bc04b0e9eb, type: 2}
+  data: {fileID: 11400000, guid: b1f2f85125279449886042b92001cdd3, type: 2}
   animator: {fileID: 6905326297179756538}
   sprite: {fileID: 1184472796377882943}
   windup: 0.55
   recovery: 0.65
   gravity: 28
   artworkFacesLeft: 1
+  rootsRange: 14
+  rootsWarning: 0.85
+  sweepHalfAngle: 75
+  sweepRange: 3.2
+  throwRange: 10
+  throwRadius: 1.45
+  flightDuration: 1
+  flightHeight: 3.2
+  explosionDuration: 0.28
 --- !u!114 &2751627752113679006
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -249,6 +258,7 @@ MonoBehaviour:
   jumpForwardSpeed: 5
   rootsRadius: 1.6
   sporePrefab: {fileID: 0}
+  emberSpread: 18
 --- !u!1 &6324940509045918200
 GameObject:
   m_ObjectHideFlags: 0

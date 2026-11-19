@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Eco_del_hechizo
   m_EditorClassIdentifier: Assembly-CSharp::ChestItemData
   displayName: Eco del hechizo
+  icon: {fileID: -1253632792, guid: 733a0b7373bb840c0b156d7dcba9defd, type: 3}
   description: "Cada d\xE9cimo ataque autom\xE1tico a\xF1ade un proyectil por copia."
   rarity: 3
   maxCopies: 3

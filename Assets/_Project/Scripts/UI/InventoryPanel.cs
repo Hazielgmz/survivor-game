@@ -10,11 +10,25 @@ public class InventoryPanel : MonoBehaviour
     private PlayerInventory inventory;
     private TooltipUI tooltip;
     private UITheme theme;
+    private ChestItemInventoryView objectView;
+    private TMP_Text toolsEmpty;
     private bool warned;
     public void Build(TooltipUI tooltipUI, UITheme uiTheme)
     {
         tooltip = tooltipUI; theme = uiTheme;
         if (powerViews.Count > 0) return;
+        ((RectTransform)powersRow).anchoredPosition = new Vector2(0f, -67f);
+        var toolsRect = (RectTransform)itemsGrid;
+        toolsRect.anchoredPosition = new Vector2(0f, -206f);
+        toolsRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 72f);
+        var emptyRect = GameUiLayout.CreateRect("Sin herramientas", toolsRect.parent);
+        GameUiLayout.Position(emptyRect, new Vector2(.5f, 1f), new Vector2(.5f, 1f),
+            new Vector2(0f, -206f), new Vector2(472f, 72f));
+        toolsEmpty = GameUiLayout.Text(emptyRect, theme, 21, theme.dimTextColor, TextAlignmentOptions.Center);
+        toolsEmpty.text = "Aún no tienes herramientas";
+        objectView = FindAnyObjectByType<ChestItemInventoryView>(FindObjectsInactive.Include);
+        if (objectView == null) objectView = gameObject.AddComponent<ChestItemInventoryView>();
+        objectView.Build((RectTransform)powersRow.parent, theme, tooltip);
         for (int i = 0; i < powerSlots; i++) powerViews.Add(Instantiate(powerSlotPrefab, powersRow));
         var source = FindAnyObjectByType<PlayerInventory>();
         int slots = source != null ? source.MaxTools : PlayerInventory.DefaultToolSlots;
@@ -61,6 +75,8 @@ public class InventoryPanel : MonoBehaviour
             }
             view.GetComponent<TooltipTrigger>().Configure(tooltip, full ? data.displayName : null, full ? (entry.count >= inventory.ToolLimit(data) ? "MAX" : $"Herramienta · Nivel {entry.count}/{inventory.ToolLimit(data)}") : null, full ? data.description : null);
         }
+        if (toolsEmpty != null) toolsEmpty.gameObject.SetActive(items == null || items.Count == 0);
+        objectView?.Refresh(inventory != null ? inventory.ChestItems : null);
         if (items != null && items.Count > itemViews.Count && !warned) { warned = true; Debug.LogWarning("El inventario tiene más herramientas que espacios visibles.", this); }
     }
 }

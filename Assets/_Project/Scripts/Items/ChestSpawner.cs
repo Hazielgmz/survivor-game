@@ -98,6 +98,13 @@ public sealed class ChestSpawner : MonoBehaviour
             if (!(hit is TerrainCollider) && hit.transform != player && !hit.transform.IsChildOf(player)) return false;
         return true;
     }
+    internal bool HasChestNear(Vector3 position, float distance)
+    {
+        foreach (var location in locations)
+            if (HorizontalDistanceSquared(location, position) < distance * distance) return true;
+        return false;
+    }
+
     private static float HorizontalDistanceSquared(Vector3 a, Vector3 b)
     {
         float dx=a.x-b.x, dz=a.z-b.z;
@@ -179,18 +186,34 @@ public sealed class ChestSpawner : MonoBehaviour
         AudioManager.PlayUi(SoundCue.Reward);
         pendingReward = null;
     }
-    private void OnGUI()
+    private void Update()
     {
         if (player == null || PauseManager.IsPaused || pendingReward != null) return;
-        ChestInteraction closest = null; float distance = 12.25f;
+        ChestInteraction closest = null;
+        float distance = 12.25f;
         foreach (var chest in spawned)
         {
             if (chest == null || chest.Opened) continue;
-            float sqr = (chest.transform.position - player.position).sqrMagnitude;
-            if (sqr < distance) { distance = sqr; closest = chest; }
+            float squared = (chest.transform.position - player.position).sqrMagnitude;
+            if (squared > distance) continue;
+            distance = squared;
+            closest = chest;
         }
         if (closest == null) return;
-        string prompt = closest.Paid ? $"[E] Cofre Crowned · {Price} dinero" : "[E] Cofre Epic · Gratis";
-        GUI.Box(new Rect(Screen.width / 2f - 160, Screen.height - 110, 320, 40), prompt);
+
+        if (!closest.Paid)
+        {
+            InteractionPrompt.Offer(closest, distance, "Abrir cofre", "Cofre Epic · Gratis");
+            return;
+        }
+        int price = Price;
+        int missing = Mathf.Max(0, price - run.Money);
+        string description = missing switch
+        {
+            0 => $"Cofre Crowned · {price} monedas",
+            1 => "Cofre Crowned · Falta 1 moneda",
+            _ => $"Cofre Crowned · Faltan {missing} monedas"
+        };
+        InteractionPrompt.Offer(closest, distance, "Abrir cofre", description, missing == 0);
     }
 }

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: "Maestr\xEDa_de_poderes"
   m_EditorClassIdentifier: Assembly-CSharp::ChestItemData
   displayName: "Maestr\xEDa de poderes"
+  icon: {fileID: 758578249, guid: 733a0b7373bb840c0b156d7dcba9defd, type: 3}
   description: "Tus poderes pueden subir dos niveles m\xE1s."
   rarity: 4
   maxCopies: 1

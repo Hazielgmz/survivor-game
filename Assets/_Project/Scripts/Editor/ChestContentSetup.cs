@@ -101,7 +101,7 @@ public static class ChestContentSetup
         Add("Semilla vital", "+1,2% regeneración y +0,15% de PS máximos por segundo.", U, 10, ChestItemEffect.PercentMaxRegen, P(StatType.HealthRegen,.012f));
         Add("Tomo del aprendiz", "+15% experiencia.", U, 10, ChestItemEffect.None, P(StatType.ExperienceGain,.15f));
         Add("Fervor del ascenso", "Al subir de nivel, +8% crítico durante 6 s. El factor ×1,05 espera definición.", U, 3, ChestItemEffect.LevelCritical);
-        Add("Runa del altar", "Carga de altar +30% y descarga a mitad de velocidad. Pendiente: el altar actual se activa con E.", U, 2, ChestItemEffect.AltarCharge);
+        Add("Runa del altar", "Carga de altares de bendición +30% y descarga a mitad de velocidad por copia.", U, 2, ChestItemEffect.AltarCharge);
         Add("Pacto arriesgado", "+30% de estadística por definir; −10% PS máximos.", R, 5, ChestItemEffect.Unspecified, P(StatType.MaxHealth,-.1f));
         Add("Bastión vivo", "+12% armadura y +12% PS máximos.", R, 10, ChestItemEffect.None, P(StatType.Armor,.12f), P(StatType.MaxHealth,.12f));
         Add("Furia pesada", "+35% daño y −8% velocidad de ataque.", R, 5, ChestItemEffect.None, P(StatType.Damage,.35f), P(StatType.AttackSpeed,-.08f));
@@ -131,7 +131,7 @@ public static class ChestContentSetup
     }
     private static void ConfigureScenes()
     {
-        const string source = "Assets/ThirdParty/Stylized 3D Animated Chests – FREE Demo/URP/Chsets/";
+        const string source = "Assets/_Project/Art/Environment/Imported/Animated Chests/URP/Chsets/";
         string prefabFolder = Root + "Prefabs/Environment";
         string epicPath = prefabFolder + "/EpicChest.prefab";
         string crownPath = prefabFolder + "/CrownedChest.prefab";

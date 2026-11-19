@@ -12,6 +12,7 @@ public enum ChestItemEffect
 public sealed class ChestItemData : ScriptableObject
 {
     public string displayName;
+    public Sprite icon;
     [TextArea] public string description;
     public UpgradeRarity rarity;
     [Min(1)] public int maxCopies = 1;

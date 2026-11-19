@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Poder_dual
   m_EditorClassIdentifier: Assembly-CSharp::ChestItemData
   displayName: Poder dual
+  icon: {fileID: -2034521923, guid: 733a0b7373bb840c0b156d7dcba9defd, type: 3}
   description: "+15% da\xF1o y +15% de estad\xEDstica por definir."
   rarity: 3
   maxCopies: 10

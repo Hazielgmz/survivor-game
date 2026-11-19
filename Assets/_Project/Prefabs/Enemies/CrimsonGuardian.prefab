@@ -5416,6 +5416,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: CrimsonGuardian
       objectReference: {fileID: 0}
+    - target: {fileID: 3895590551070622642, guid: acdc8cd6ce6a5364c897899178972cdf, type: 3}
+      propertyPath: data
+      value: 
+      objectReference: {fileID: 11400000, guid: bb624065650be491087c9936c2a2c7ec, type: 2}
     - target: {fileID: 6905326297179756538, guid: acdc8cd6ce6a5364c897899178972cdf, type: 3}
       propertyPath: m_Controller
       value: 

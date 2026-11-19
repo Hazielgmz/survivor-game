@@ -107,7 +107,7 @@ public static class ForestEnemySetup
             if (kind == ForestEnemyVisual.Kind.Mushroom || kind == ForestEnemyVisual.Kind.Lantern)
                 settings.FindProperty("sporePrefab").objectReferenceValue = spore;
             if (kind == ForestEnemyVisual.Kind.Lantern)
-                settings.FindProperty("projectileSpeed").floatValue = 6f;
+                settings.FindProperty("projectileSpeed").floatValue = 4f;
             if (kind == ForestEnemyVisual.Kind.Wolf)
             {
                 settings.FindProperty("jumpSpeed").floatValue = 5f;

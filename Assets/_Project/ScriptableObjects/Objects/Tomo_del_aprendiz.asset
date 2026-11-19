@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Tomo_del_aprendiz
   m_EditorClassIdentifier: Assembly-CSharp::ChestItemData
   displayName: Tomo del aprendiz
+  icon: {fileID: 1437253378, guid: 733a0b7373bb840c0b156d7dcba9defd, type: 3}
   description: +15% experiencia.
   rarity: 1
   maxCopies: 10

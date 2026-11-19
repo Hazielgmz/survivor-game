@@ -74,7 +74,7 @@ public static class Map2Setup
         var terrainMaterial=AssetDatabase.FindAssets("t:Material").Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<Material>).FirstOrDefault(m=>m!=null && m.shader.name=="Universal Render Pipeline/Terrain/Lit");
         if(terrainMaterial!=null) terrain.materialTemplate=terrainMaterial;
         terrainGO.isStatic=true;
-        string basePath="Assets/ThirdParty/Polytope Studio/Lowpoly_Environments/Prefabs/";
+        string basePath="Assets/_Project/Art/Environment/Imported/Polytope Studio/Lowpoly_Environments/Prefabs/";
         string[] paths={basePath+"Trees/PT_Pine_Tree_03_dead.prefab",basePath+"Trees/PT_Fruit_Tree_01_dead.prefab",basePath+"Trees/PT_Pine_Tree_03_stump.prefab",basePath+"Rocks/PT_Generic_Rock_01.prefab",basePath+"Shrubs/PT_Generic_Shrub_01_dead.prefab"};
         EnsureFolder(Root+"Prefabs/Environment");
         var prefabs=paths.Select(path=> {
@@ -109,7 +109,6 @@ public static class Map2Setup
         foreach(var scaler in ui.GetComponentsInChildren<UnityEngine.UI.CanvasScaler>(true))
         { scaler.uiScaleMode=UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(1920,1080); }
         var run=UnityEngine.Object.FindAnyObjectByType<RunStats>(); var serialized=new SerializedObject(run);serialized.FindProperty("startSeconds").floatValue=600;serialized.ApplyModifiedPropertiesWithoutUndo();
-        foreach(var menu in ui.GetComponentsInChildren<PauseMenu>(true)) { var so=new SerializedObject(menu);var title=so.FindProperty("mapDisplayName");if(title!=null)title.stringValue="Map2 · Bosque marchito";so.ApplyModifiedPropertiesWithoutUndo(); }
         var scenes=EditorBuildSettings.scenes.ToList();
         scenes.RemoveAll(s=>s.path==scene.path); scenes.Add(new EditorBuildSettingsScene(scene.path,true));EditorBuildSettings.scenes=scenes.ToArray();
         EditorSceneManager.MarkSceneDirty(scene);EditorSceneManager.SaveScene(scene);AssetDatabase.SaveAssets();

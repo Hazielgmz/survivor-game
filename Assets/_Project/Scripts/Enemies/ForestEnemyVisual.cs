@@ -9,8 +9,8 @@ public sealed class ForestEnemyVisual : MonoBehaviour
     [SerializeField] private Texture2D[] sheets;
     [SerializeField] private SpriteRenderer rendererTarget;
     [SerializeField, Min(0.1f)] private float attackDuration = 0.8f;
-    [SerializeField, Min(0.1f)] private float rangedDistance = 8f;
-    [SerializeField, Min(0.1f)] private float projectileSpeed = 9f;
+    [SerializeField, Min(0.1f)] private float rangedDistance = 4f;
+    [SerializeField, Min(0.1f)] private float projectileSpeed = 6f;
     [SerializeField, Min(0.1f)] private float jumpSpeed = 4.5f;
     [SerializeField, Min(0.1f)] private float jumpForwardSpeed = 5f;
     [SerializeField, Min(0.1f)] private float rootsRadius = 1.6f;

@@ -1,7 +1,6 @@
 using System.Collections;
 using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 
@@ -88,13 +87,8 @@ public sealed class GameOverPanel : MonoBehaviour
     private void Restart() => Load(restartScene);
     private void Load(string scene)
     {
-        if (!Application.CanStreamedLevelBeLoaded(scene))
-        { Debug.LogError($"Game over: la escena '{scene}' no existe o no está habilitada en Build Settings.", this); return; }
-        var character = GameSession.Ensure().Character;
-        GameSession.NewRun();
-        if (scene == restartScene) GameSession.Ensure().Character = character;
-        stats?.ResetRun(); PauseManager.ClearAll(); Time.timeScale = 1f;
-        SceneManager.LoadScene(scene);
+        var character = scene == restartScene ? GameSession.Ensure().Character : null;
+        MapTransition.StartRun(scene, character);
     }
     private void OnDisable()
     {

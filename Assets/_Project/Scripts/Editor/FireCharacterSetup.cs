@@ -22,11 +22,7 @@ public static class FireCharacterSetup
         Folder(FireData.TrimEnd('/'));
         Folder(Animations.TrimEnd('/'));
 
-        var flame = MakeProjectile("Lanzallamas", "flame", 0f, 1.2f);
-        flame.piercing = true;
-        flame.fixedProjectileCount = true;
-        flame.hitRadius = 0.8f;
-        flame.streamLength = 5f;
+        var starting = MakeStartingShot();
         var burst = MakeProjectile("Estallido", "burst", 10f, 2f);
         burst.explosionRadius = 1.6f;
         burst.explosionDamageMultiplier = 1f;
@@ -44,8 +40,6 @@ public static class FireCharacterSetup
         meteor.impactFramesPerSecond = 12f;
         meteor.impactFrames = Frames(Effects + "meteor_impact", bottomAligned: true);
 
-        var starting = MakePower("Lanzallamas", "Escupe un chorro continuo de fuego que atraviesa a los enemigos.", flame, 11f, 1.7f, 5f,
-            PowerStat.Damage, PowerStat.Cooldown, PowerStat.CriticalChance, PowerStat.AttackSpeed, PowerStat.Area);
         var impact = MakePower("Estallido", "Un proyectil que explota al golpear a un enemigo.", burst, 14f, 3.3f, 12f,
             PowerStat.Damage, PowerStat.Cooldown, PowerStat.Projectiles, PowerStat.CriticalChance, PowerStat.AttackSpeed, PowerStat.Area);
         var strike = MakePower("Meteoro", "Marca una zona y deja caer un rayo de fuego que explota.", meteor, 20f, 5f, 12f,
@@ -77,6 +71,45 @@ public static class FireCharacterSetup
             throw new System.InvalidOperationException("No se pudo guardar MainMenu.");
         AssetDatabase.SaveAssets();
         Debug.Log("Mago de fuego y tres poderes instalados.");
+    }
+
+    private static ProjectilePowerData MakeStartingShot()
+    {
+        var water = AssetDatabase.LoadAssetAtPath<CharacterData>(Root + "ScriptableObjects/Characters/MaleAdventurer.asset");
+        if (water?.startingPower is not ProjectilePowerData shot || shot.projectile == null)
+            throw new System.InvalidOperationException("Falta el Disparo de agua que sirve de base al Disparo de fuego.");
+
+        var frames = Frames(Effects + "fireball");
+        var projectile = StartingShotAsset<ProjectileData>("Projectile");
+        EditorUtility.CopySerialized(shot.projectile, projectile);
+        projectile.name = "FireSphere_Projectile";
+        projectile.frames = frames;
+        projectile.speed = 9f;
+        EditorUtility.SetDirty(projectile);
+
+        var power = StartingShotAsset<ProjectilePowerData>("Power");
+        EditorUtility.CopySerialized(shot, power);
+        power.name = "FireSphere_Power";
+        power.displayName = "Disparo de fuego";
+        power.description = "Lanza esferas de fuego al enemigo más cercano.";
+        power.element = AssetDatabase.LoadAssetAtPath<ElementData>(Root + "ScriptableObjects/Powers/Elements/Element_Fire.asset");
+        power.projectile = projectile;
+        power.icon = frames[0];
+        power.castSound = SoundCue.FireShot;
+        EditorUtility.SetDirty(power);
+        return power;
+    }
+
+    private static T StartingShotAsset<T>(string kind) where T : ScriptableObject
+    {
+        string path = FireData + $"FireSphere_{kind}.asset";
+        string previous = FireData + $"Lanzallamas_{kind}.asset";
+        if (AssetDatabase.LoadAssetAtPath<T>(path) == null && AssetDatabase.LoadAssetAtPath<T>(previous) != null)
+        {
+            string error = AssetDatabase.MoveAsset(previous, path);
+            if (!string.IsNullOrEmpty(error)) throw new System.InvalidOperationException(error);
+        }
+        return Asset<T>(path);
     }
 
     private static AnimatorController BuildAnimator()

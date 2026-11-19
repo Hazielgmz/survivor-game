@@ -4,7 +4,10 @@ using UnityEngine;
 [RequireComponent(typeof(UnityEngine.UI.Slider))]
 public sealed class MasterVolumeSlider : MonoBehaviour
 {
+    public enum Channel { Master, Effects, Music }
+
     [SerializeField] private TMP_Text percentage;
+    [SerializeField] private Channel channel;
     private UnityEngine.UI.Slider slider;
     private bool changed;
 
@@ -12,7 +15,12 @@ public sealed class MasterVolumeSlider : MonoBehaviour
 
     private void OnEnable()
     {
-        float saved = GameSettings.MasterVolume;
+        float saved = channel switch
+        {
+            Channel.Effects => GameSettings.EffectsVolume,
+            Channel.Music => GameSettings.MusicVolume,
+            _ => GameSettings.MasterVolume
+        };
         slider.SetValueWithoutNotify(saved);
         ShowPercentage(saved);
         slider.onValueChanged.AddListener(ChangeVolume);
@@ -28,7 +36,12 @@ public sealed class MasterVolumeSlider : MonoBehaviour
 
     private void ChangeVolume(float value)
     {
-        GameSettings.MasterVolume = value;
+        switch (channel)
+        {
+            case Channel.Effects: GameSettings.EffectsVolume = value; break;
+            case Channel.Music: GameSettings.MusicVolume = value; break;
+            default: GameSettings.MasterVolume = value; break;
+        }
         ShowPercentage(value);
         changed = true;
     }

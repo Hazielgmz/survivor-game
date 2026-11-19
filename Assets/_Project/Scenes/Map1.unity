@@ -29968,7 +29968,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 81425779953661318, guid: 8b98ebf88b14e4b5ab5004fea00ba6ba, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1233965474}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 8b98ebf88b14e4b5ab5004fea00ba6ba, type: 3}
 --- !u!114 &282029654 stripped
@@ -44864,15 +44867,26 @@ MonoBehaviour:
   - {fileID: 5126292304128341915, guid: a39e9a4dd77e24bda9961552f568ac85, type: 3}
   enemyContainer: {fileID: 434036948}
   runStats: {fileID: 1993115651}
-  initialInterval: 8
-  finalInterval: 1.8
-  maximumAlive: 35
+  initialInterval: 4
+  finalInterval: 1.45
+  maximumAlive: 64
   minimumSpawnRadius: 15
   maximumSpawnRadius: 22
   uniformSelection: 0
+  initialWaveSize: 2
+  finalWaveSize: 7
+  initialAliveLimit: 24
+  finalHealthMultiplier: 1.4
+  finalExperienceMultiplier: 1.5
   fallbackDuration: 600
+  overtimeInterval: 0.8
+  overtimeAliveLimit: 120
   overtimeWaveMultiplier: 3
   overtimeHealthMultiplier: 1.5
+  overtimeExperienceMultiplier: 1.75
+  peakOvertimeHealthMultiplier: 2
+  peakOvertimeExperienceMultiplier: 2.5
+  overtimeRampSeconds: 300
 --- !u!1001 &434575080
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -113301,6 +113315,117 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.74313253, y: 3.8494124, z: 0.9579818}
   m_Center: {x: 0.06946382, y: 1.2169968, z: -0.075152636}
+--- !u!1 &1092163066
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1092163067}
+  - component: {fileID: 1092163068}
+  m_Layer: 0
+  m_Name: BlessingAltars
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1092163067
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1092163066}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1619810503}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1092163068
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1092163066}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e0706697976c4d019e5738830ed4117, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlessingAltarSpawner
+  altarPrefab: {fileID: 4393272983690026205, guid: 565f133cd5f934a18ae19a47a5f0e0d6, type: 3}
+  ui: {fileID: 1233965475}
+  terrain: {fileID: 202557586}
+  chests: {fileID: 1581863336}
+  bossAltar: {fileID: 2044709895}
+  chargeRadius: 3.5
+  edgeMargin: 10
+  spacing: 17
+  maxSlope: 20
+  tiers:
+  - count: 2
+    chargeSeconds: 7
+    bonusMultiplier: 1
+    extraProjectiles: 1
+  - count: 2
+    chargeSeconds: 10
+    bonusMultiplier: 1.35
+    extraProjectiles: 1
+  - count: 2
+    chargeSeconds: 13
+    bonusMultiplier: 1.75
+    extraProjectiles: 2
+  - count: 1
+    chargeSeconds: 17
+    bonusMultiplier: 2.25
+    extraProjectiles: 2
+  - count: 1
+    chargeSeconds: 22
+    bonusMultiplier: 3
+    extraProjectiles: 3
+  baseBlessings:
+  - stat: 3
+    type: 1
+    value: 0.12
+  - stat: 7
+    type: 0
+    value: 1
+  - stat: 2
+    type: 1
+    value: 0.07
+  - stat: 1
+    type: 0
+    value: 0.25
+  - stat: 0
+    type: 0
+    value: 12
+  - stat: 4
+    type: 1
+    value: 0.08
+  - stat: 14
+    type: 0
+    value: 0.04
+  - stat: 18
+    type: 0
+    value: 0.12
+  - stat: 8
+    type: 0
+    value: 5
+  - stat: 6
+    type: 1
+    value: 0.1
+  - stat: 16
+    type: 0
+    value: 8
+  - stat: 17
+    type: 1
+    value: 0.12
 --- !u!1001 &1092166413
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -128650,6 +128775,119 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.2377954, y: 2.761754, z: 0.963629}
   m_Center: {x: -0.033602953, y: 0.95719105, z: -0.05133736}
+--- !u!1001 &1233965473
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 282029655}
+    m_Modifications:
+    - target: {fileID: 6441831960450858590, guid: ad3cc118e694843869c0bc8b53d86b1d, type: 3}
+      propertyPath: m_Name
+      value: BlessingAltarUI
+      objectReference: {fileID: 0}
+    - target: {fileID: 7321967391332651683, guid: ad3cc118e694843869c0bc8b53d86b1d, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7321967391332651683, guid: ad3cc118e694843869c0bc8b53d86b1d, type: 3}
+      propertyPath: m_Pivot.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7321967391332651683, guid: ad3cc118e694843869c0bc8b53d86b1d, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7321967391332651683, guid: ad3cc118e694843869c0bc8b53d86b1d, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7321967391332651683, guid: ad3cc118e694843869c0bc8b53d86b1d, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7321967391332651683, guid: ad3cc118e694843869c0bc8b53d86b1d, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7321967391332651683, guid: ad3cc118e694843869c0bc8b53d86b1d, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7321967391332651683, guid: ad3cc118e694843869c0bc8b53d86b1d, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7321967391332651683, guid: ad3cc118e694843869c0bc8b53d86b1d, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7321967391332651683, guid: ad3cc118e694843869c0bc8b53d86b1d, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7321967391332651683, guid: ad3cc118e694843869c0bc8b53d86b1d, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7321967391332651683, guid: ad3cc118e694843869c0bc8b53d86b1d, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7321967391332651683, guid: ad3cc118e694843869c0bc8b53d86b1d, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7321967391332651683, guid: ad3cc118e694843869c0bc8b53d86b1d, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7321967391332651683, guid: ad3cc118e694843869c0bc8b53d86b1d, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7321967391332651683, guid: ad3cc118e694843869c0bc8b53d86b1d, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7321967391332651683, guid: ad3cc118e694843869c0bc8b53d86b1d, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7321967391332651683, guid: ad3cc118e694843869c0bc8b53d86b1d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7321967391332651683, guid: ad3cc118e694843869c0bc8b53d86b1d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7321967391332651683, guid: ad3cc118e694843869c0bc8b53d86b1d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: ad3cc118e694843869c0bc8b53d86b1d, type: 3}
+--- !u!224 &1233965474 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 7321967391332651683, guid: ad3cc118e694843869c0bc8b53d86b1d, type: 3}
+  m_PrefabInstance: {fileID: 1233965473}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1233965475 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 9156788029222121216, guid: ad3cc118e694843869c0bc8b53d86b1d, type: 3}
+  m_PrefabInstance: {fileID: 1233965473}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2159260eaa9da401ab35fe4b0ed8313b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlessingAltarUI
 --- !u!1001 &1234482793
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -164760,6 +164998,7 @@ Transform:
   - {fileID: 689048185}
   - {fileID: 1916322922}
   - {fileID: 1581863335}
+  - {fileID: 1092163067}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1619810504

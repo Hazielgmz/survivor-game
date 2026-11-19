@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Pacto_arriesgado
   m_EditorClassIdentifier: Assembly-CSharp::ChestItemData
   displayName: Pacto arriesgado
+  icon: {fileID: -1058037048, guid: 733a0b7373bb840c0b156d7dcba9defd, type: 3}
   description: "+30% de estad\xEDstica por definir; \u221210% PS m\xE1ximos."
   rarity: 2
   maxCopies: 5

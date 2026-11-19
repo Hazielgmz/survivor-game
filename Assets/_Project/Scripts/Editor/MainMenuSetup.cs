@@ -85,9 +85,10 @@ public static class MainMenuSetup
 
         menu.credits = Full("Créditos", root.transform).gameObject;
         page = menu.credits.transform;
-        Label(page, "Créditos", 0, 130, 720, 70, 44, true);
-        Label(page, "Desarrollado por\nHaziel Gomez y Antonio Mogollon\n\nAgradecemos al Dr. Morales Acevedo Omar Alejandro\npor enseñarnos a desarrollar en Unity.", 0, -12, 830, 188, 24);
-        Action(page, "Volver", 0, -155, 150, 42, menu.Back);
+        var creditsTitle = Label(page, "Créditos", 0, 130, 720, 70, 44, true);
+        var creditsText = Label(page, "Desarrollado por\nHaziel Gomez y Antonio Mogollon\n\nAgradecemos al Dr. Morales Acevedo Omar Alejandro\npor enseñarnos a desarrollar en Unity.", 0, -12, 830, 188, 24);
+        var creditsBack = Action(page, "Volver", 0, -155, 150, 42, menu.Back);
+        LayoutCredits(page, creditsTitle, creditsText, (RectTransform)creditsBack.transform);
 
         menu.options = Full("Ajustes", root.transform).gameObject;
         var pausePrefab = AssetDatabase.LoadAssetAtPath<PauseMenu>(Root + "Prefabs/UI/PauseMenu.prefab");
@@ -114,6 +115,44 @@ public static class MainMenuSetup
         if (!EditorSceneManager.SaveScene(scene))
             throw new System.InvalidOperationException("No se pudo guardar MainMenu.");
         Debug.Log("Menú BEST SURVIVOR guardado.");
+    }
+
+    private static void LayoutCredits(Transform page, TMP_Text title, TMP_Text text, RectTransform back)
+    {
+        var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(Root + "Art/UI/Tinos-Regular SDF.asset");
+        var university = AssetDatabase.LoadAssetAtPath<Sprite>(Root + "Art/UI/UAT-Logo-Blanco.png");
+        var engineering = AssetDatabase.LoadAssetAtPath<Sprite>(Root + "Art/UI/Facultad-Ingenieria-Tampico-Logo-Blanco.png");
+        if (font == null || university == null || engineering == null)
+            throw new System.InvalidOperationException("Faltan los recursos institucionales de Créditos.");
+
+        title.rectTransform.anchoredPosition = new Vector2(0f, 234f);
+        text.rectTransform.anchoredPosition = new Vector2(0f, -66f);
+        text.font = font;
+        back.anchoredPosition = new Vector2(0f, -210f);
+
+        var previous = page.Find("UAT y Facultad de Ingeniería Tampico");
+        if (previous != null) Object.DestroyImmediate(previous.gameObject);
+
+        var existingName = page.Find("Nombre de la universidad");
+        var universityName = existingName != null ? existingName.GetComponent<TMP_Text>()
+            : Label(page, "UNIVERSIDAD\nAUTÓNOMA DE\nTAMAULIPAS", 0f, 117f, 334f, 106f, 30);
+        universityName.gameObject.name = "Nombre de la universidad";
+        universityName.font = font;
+        universityName.color = Color.white;
+
+        InstitutionLogo(page, "Logotipo UAT", university, -278f, 186f);
+        InstitutionLogo(page, "Logotipo Facultad de Ingeniería Tampico", engineering, 284f, 208f);
+    }
+
+    private static void InstitutionLogo(Transform page, string name, Sprite sprite, float x, float width)
+    {
+        float height = width * sprite.rect.height / sprite.rect.width;
+        var existing = page.Find(name);
+        var image = existing != null ? existing.GetComponent<Image>()
+            : Box(page, name, x, 117f, width, height, Color.white);
+        image.sprite = sprite;
+        image.preserveAspect = true;
+        image.raycastTarget = false;
     }
 
     private static RectTransform Rect(string name, Transform parent, float x, float y, float width, float height)

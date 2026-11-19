@@ -27,6 +27,7 @@ MonoBehaviour:
     m_Bits: 256
   targetingRange: 12
   spreadAngle: 8
+  projectileSpacing: 1.05
   randomUpgrades: 1
   guaranteedDamagePerLevel: 0
   levels:

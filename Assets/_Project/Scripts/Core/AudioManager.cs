@@ -25,6 +25,10 @@ public sealed class AudioManager : MonoBehaviour
     private const int UiVoiceCount = 4;
     private static AudioManager instance;
     private readonly AudioSource[] music = new AudioSource[2];
+    private readonly float[] musicFades = new float[2];
+    private readonly float[] voiceGains = new float[VoiceCount];
+    private float musicLevel;
+    private float effectsLevel;
     private readonly AudioSource[] voices = new AudioSource[VoiceCount];
     private readonly float[] voiceEnds = new float[VoiceCount];
     private readonly int[] priorities = new int[VoiceCount];
@@ -51,6 +55,8 @@ public sealed class AudioManager : MonoBehaviour
         for (int i = 0; i < voices.Length; i++)
             voices[i] = NewSource("Efecto " + (i + 1), i >= VoiceCount - UiVoiceCount);
         for (int i = 0; i < lastPlayed.Length; i++) lastPlayed[i] = float.NegativeInfinity;
+        ApplyVolumeSettings();
+        GameSettings.AudioLevelsChanged += ApplyVolumeSettings;
         SceneManager.sceneLoaded += OnSceneLoaded;
         PlayerDamage.EnemyHit += OnEnemyHit;
     }
@@ -67,10 +73,19 @@ public sealed class AudioManager : MonoBehaviour
         for (int i = 0; i < music.Length; i++)
         {
             var source = music[i];
-            float target = i == currentMusic && requestedTrack != null ? musicVolume : 0;
-            source.volume = Mathf.MoveTowards(source.volume, target, Time.unscaledDeltaTime * musicVolume / fadeSeconds);
-            if (target == 0 && source.volume == 0 && source.isPlaying) source.Stop();
+            float target = i == currentMusic && requestedTrack != null ? 1f : 0f;
+            musicFades[i] = Mathf.MoveTowards(musicFades[i], target, Time.unscaledDeltaTime / fadeSeconds);
+            source.volume = musicFades[i] * musicLevel;
+            if (target == 0f && musicFades[i] == 0f && source.isPlaying) source.Stop();
         }
+    }
+
+    private void ApplyVolumeSettings()
+    {
+        musicLevel = musicVolume * GameSettings.MusicVolume;
+        effectsLevel = effectsVolume * GameSettings.EffectsVolume;
+        for (int i = 0; i < music.Length; i++) music[i].volume = musicFades[i] * musicLevel;
+        for (int i = 0; i < voices.Length; i++) voices[i].volume = voiceGains[i] * effectsLevel;
     }
 
     private AudioSource NewSource(string label, bool isFlat)
@@ -121,7 +136,8 @@ public sealed class AudioManager : MonoBehaviour
         {
             music[other].Stop();
             music[other].clip = clip;
-            music[other].volume = 0;
+            musicFades[other] = 0f;
+            music[other].volume = 0f;
             music[other].Play();
         }
         currentMusic = other;
@@ -185,7 +201,8 @@ public sealed class AudioManager : MonoBehaviour
         source.clip = effects[index];
         source.transform.position = position;
         source.pitch = priority >= 3 ? 1 : .94f + (float)pitchRandom.NextDouble() * .12f;
-        source.volume = effectsVolume * Mathf.Clamp01(gain);
+        voiceGains[selected] = Mathf.Clamp01(gain);
+        source.volume = effectsLevel * voiceGains[selected];
         priorities[selected] = priority;
         voiceEnds[selected] = now + source.clip.length / source.pitch;
         source.Play();
@@ -194,6 +211,7 @@ public sealed class AudioManager : MonoBehaviour
     private void OnDestroy()
     {
         if (instance != this) return;
+        GameSettings.AudioLevelsChanged -= ApplyVolumeSettings;
         SceneManager.sceneLoaded -= OnSceneLoaded;
         PlayerDamage.EnemyHit -= OnEnemyHit;
         instance = null;

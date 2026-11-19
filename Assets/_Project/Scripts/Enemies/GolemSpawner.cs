@@ -6,21 +6,38 @@ public sealed class GolemSpawner : MonoBehaviour
     [SerializeField] private GameObject[] golemPrefabs = new GameObject[3];
     [SerializeField] private Transform enemyContainer;
     [SerializeField] private RunStats runStats;
-    [SerializeField, Min(0.1f)] private float initialInterval = 8f;
-    [SerializeField, Min(0.1f)] private float finalInterval = 1.8f;
-    [SerializeField, Min(1)] private int maximumAlive = 35;
+    [SerializeField, Min(0.1f)] private float initialInterval = 4f;
+    [SerializeField, Min(0.1f)] private float finalInterval = 1.45f;
+    [SerializeField, Min(1)] private int maximumAlive = 64;
     [SerializeField, Min(0f)] private float minimumSpawnRadius = 15f;
     [SerializeField, Min(0f)] private float maximumSpawnRadius = 22f;
     [SerializeField] private bool uniformSelection;
+
+    [Header("Wave Size")]
+    [SerializeField, Min(1)] private int initialWaveSize = 2;
+    [SerializeField, Min(1)] private int finalWaveSize = 7;
+    [SerializeField, Min(1)] private int initialAliveLimit = 24;
+
+    [Header("Enemy Scaling")]
+    [SerializeField, Min(1f)] private float finalHealthMultiplier = 1.4f;
+    [SerializeField, Min(1f)] private float finalExperienceMultiplier = 1.5f;
+    [SerializeField, Min(1f)] private float fallbackDuration = 600f;
+
+    [Header("Overtime")]
+    [SerializeField, Min(.1f)] private float overtimeInterval = .8f;
+    [SerializeField, Min(1)] private int overtimeAliveLimit = 120;
+    [SerializeField, Min(1)] private int overtimeWaveMultiplier = 3;
+    [SerializeField, Min(1f)] private float overtimeHealthMultiplier = 1.5f;
+    [SerializeField, Min(1f)] private float overtimeExperienceMultiplier = 1.75f;
+    [SerializeField, Min(1f)] private float peakOvertimeHealthMultiplier = 2f;
+    [SerializeField, Min(1f)] private float peakOvertimeExperienceMultiplier = 2.5f;
+    [SerializeField, Min(1f)] private float overtimeRampSeconds = 300f;
 
     private readonly HashSet<GolemController> active = new HashSet<GolemController>();
     private Transform player;
     private float elapsed;
     private float nextWave;
-    private int alive;
-    [SerializeField, Min(1f)] private float fallbackDuration = 600f;
-    [SerializeField, Min(1)] private int overtimeWaveMultiplier = 3;
-    [SerializeField, Min(1f)] private float overtimeHealthMultiplier = 1.5f;
+    private bool wasOvertime;
     private Terrain[] terrains;
     private readonly List<int> eligible = new List<int>(32);
 
@@ -33,10 +50,6 @@ public sealed class GolemSpawner : MonoBehaviour
     }
 
     private void Start() => PrewarmPools();
-
-    private void OnDestroy()
-    {
-    }
 
     private void CachePlayer()
     {
@@ -65,18 +78,39 @@ public sealed class GolemSpawner : MonoBehaviour
         float progress = runStats != null
             ? Mathf.Clamp01(1f - runStats.TimeRemaining / Mathf.Max(0.01f, runStats.Duration))
             : Mathf.Clamp01(elapsed / fallbackDuration);
+        bool overtime = runStats != null ? runStats.TimerFinished : elapsed >= fallbackDuration;
+        if (overtime && !wasOvertime) nextWave = 0f;
+        wasOvertime = overtime;
         nextWave -= Time.deltaTime;
         if (nextWave > 0f) return;
-        float spawnRate=player.TryGetComponent<PlayerStats>(out var stats) ? Mathf.Max(1,stats.Get(StatType.SpawnRate)) : 1;
-        nextWave = Mathf.Lerp(initialInterval, finalInterval, progress) / spawnRate;
 
-        int waveSize = Mathf.Clamp(1 + Mathf.FloorToInt(progress * 5f), 1, 5);
-        if (runStats != null && runStats.TimerFinished) waveSize *= overtimeWaveMultiplier;
-        int count = Mathf.Min(waveSize, maximumAlive - alive);
-        for (int i = 0; i < count; i++) SpawnOne(progress);
+        float spawnRate = player.TryGetComponent<PlayerStats>(out var stats)
+            ? Mathf.Max(1f, stats.Get(StatType.SpawnRate)) : 1f;
+        float interval = overtime ? overtimeInterval : Mathf.Lerp(initialInterval, finalInterval, progress);
+        nextWave = interval / spawnRate;
+
+        int waveSize = Mathf.RoundToInt(Mathf.Lerp(initialWaveSize, finalWaveSize, progress));
+        int aliveLimit = overtime ? Mathf.Max(maximumAlive, overtimeAliveLimit)
+            : Mathf.RoundToInt(Mathf.Lerp(Mathf.Min(initialAliveLimit, maximumAlive), maximumAlive, progress));
+        if (overtime) waveSize *= overtimeWaveMultiplier;
+        int count = Mathf.Min(waveSize, aliveLimit - active.Count);
+        if (count <= 0) return;
+
+        float health = Mathf.Lerp(1f, finalHealthMultiplier, progress);
+        float experience = Mathf.Lerp(1f, finalExperienceMultiplier, progress);
+        if (overtime)
+        {
+            float overtimeElapsed = runStats != null ? runStats.OvertimeElapsed : elapsed - fallbackDuration;
+            float overtimeProgress = Mathf.Clamp01(overtimeElapsed / overtimeRampSeconds);
+            float startingHealth = Mathf.Max(finalHealthMultiplier, overtimeHealthMultiplier);
+            float startingExperience = Mathf.Max(finalExperienceMultiplier, overtimeExperienceMultiplier);
+            health = Mathf.Lerp(startingHealth, Mathf.Max(startingHealth, peakOvertimeHealthMultiplier), overtimeProgress);
+            experience = Mathf.Lerp(startingExperience, Mathf.Max(startingExperience, peakOvertimeExperienceMultiplier), overtimeProgress);
+        }
+        for (int i = 0; i < count; i++) SpawnOne(progress, health, experience);
     }
 
-    private void SpawnOne(float progress)
+    private void SpawnOne(float progress, float healthMultiplier, float experienceMultiplier)
     {
         eligible.Clear();
         float totalWeight = 0f;
@@ -104,18 +138,27 @@ public sealed class GolemSpawner : MonoBehaviour
             if (choice <= 0f) { selectedIndex = index; break; }
         }
 
-        Vector2 radial = Random.insideUnitCircle.normalized * Random.Range(minimumSpawnRadius, maximumSpawnRadius);
-        Vector3 candidate = player.position + new Vector3(radial.x, 0f, radial.y);
-        if (!TryFindGround(candidate, out Vector3 groundPoint)) return;
+        if (!TryFindSpawnPoint(out Vector3 groundPoint)) return;
         GameObject selectedPrefab = golemPrefabs[selectedIndex];
         GolemController golem = GetFromPool(selectedPrefab, groundPoint);
         if (golem == null) return;
         golem.transform.SetParent(enemyContainer, true);
         golem.transform.position = groundPoint;
-        golem.Initialize(player, this);
-        if (runStats != null && runStats.TimerFinished) golem.ScaleSpawnHealth(overtimeHealthMultiplier);
+        golem.Initialize(player, this, healthMultiplier, experienceMultiplier);
         active.Add(golem);
-        alive++;
+    }
+
+    private bool TryFindSpawnPoint(out Vector3 point)
+    {
+        // Retry off-map samples so waves stay populated near terrain boundaries.
+        for (int attempt = 0; attempt < 4; attempt++)
+        {
+            Vector2 radial = Random.insideUnitCircle.normalized * Random.Range(minimumSpawnRadius, maximumSpawnRadius);
+            var candidate = player.position + new Vector3(radial.x, 0f, radial.y);
+            if (TryFindGround(candidate, out point)) return true;
+        }
+        point = default;
+        return false;
     }
 
     private bool TryFindGround(Vector3 candidate, out Vector3 point)
@@ -144,7 +187,6 @@ public sealed class GolemSpawner : MonoBehaviour
     public void Recycle(GolemController golem)
     {
         if (golem == null || !active.Remove(golem)) return;
-        alive = Mathf.Max(0, alive - 1);
         if (PoolManager.Instance != null) PoolManager.Instance.Release(golem.gameObject);
     }
 

@@ -7,7 +7,11 @@ public sealed class BossEncounterUI : MonoBehaviour
     [SerializeField] private UnityEngine.UI.Image healthFill;
     [SerializeField] private TMP_Text healthText, prompt;
     private MinotaurBoss boss;
-    private void Awake() { healthGroup.SetActive(false); SetPrompt(""); }
+    private void Awake()
+    {
+        healthGroup.SetActive(false);
+        if (prompt != null) prompt.gameObject.SetActive(false);
+    }
     public void Bind(MinotaurBoss value)
     {
         if (boss != null) boss.HealthChanged -= UpdateHealth;
@@ -20,6 +24,5 @@ public sealed class BossEncounterUI : MonoBehaviour
         healthFill.fillAmount = maximum > 0 ? current / maximum : 0;
         healthText.text = $"{boss.DisplayName}   {Mathf.CeilToInt(current)} / {Mathf.CeilToInt(maximum)}";
     }
-    public void SetPrompt(string value) { if (prompt == null) return; prompt.text = value; prompt.gameObject.SetActive(!string.IsNullOrEmpty(value)); }
     private void OnDestroy() { if (boss != null) boss.HealthChanged -= UpdateHealth; }
 }

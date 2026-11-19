@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea61b04278008434d99a81e47093d296, type: 3}
+  m_Name: FireSphere_Projectile
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectileData
+  frames:
+  - {fileID: 21300000, guid: b707b3a7e0d5e49eb87e7a433da703ee, type: 3}
+  - {fileID: 21300000, guid: 52113a2c5da4f4c7c90899248ca73e9c, type: 3}
+  - {fileID: 21300000, guid: 2fb1745161aca4488b78b14df84be43e, type: 3}
+  - {fileID: 21300000, guid: e408a27299385424196bd1143a579f2c, type: 3}
+  - {fileID: 21300000, guid: 3c866b40e90a94a09aad5d39159e9622, type: 3}
+  - {fileID: 21300000, guid: 95279a0c4f1cf4b7e845db3baadddd29, type: 3}
+  framesPerSecond: 12
+  visualScale: 1
+  rotateToDirection: 1
+  artFacingDegrees: 0
+  movement: 0
+  speed: 9
+  lifetime: 3
+  hitRadius: 0.4
+  homingTurnRate: 180
+  piercing: 0
+  groundClearance: 0
+  fixedProjectileCount: 0
+  targetedStrike: 0
+  streamLength: 0
+  strikeMarker: {fileID: 0}
+  impactFramesPerSecond: 0
+  impactFrames: []
+  strikeWarning: 0.65
+  strikeFall: 0.28
+  strikeHeight: 6
+  slowDuration: 0
+  explosionRadius: 0
+  explosionDamageMultiplier: 0.5

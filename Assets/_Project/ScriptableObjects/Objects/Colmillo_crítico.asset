@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: "Colmillo_cr\xEDtico"
   m_EditorClassIdentifier: Assembly-CSharp::ChestItemData
   displayName: "Colmillo cr\xEDtico"
+  icon: {fileID: 1843326961, guid: 733a0b7373bb840c0b156d7dcba9defd, type: 3}
   description: "+30% da\xF1o cr\xEDtico."
   rarity: 1
   maxCopies: 10

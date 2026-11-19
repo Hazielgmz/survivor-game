@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Amuleto_afortunado
   m_EditorClassIdentifier: Assembly-CSharp::ChestItemData
   displayName: Amuleto afortunado
+  icon: {fileID: -473349469, guid: 733a0b7373bb840c0b156d7dcba9defd, type: 3}
   description: +20% suerte.
   rarity: 2
   maxCopies: 10

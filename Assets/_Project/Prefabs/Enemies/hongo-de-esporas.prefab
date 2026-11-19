@@ -244,9 +244,10 @@ MonoBehaviour:
   - {fileID: 2800000, guid: 2673a343399a84fed946a57bfad2d59a, type: 3}
   rendererTarget: {fileID: 7751736837706198270}
   attackDuration: 0.8
-  rangedDistance: 8
-  projectileSpeed: 9
+  rangedDistance: 4
+  projectileSpeed: 6
   jumpSpeed: 4.5
   jumpForwardSpeed: 5
   rootsRadius: 1.6
   sporePrefab: {fileID: 4447222974760712904, guid: 5153bd130ef114c40a3f34ae0f5d5de6, type: 3}
+  emberSpread: 18

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Placa_reforzada
   m_EditorClassIdentifier: Assembly-CSharp::ChestItemData
   displayName: Placa reforzada
+  icon: {fileID: -1610310218, guid: 733a0b7373bb840c0b156d7dcba9defd, type: 3}
   description: +5 armadura y +3% armadura.
   rarity: 0
   maxCopies: 10

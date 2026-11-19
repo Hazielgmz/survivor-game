@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: "Inversi\xF3n_b\xE9lica"
   m_EditorClassIdentifier: Assembly-CSharp::ChestItemData
   displayName: "Inversi\xF3n b\xE9lica"
+  icon: {fileID: 866174189, guid: 733a0b7373bb840c0b156d7dcba9defd, type: 3}
   description: "+10% dinero; da\xF1o \xD71,01 por cada 300 gastados, hasta \xD71,30."
   rarity: 2
   maxCopies: 1
