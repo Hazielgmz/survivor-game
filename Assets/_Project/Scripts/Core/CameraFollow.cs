@@ -32,6 +32,21 @@ public class CameraFollow : MonoBehaviour
     private Vector3 followVelocity;
     private float currentDistance;   // distancia real, suavizada hacia 'distance'
     private float zoomVelocity;
+    private Transform jackpotFocus;
+    private Vector3 jackpotPosition;
+    private Quaternion jackpotRotation;
+    private float jackpotBlend;
+    private Vector3 bossAwakeningPoint;
+    private float bossAwakeningHeight, bossAwakeningBlend;
+
+    internal void SetBossAwakening(Vector3 point, float height, float blend)
+    {
+        bossAwakeningPoint = point;
+        bossAwakeningHeight = height;
+        bossAwakeningBlend = Mathf.SmoothStep(0f, 1f, blend);
+    }
+
+    internal void SetJackpotFocus(Transform machine) => jackpotFocus = machine;
 
     private void Start()
     {
@@ -70,6 +85,44 @@ public class CameraFollow : MonoBehaviour
             currentDistance, distance, ref zoomVelocity, zoomSmoothTime);
 
         ApplyCameraPose();
+        ApplyJackpotPose();
+        ApplyBossAwakeningPose();
+    }
+
+    private void ApplyJackpotPose()
+    {
+        if (cameraTransform == null) return;
+        jackpotBlend = Mathf.MoveTowards(jackpotBlend, jackpotFocus != null ? 1f : 0f, Time.unscaledDeltaTime * 5f);
+        if (jackpotBlend <= 0f) return;
+
+        if (jackpotFocus != null)
+        {
+            jackpotPosition = jackpotFocus.position + jackpotFocus.forward * 5.3f
+                + jackpotFocus.right * 1.3f + Vector3.up * 2.6f;
+            var aim = jackpotFocus.position + Vector3.up * .12f;
+            jackpotRotation = Quaternion.LookRotation(aim - jackpotPosition);
+        }
+
+        float blend = Mathf.SmoothStep(0f, 1f, jackpotBlend);
+        cameraTransform.SetPositionAndRotation(
+            Vector3.Lerp(cameraTransform.position, jackpotPosition, blend),
+            Quaternion.Slerp(cameraTransform.rotation, jackpotRotation, blend));
+    }
+
+    private void ApplyBossAwakeningPose()
+    {
+        if (cameraTransform == null || bossAwakeningBlend <= 0f) return;
+
+        Vector3 heading = Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up).normalized;
+        heading = Quaternion.AngleAxis(24f, Vector3.up) * heading;
+        Vector3 aim = bossAwakeningPoint + Vector3.up * (bossAwakeningHeight * .55f);
+        Vector3 eye = aim - heading * Mathf.Max(5.5f, bossAwakeningHeight * 2.2f)
+            + Vector3.up * Mathf.Max(2.2f, bossAwakeningHeight);
+        if (BossGround.TrySample(eye, out Vector3 ground))
+            eye.y = Mathf.Max(eye.y, ground.y + 1.5f);
+        cameraTransform.SetPositionAndRotation(
+            Vector3.Lerp(cameraTransform.position, eye, bossAwakeningBlend),
+            Quaternion.Slerp(cameraTransform.rotation, Quaternion.LookRotation(aim - eye), bossAwakeningBlend));
     }
 
     private void OnValidate()

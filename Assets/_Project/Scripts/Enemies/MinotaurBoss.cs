@@ -12,6 +12,8 @@ public sealed class MinotaurBoss : MonoBehaviour, IDamageable, ISlowable
     [SerializeField, Min(0f)] private float recovery = 0.65f;
     [SerializeField, Min(1f)] private float gravity = 28f;
     [SerializeField] private bool artworkFacesLeft = true;
+    [SerializeField, Min(0.1f)] private float awakeningDuration = 1.65f;
+    private BossAwakening awakening;
     private CharacterController body;
     private ForestEnemyVisual forest;
     private FinalBossAttacks finalAttacks;
@@ -85,11 +87,27 @@ public sealed class MinotaurBoss : MonoBehaviour, IDamageable, ISlowable
         finalAttacks?.ResetAttacks();
         Play("Idle"); HealthChanged?.Invoke(CurrentHealth, MaxHealth);
         Ground();
+        sprite.color = Color.white;
+        body.enabled = false;
+        awakening ??= new BossAwakening(transform, sprite, animator);
+        Color energy = finalAttacks != null ? new Color(1f, .22f, .16f)
+            : IsGravedigger ? new Color(1f, .56f, .18f)
+            : forest != null ? new Color(.48f, .95f, .28f)
+            : new Color(1f, .72f, .35f);
+        awakening.Begin(awakeningDuration, body.height, energy, FindAnyObjectByType<CameraFollow>());
     }
     private Vector3 Center => transform.TransformPoint(body.center);
     private void Update()
     {
-        if (!initialized || IsDead || PauseManager.IsPaused || Time.deltaTime <= 0f) return;
+        if (!initialized || IsDead) return;
+        if (awakening.Active)
+        {
+            if (playerHealth == null || playerHealth.IsDead) awakening.Stop();
+            else awakening.Step(Time.unscaledDeltaTime);
+            if (!awakening.Active) body.enabled = true;
+            return;
+        }
+        if (PauseManager.IsPaused || Time.deltaTime <= 0f) return;
         if (playerHealth == null || playerHealth.IsDead)
         {
             pending = false;
@@ -379,7 +397,7 @@ public sealed class MinotaurBoss : MonoBehaviour, IDamageable, ISlowable
     }
     public void TakeDamage(float amount)
     {
-        if (!initialized || IsDead || amount <= 0f || float.IsNaN(amount)) return;
+        if (!initialized || IsDead || awakening.Active || amount <= 0f || float.IsNaN(amount)) return;
         CurrentHealth = Mathf.Max(0f, CurrentHealth - amount);
         if (CurrentHealth <= 0f) IsDead = true;
         HealthChanged?.Invoke(CurrentHealth, MaxHealth);
@@ -430,7 +448,18 @@ public sealed class MinotaurBoss : MonoBehaviour, IDamageable, ISlowable
         else animator.Play(name, 0, 0f);
     }
     private void OnDisable()
-    { StopAllCoroutines(); rootsEffect?.Hide(); HideSweep(); CancelThrow(); finalAttacks?.ResetAttacks(); initialized = false; pending = false; HealthChanged = null; Defeated = null; }
+    {
+        awakening?.Stop();
+        StopAllCoroutines();
+        rootsEffect?.Hide();
+        HideSweep();
+        CancelThrow();
+        finalAttacks?.ResetAttacks();
+        initialized = false;
+        pending = false;
+        HealthChanged = null;
+        Defeated = null;
+    }
     private void OnDrawGizmosSelected()
     { if (data == null) return; var cc = GetComponent<CharacterController>(); Gizmos.color = Color.red; Gizmos.DrawWireSphere(transform.TransformPoint(cc.center), MeleeRange); }
 }
