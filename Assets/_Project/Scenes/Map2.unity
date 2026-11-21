@@ -1062,6 +1062,7 @@ MonoBehaviour:
   minimumSpawnRadius: 15
   maximumSpawnRadius: 22
   uniformSelection: 0
+  ambushRadius: 12
   initialWaveSize: 2
   finalWaveSize: 7
   initialAliveLimit: 24
@@ -7577,6 +7578,8 @@ MonoBehaviour:
   edgeMargin: 8
   spacing: 12
   maxSlope: 24
+  jackpotPrefab: {fileID: 2858585353391323984, guid: 678b3892b7dd84b3c92ba1f297d41e84, type: 3}
+  jackpotCount: 2
 --- !u!1 &366348806
 GameObject:
   m_ObjectHideFlags: 0

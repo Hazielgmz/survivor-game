@@ -23,14 +23,14 @@ public sealed class ChestRewardPanel : MonoBehaviour
         sellButton.onClick.AddListener(Sell);
     }
     public void Bind(ChestSpawner owner) => spawner = owner;
-    public bool Show(ChestItemData item, int value)
+    public bool Show(ChestItemData item, int value, bool fromJackpot = false)
     {
         if (item == null || spawner == null || HasPending) return false;
         pending = item;
         saleValue = value;
         var balance = GameSession.Ensure().Balance;
         var rarity = balance.rarities[(int)item.rarity];
-        heading.text = "¡COFRE ABIERTO!";
+        heading.text = fromJackpot ? "¡PREMIO DEL JACKPOT!" : "¡COFRE ABIERTO!";
         cardBackground.color = LevelUpPanel.CardPaper;
         cardOutline.effectColor = rarity.color;
         cardCategory.text = "OBJETO";
@@ -43,6 +43,7 @@ public sealed class ChestRewardPanel : MonoBehaviour
         takeText.text = "Tomar [E]";
         sellText.text = $"Vender [V] · +{value} $";
         shownFrame = Time.frameCount;
+        if (fromJackpot) transform.SetAsLastSibling();
         gameObject.SetActive(true);
         PauseManager.Request(this);
         if (UnityEngine.EventSystems.EventSystem.current != null)

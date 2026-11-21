@@ -41,6 +41,7 @@ public sealed class GolemController : MonoBehaviour, IDamageable, ISlowable
 
     private float slowedUntil;
     public void SlowFor(float seconds) => slowedUntil = Mathf.Max(slowedUntil, Time.time + seconds);
+    private float AttackDamage => data.contactDamage * GameSession.Ensure().EnemyDifficultyMultiplier;
     private float MoveSpeed => data.moveSpeed * (Time.time < slowedUntil ? 0.55f : 1f);
 
     private void Awake()
@@ -100,7 +101,7 @@ public sealed class GolemController : MonoBehaviour, IDamageable, ISlowable
                 if (forest != null && forest.UsesProjectiles)
                 {
                     if (playerCollider != null && playerCollider.enabled)
-                        forest.Fire(AttackCenter, playerCollider.bounds.center, data.contactDamage, this);
+                        forest.Fire(AttackCenter, playerCollider.bounds.center, AttackDamage, this);
                 }
                 else if (forest != null && forest.UsesLeap)
                 {
@@ -198,8 +199,8 @@ public sealed class GolemController : MonoBehaviour, IDamageable, ISlowable
         for (int i = 0; i < count; i++)
         {
             if (attackHits[i] != playerCollider) continue;
-            if (playerDamageable is Health playerHealth) playerHealth.TakeDamageFrom(data.contactDamage, this);
-            else playerDamageable.TakeDamage(data.contactDamage);
+            if (playerDamageable is Health playerHealth) playerHealth.TakeDamageFrom(AttackDamage, this);
+            else playerDamageable.TakeDamage(AttackDamage);
             return;
         }
 
@@ -215,8 +216,8 @@ public sealed class GolemController : MonoBehaviour, IDamageable, ISlowable
                 -halfSegment, halfSegment);
             float combinedRadius = data.attackRange + radius;
             if ((AttackCenter - closest).sqrMagnitude <= combinedRadius * combinedRadius) {
-                if (playerDamageable is Health playerHealth) playerHealth.TakeDamageFrom(data.contactDamage, this);
-                else playerDamageable.TakeDamage(data.contactDamage);
+                if (playerDamageable is Health playerHealth) playerHealth.TakeDamageFrom(AttackDamage, this);
+                else playerDamageable.TakeDamage(AttackDamage);
             }
         }
     }

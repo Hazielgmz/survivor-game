@@ -1,0 +1,172 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &4487027267322320752
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8459830146271628482}
+  - component: {fileID: 4469505414229576025}
+  - component: {fileID: 2858585353391323984}
+  m_Layer: 0
+  m_Name: JackpotMachine
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8459830146271628482
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4487027267322320752}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0.6885, y: 0.6885, z: 0.6885}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 367278002025537659}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &4469505414229576025
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4487027267322320752}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.48, y: 2.52, z: 0.61}
+  m_Center: {x: 0, y: 1.26, z: -0.08}
+--- !u!114 &2858585353391323984
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4487027267322320752}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6f184970400a846828648830d840f25d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::JackpotMachine
+  cabinet: {fileID: 367278002025537659}
+  symbols:
+  - {fileID: 21300000, guid: 505bb07bcf0cb4d6bb17b4c08242739a, type: 3}
+  - {fileID: 21300000, guid: 5901ed5ad74cf4b24b14b6bca5f3f2f0, type: 3}
+  - {fileID: 21300000, guid: ebb3568d3e049498b8b3911442ab942d, type: 3}
+  - {fileID: 21300000, guid: 69eb529947d07427ca0a44d47a555052, type: 3}
+  - {fileID: 21300000, guid: b2730e691aab046faa50502b7bda76b8, type: 3}
+  - {fileID: 21300000, guid: 83e713232d8b14ec3a98e3ce6ef302cf, type: 3}
+  basePrice: 15
+  priceMultiplier: 1.2
+  lossesBeforeItem: 6
+  jackpotItems: 3
+  healFraction: 0.25
+  payoutMultiplier: 3
+  difficultyBonus: 0.05
+  ambushEnemies: 6
+  spinSeconds: 1.5
+  interactionRange: 3.5
+  jackpotWeight: 5
+  healWeight: 19
+  itemWeight: 26
+  moneyWeight: 12.5
+  badLuckWeight: 23.5
+  ambushWeight: 14
+  lossWeight: 50
+--- !u!1001 &185329388805506960
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 8459830146271628482}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: a93aaff0f2b5c48c8898cb2169f8ea22, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 2.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a93aaff0f2b5c48c8898cb2169f8ea22, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 2.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a93aaff0f2b5c48c8898cb2169f8ea22, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 2.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a93aaff0f2b5c48c8898cb2169f8ea22, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a93aaff0f2b5c48c8898cb2169f8ea22, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a93aaff0f2b5c48c8898cb2169f8ea22, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a93aaff0f2b5c48c8898cb2169f8ea22, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a93aaff0f2b5c48c8898cb2169f8ea22, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a93aaff0f2b5c48c8898cb2169f8ea22, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a93aaff0f2b5c48c8898cb2169f8ea22, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a93aaff0f2b5c48c8898cb2169f8ea22, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a93aaff0f2b5c48c8898cb2169f8ea22, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a93aaff0f2b5c48c8898cb2169f8ea22, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: a93aaff0f2b5c48c8898cb2169f8ea22, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 142da7c3f70744f2bac95d4da7937d1d, type: 2}
+    - target: {fileID: 919132149155446097, guid: a93aaff0f2b5c48c8898cb2169f8ea22, type: 3}
+      propertyPath: m_Name
+      value: Cabinet
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: a93aaff0f2b5c48c8898cb2169f8ea22, type: 3}
+--- !u!4 &367278002025537659 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: a93aaff0f2b5c48c8898cb2169f8ea22, type: 3}
+  m_PrefabInstance: {fileID: 185329388805506960}
+  m_PrefabAsset: {fileID: 0}

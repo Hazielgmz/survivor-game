@@ -11,6 +11,8 @@ public sealed class ChestSpawner : MonoBehaviour
     [SerializeField, Min(0)] private float edgeMargin = 8f;
     [SerializeField, Min(0)] private float spacing = 12f;
     [SerializeField, Range(0, 65)] private float maxSlope = 24f;
+    [SerializeField] private JackpotMachine jackpotPrefab;
+    [SerializeField, Min(0)] private int jackpotCount = 2;
     private readonly List<Vector3> locations = new List<Vector3>();
     private readonly List<ChestInteraction> spawned = new List<ChestInteraction>();
     private PlayerInventory inventory;
@@ -20,6 +22,9 @@ public sealed class ChestSpawner : MonoBehaviour
     private Transform player;
     private MinotaurAltar altar;
     private ChestItemData pendingReward;
+    private readonly Queue<ChestItemData> jackpotRewards = new Queue<ChestItemData>();
+    private bool claimingJackpot;
+    private LevelUpManager levelUp;
     public IReadOnlyList<ChestItemData> Rewards => rewards;
     private void Start()
     {
@@ -31,8 +36,10 @@ public sealed class ChestSpawner : MonoBehaviour
         terrains = FindObjectsByType<Terrain>(FindObjectsSortMode.None);
         if (terrains.Length == 0 || inventory == null || run == null || rewardPanel == null)
         { Debug.LogError("Cofres: faltan terreno, inventario, dinero o tarjeta de recompensa.", this); return; }
+        levelUp = FindAnyObjectByType<LevelUpManager>();
         rewardPanel.Bind(this);
         SpawnAll();
+        SpawnJackpots();
     }
     private void SpawnAll()
     {
@@ -81,6 +88,41 @@ public sealed class ChestSpawner : MonoBehaviour
         if (createdEpic < epicCount || createdCrowned < crownedCount)
             Debug.LogWarning($"Cofres: se colocaron {createdEpic}/{epicCount} Epic y {createdCrowned}/{crownedCount} Crowned; reduce margen o separación.", this);
     }
+    private void SpawnJackpots()
+    {
+        if (jackpotPrefab == null || jackpotCount == 0) return;
+        var enemies = FindAnyObjectByType<GolemSpawner>();
+        var hud = FindAnyObjectByType<HudController>();
+        var canvas = hud != null ? hud.GetComponentInParent<Canvas>() : null;
+        if (enemies == null || canvas == null) return;
+
+        var terrain = terrains[0];
+        var size = terrain.terrainData.size;
+        var playerLocal = player.position - terrain.transform.position;
+        var panel = JackpotPanel.Create(canvas, this);
+        for (int index = 0; index < jackpotCount; index++)
+        {
+            Vector3 position = default;
+            bool found = false;
+            // Keep the first machine close enough to discover from the map entrance.
+            for (int attempt = 0; index == 0 && attempt < 100 && !found; attempt++)
+            {
+                Vector2 offset = Random.insideUnitCircle.normalized * Random.Range(12f, 25f);
+                found = TryPosition(terrain, playerLocal.x + offset.x, playerLocal.z + offset.y, out position);
+            }
+            for (int attempt = 0; attempt < 300 && !found; attempt++)
+                found = TryPosition(terrain, Random.Range(edgeMargin, size.x - edgeMargin),
+                    Random.Range(edgeMargin, size.z - edgeMargin), out position);
+            if (!found) continue;
+
+            Vector3 towardPlayer = player.position - position;
+            towardPlayer.y = 0f;
+            var machine = Instantiate(jackpotPrefab, position, Quaternion.LookRotation(towardPlayer), transform);
+            machine.Bind(player, this, stats, run, enemies, panel);
+            locations.Add(position);
+        }
+    }
+
     private bool TryPosition(Terrain terrain, float x, float z, out Vector3 position)
     {
         var data = terrain.terrainData;
@@ -136,25 +178,8 @@ public sealed class ChestSpawner : MonoBehaviour
         if (eligible.Count == 0) return false;
         var balance = GameSession.Ensure().Balance;
         if (balance == null) return false;
-        // Use the same rarity weights and luck growth as progression, excluding exhausted rarities.
-        float luck = Mathf.Max(0, stats.Get(StatType.Luck));
-        float total = 0f;
-        for (int i=0;i<balance.rarities.Length;i++)
-            if (eligible.Exists(item => (int)item.rarity == i))
-                total += Mathf.Max(0, balance.rarities[i].weight) *
-                    (1f + luck/100f * Mathf.Max(0, balance.rarities[i].luckWeightGrowth));
-        if (total <= 0f) return false;
-        float roll = Random.value * total;
-        UpgradeRarity selected = eligible[0].rarity;
-        for (int i=0;i<balance.rarities.Length;i++)
-        {
-            if (!eligible.Exists(item => (int)item.rarity == i)) continue;
-            roll -= Mathf.Max(0, balance.rarities[i].weight) *
-                (1f + luck/100f * Mathf.Max(0, balance.rarities[i].luckWeightGrowth));
-            if (roll <= 0f) { selected = (UpgradeRarity)i; break; }
-        }
-        var matching = eligible.FindAll(item => item.rarity == selected);
-        var chosen = matching[Random.Range(0, matching.Count)];
+        var chosen = RollReward(eligible, balance, stats.Get(StatType.Luck));
+        if (chosen == null) return false;
         int cost = chest.Paid ? Price : 0;
         if (chest.Paid && run.Money < cost) return false;
         if (!rewardPanel.Show(chosen, SaleValue(chosen.rarity))) return false;
@@ -167,6 +192,68 @@ public sealed class ChestSpawner : MonoBehaviour
         chest.Open(chosen);
         return true;
     }
+    internal static ChestItemData RollReward(List<ChestItemData> eligible, ProgressionBalance balance, float luck)
+    {
+        if (eligible.Count == 0 || balance == null) return null;
+
+        float total = 0f;
+        for (int i = 0; i < balance.rarities.Length; i++)
+            if (eligible.Exists(item => (int)item.rarity == i))
+                total += balance.Weight(balance.rarities[i], luck);
+        if (total <= 0f) return null;
+
+        float roll = Random.value * total;
+        List<ChestItemData> matching = null;
+        for (int i = 0; i < balance.rarities.Length; i++)
+        {
+            float weight = balance.Weight(balance.rarities[i], luck);
+            if (weight <= 0f || !eligible.Exists(item => (int)item.rarity == i)) continue;
+            matching = eligible.FindAll(item => (int)item.rarity == i);
+            roll -= weight;
+            if (roll <= 0f) break;
+        }
+        return matching != null ? matching[Random.Range(0, matching.Count)] : null;
+    }
+
+    internal int AvailableCopies(ChestItemData item)
+    {
+        if (item == null) return 0;
+        int remaining = item.maxCopies - inventory.ChestItemCount(item);
+        foreach (var reserved in jackpotRewards)
+            if (reserved == item) remaining--;
+        return Mathf.Max(0, remaining);
+    }
+
+    internal void QueueJackpotReward(ChestItemData item) => jackpotRewards.Enqueue(item);
+
+    internal void PresentJackpotRewards()
+    {
+        if (jackpotRewards.Count == 0 || claimingJackpot) return;
+        claimingJackpot = true;
+        PauseManager.Request(jackpotRewards);
+        AdvanceJackpotRewards();
+    }
+
+    private void AdvanceJackpotRewards()
+    {
+        if (pendingReward != null) return;
+        if (jackpotRewards.Count == 0 || run.IsStopped)
+        {
+            jackpotRewards.Clear();
+            claimingJackpot = false;
+            PauseManager.Release(jackpotRewards);
+            return;
+        }
+        // An item can grant instant levels. Wait for those choices before showing the next card.
+        if (levelUp != null && levelUp.Pending > 0) return;
+        var item = jackpotRewards.Peek();
+        if (!rewardPanel.Show(item, SaleValue(item.rarity), fromJackpot: true)) return;
+        jackpotRewards.Dequeue();
+        pendingReward = item;
+    }
+
+    private void OnDestroy() => PauseManager.Release(jackpotRewards);
+
     private int SaleValue(UpgradeRarity rarity)
     {
         int index = (int)rarity;
@@ -188,6 +275,11 @@ public sealed class ChestSpawner : MonoBehaviour
     }
     private void Update()
     {
+        if (claimingJackpot)
+        {
+            AdvanceJackpotRewards();
+            return;
+        }
         if (player == null || PauseManager.IsPaused || pendingReward != null) return;
         ChestInteraction closest = null;
         float distance = 12.25f;

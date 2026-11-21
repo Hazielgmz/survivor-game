@@ -96,14 +96,15 @@ public class RunStats : MonoBehaviour
     public void AddMoney(int cantidad)
     {
         if (cantidad <= 0) return;
-        money += cantidad;
+        money += Mathf.Min(cantidad, int.MaxValue - money);
         OnMoneyChanged?.Invoke(money);
     }
     public bool SpendMoney(int amount)
     {
         if (amount < 0 || money < amount) return false;
         money -= amount;
-        GameSession.Ensure().MoneySpent += amount;
+        var session = GameSession.Ensure();
+        session.MoneySpent += Mathf.Min(amount, int.MaxValue - session.MoneySpent);
         OnMoneyChanged?.Invoke(money);
         return true;
     }

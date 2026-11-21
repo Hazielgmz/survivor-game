@@ -10,6 +10,8 @@ public sealed class GameSession : MonoBehaviour
     public List<PlayerInventory.ItemEntry> Items = new List<PlayerInventory.ItemEntry>();
     public List<ChestItemEntry> ChestItems = new List<ChestItemEntry>();
     public int CrownedOpened;
+    public float JackpotDifficultyBonus;
+    public float EnemyDifficultyMultiplier => 1f + JackpotDifficultyBonus;
     public int MoneySpent;
     public int FatalSavesUsed;
     public List<StatModifier> Modifiers = new List<StatModifier>();
@@ -50,6 +52,7 @@ public sealed class GameSession : MonoBehaviour
         session.Powers=new List<PlayerInventory.PowerEntry>();
         session.Items=new List<PlayerInventory.ItemEntry>();
         session.ChestItems=new List<ChestItemEntry>();
+        session.JackpotDifficultyBonus = 0f;
         session.CrownedOpened=session.MoneySpent=session.FatalSavesUsed=0;
         session.Modifiers=new List<StatModifier>();
         session.Banished.Clear(); session.Refreshes=session.Skips=session.Banishes=0;

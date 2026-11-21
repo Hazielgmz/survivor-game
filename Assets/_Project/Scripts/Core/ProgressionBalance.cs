@@ -55,7 +55,7 @@ public class ProgressionBalance : ScriptableObject
         for (int i=0;i<rarities.Length;i++) { choice-=Weight(rarities[i],luck); if(choice<0) return (UpgradeRarity)i; }
         return UpgradeRarity.Common;
     }
-    private float Weight(RarityBalance row,float luck) => Mathf.Max(0,row.weight)*(1+Mathf.Max(0,luck)/100*Mathf.Max(0,row.luckWeightGrowth));
+    internal float Weight(RarityBalance row,float luck) => Mathf.Max(0,row.weight)*(1+Mathf.Max(0,luck)/100*Mathf.Max(0,row.luckWeightGrowth));
 }
 
 [Serializable]

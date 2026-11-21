@@ -25,6 +25,6 @@ MonoBehaviour:
   targetLayers:
     serializedVersion: 2
     m_Bits: 256
-  radius: 1.8
+  radius: 1.9718013
   tickInterval: 0.5
   damage: 6

@@ -12,6 +12,7 @@ public sealed class GolemSpawner : MonoBehaviour
     [SerializeField, Min(0f)] private float minimumSpawnRadius = 15f;
     [SerializeField, Min(0f)] private float maximumSpawnRadius = 22f;
     [SerializeField] private bool uniformSelection;
+    [SerializeField, Min(1f)] private float ambushRadius = 12f;
 
     [Header("Wave Size")]
     [SerializeField, Min(1)] private int initialWaveSize = 2;
@@ -75,10 +76,8 @@ public sealed class GolemSpawner : MonoBehaviour
         CachePlayer();
         if (player == null) return;
         elapsed += Time.deltaTime;
-        float progress = runStats != null
-            ? Mathf.Clamp01(1f - runStats.TimeRemaining / Mathf.Max(0.01f, runStats.Duration))
-            : Mathf.Clamp01(elapsed / fallbackDuration);
-        bool overtime = runStats != null ? runStats.TimerFinished : elapsed >= fallbackDuration;
+        float progress = WaveProgress;
+        bool overtime = IsOvertime;
         if (overtime && !wasOvertime) nextWave = 0f;
         wasOvertime = overtime;
         nextWave -= Time.deltaTime;
@@ -87,17 +86,31 @@ public sealed class GolemSpawner : MonoBehaviour
         float spawnRate = player.TryGetComponent<PlayerStats>(out var stats)
             ? Mathf.Max(1f, stats.Get(StatType.SpawnRate)) : 1f;
         float interval = overtime ? overtimeInterval : Mathf.Lerp(initialInterval, finalInterval, progress);
-        nextWave = interval / spawnRate;
+        float difficulty = GameSession.Ensure().EnemyDifficultyMultiplier;
+        nextWave = interval / (spawnRate * difficulty);
 
         int waveSize = Mathf.RoundToInt(Mathf.Lerp(initialWaveSize, finalWaveSize, progress));
         int aliveLimit = overtime ? Mathf.Max(maximumAlive, overtimeAliveLimit)
             : Mathf.RoundToInt(Mathf.Lerp(Mathf.Min(initialAliveLimit, maximumAlive), maximumAlive, progress));
         if (overtime) waveSize *= overtimeWaveMultiplier;
-        int count = Mathf.Min(waveSize, aliveLimit - active.Count);
+        int count = Mathf.Min(waveSize, Mathf.RoundToInt(aliveLimit * difficulty) - active.Count);
         if (count <= 0) return;
 
-        float health = Mathf.Lerp(1f, finalHealthMultiplier, progress);
-        float experience = Mathf.Lerp(1f, finalExperienceMultiplier, progress);
+        GetWaveScaling(progress, overtime, out float health, out float experience);
+        for (int i = 0; i < count; i++)
+            if (TryFindSpawnPoint(out Vector3 point)) SpawnAt(point, progress, health, experience);
+    }
+
+    private float WaveProgress => runStats != null
+        ? Mathf.Clamp01(1f - runStats.TimeRemaining / Mathf.Max(0.01f, runStats.Duration))
+        : Mathf.Clamp01(elapsed / fallbackDuration);
+
+    private bool IsOvertime => runStats != null ? runStats.TimerFinished : elapsed >= fallbackDuration;
+
+    private void GetWaveScaling(float progress, bool overtime, out float health, out float experience)
+    {
+        health = Mathf.Lerp(1f, finalHealthMultiplier, progress);
+        experience = Mathf.Lerp(1f, finalExperienceMultiplier, progress);
         if (overtime)
         {
             float overtimeElapsed = runStats != null ? runStats.OvertimeElapsed : elapsed - fallbackDuration;
@@ -107,10 +120,49 @@ public sealed class GolemSpawner : MonoBehaviour
             health = Mathf.Lerp(startingHealth, Mathf.Max(startingHealth, peakOvertimeHealthMultiplier), overtimeProgress);
             experience = Mathf.Lerp(startingExperience, Mathf.Max(startingExperience, peakOvertimeExperienceMultiplier), overtimeProgress);
         }
-        for (int i = 0; i < count; i++) SpawnOne(progress, health, experience);
+        health *= GameSession.Ensure().EnemyDifficultyMultiplier;
     }
 
-    private void SpawnOne(float progress, float healthMultiplier, float experienceMultiplier)
+    internal int SpawnAmbush(int count)
+    {
+        CachePlayer();
+        if (player == null || count <= 0) return 0;
+
+        float progress = WaveProgress;
+        GetWaveScaling(progress, IsOvertime, out float health, out float experience);
+        var positions = new List<Vector3>(count);
+        float rotation = Random.Range(0f, 2f * Mathf.PI);
+        for (int i = 0; i < count; i++)
+        {
+            float angle = rotation + i * (2f * Mathf.PI / count);
+            if (!TryFindAmbushPoint(angle, positions, out Vector3 point)) continue;
+            if (SpawnAt(point, progress, health, experience)) positions.Add(point);
+        }
+        return positions.Count;
+    }
+
+    private bool TryFindAmbushPoint(float angle, List<Vector3> used, out Vector3 point)
+    {
+        // Keep the ring when possible, then fan out on the playable side of walls and map edges.
+        for (int attempt = 0; attempt < 72; attempt++)
+        {
+            int step = attempt % 24;
+            float offset = (step + 1) / 2 * (step % 2 == 0 ? 1 : -1) * (Mathf.PI / 12f);
+            float radius = ambushRadius * (1f - .2f * (attempt / 24));
+            var direction = new Vector3(Mathf.Cos(angle + offset), 0f, Mathf.Sin(angle + offset));
+            if (!TryFindGround(player.position + direction * radius, out point)) continue;
+            Vector3 candidate = point;
+            if (used.Exists(other => (other - candidate).sqrMagnitude < 4f)) continue;
+            var hits = Physics.OverlapSphere(point + Vector3.up, .9f, ~0, QueryTriggerInteraction.Ignore);
+            if (System.Array.Exists(hits, hit => !(hit is TerrainCollider))) continue;
+            return true;
+        }
+
+        point = default;
+        return false;
+    }
+
+    private bool SpawnAt(Vector3 groundPoint, float progress, float healthMultiplier, float experienceMultiplier)
     {
         eligible.Clear();
         float totalWeight = 0f;
@@ -126,7 +178,7 @@ public sealed class GolemSpawner : MonoBehaviour
             eligible.Add(i);
             totalWeight += weight;
         }
-        if (eligible.Count == 0) return;
+        if (eligible.Count == 0) return false;
 
         float choice = Random.value * totalWeight;
         int selectedIndex = eligible[0];
@@ -138,14 +190,14 @@ public sealed class GolemSpawner : MonoBehaviour
             if (choice <= 0f) { selectedIndex = index; break; }
         }
 
-        if (!TryFindSpawnPoint(out Vector3 groundPoint)) return;
         GameObject selectedPrefab = golemPrefabs[selectedIndex];
         GolemController golem = GetFromPool(selectedPrefab, groundPoint);
-        if (golem == null) return;
+        if (golem == null) return false;
         golem.transform.SetParent(enemyContainer, true);
         golem.transform.position = groundPoint;
         golem.Initialize(player, this, healthMultiplier, experienceMultiplier);
         active.Add(golem);
+        return true;
     }
 
     private bool TryFindSpawnPoint(out Vector3 point)
