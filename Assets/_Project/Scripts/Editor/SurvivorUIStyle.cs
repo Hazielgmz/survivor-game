@@ -186,7 +186,7 @@ public static class SurvivorUIStyle
         foreach (var hud in root.GetComponentsInChildren<HudController>(true))
         {
             var health = hud.GetComponentInChildren<TextMeshProUGUI>(true);
-            StylePowerStrip((RectTransform)hud.transform, plate, health != null ? health.font : null);
+            StyleInventoryStrips((RectTransform)hud.transform, plate, health != null ? health.font : null);
         }
     }
 
@@ -227,20 +227,28 @@ public static class SurvivorUIStyle
             rect.SetSiblingIndex(target.GetSiblingIndex());
     }
 
-    private static void StylePowerStrip(RectTransform hud, Sprite plate, TMP_FontAsset font)
+    internal static void StyleInventoryStrips(RectTransform hud, Sprite plate, TMP_FontAsset font)
     {
-        var strip = Bar(hud, "SurvivorPowerStrip", plate, Ink, 64, 34, 1, 1);
-        strip.rectTransform.offsetMin = new Vector2(-248, 34);
-        strip.rectTransform.offsetMax = new Vector2(-24, 98);
+        StyleInventoryStrip(hud, plate, font, "SurvivorPowerStrip", 3, 106, false);
+        StyleInventoryStrip(hud, plate, font, "SurvivorToolStrip", PlayerInventory.DefaultToolSlots, 34, true);
+    }
+
+    private static void StyleInventoryStrip(RectTransform hud, Sprite plate, TMP_FontAsset font,
+        string name, int count, float bottom, bool showTools)
+    {
+        var strip = Bar(hud, name, plate, Ink, 64, bottom, 0, 0);
+        strip.rectTransform.offsetMin = new Vector2(24, bottom);
+        strip.rectTransform.offsetMax = new Vector2(24 + 224f / 3f * count, bottom + 64);
         var view = strip.GetComponent<HudPowerStrip>();
         if (view == null) view = strip.gameObject.AddComponent<HudPowerStrip>();
-        view.icons = new Image[3];
-        view.levels = new TMP_Text[3];
+        view.showTools = showTools;
+        view.icons = new Image[count];
+        view.levels = new TMP_Text[count];
         for (int i = 0; i < view.icons.Length; i++)
         {
-            float left = i / 3f + .018f;
-            float right = (i + 1) / 3f - .018f;
-            var slot = Bar(strip.rectTransform, "Power" + i, plate, ColorOf("343440"), 52, 6, left, right);
+            float left = i / (float)count + 4f / (224f / 3f * count);
+            float right = (i + 1) / (float)count - 4f / (224f / 3f * count);
+            var slot = Bar(strip.rectTransform, (showTools ? "Tool" : "Power") + i, plate, ColorOf("343440"), 52, 6, left, right);
             var icon = Bar(slot.rectTransform, "Icon", null, Color.white, 31, 18, .5f, .5f);
             icon.rectTransform.sizeDelta = new Vector2(34, 31);
             icon.preserveAspect = true;

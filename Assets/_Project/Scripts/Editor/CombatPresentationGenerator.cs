@@ -73,14 +73,23 @@ public static class CombatPresentationGenerator
         {
             var hud=root.GetComponentInChildren<HudController>(true);
             if(hud.transform.Find("PerformanceCounters")!=null) return;
-            var group=Rect("PerformanceCounters",hud.transform,new Vector2(0,0),new Vector2(280,64),new Vector2(24,78));
-            ((RectTransform)group.transform).pivot=Vector2.zero;
+            var group=Rect("PerformanceCounters",hud.transform,Vector2.zero,new Vector2(280,64),Vector2.zero);
             var fps=Label("FPS",group.transform,"FPS: 0",new Vector2(0,32),new Vector2(280,28));
             var enemies=Label("Enemies",group.transform,"Enemigos: 0",Vector2.zero,new Vector2(280,28));
             var counter=group.AddComponent<PerformanceHUD>(); var so=new SerializedObject(counter);
             Set(so,"fpsText",fps); Set(so,"enemyText",enemies); so.ApplyModifiedPropertiesWithoutUndo();
+            PositionCounters((RectTransform)group.transform);
         });
         SaveScene();
+    }
+
+    internal static void PositionCounters(RectTransform group)
+    {
+        var bottomRight = new Vector2(1f, 0f);
+        group.anchorMin = group.anchorMax = group.pivot = bottomRight;
+        group.anchoredPosition = new Vector2(-24f, 34f);
+        foreach (var label in group.GetComponentsInChildren<TMP_Text>(true))
+            label.alignment = TextAlignmentOptions.MidlineRight;
     }
 
     [MenuItem("Tools/Combat Presentation/3 - Pause options")]
