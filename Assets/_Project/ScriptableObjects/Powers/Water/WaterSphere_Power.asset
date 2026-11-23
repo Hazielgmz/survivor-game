@@ -31,33 +31,33 @@ MonoBehaviour:
   randomUpgrades: 1
   guaranteedDamagePerLevel: 1
   levels:
-  - damage: 18
-    cooldown: 2.4
+  - damage: 27.1
+    cooldown: 0.77
     projectileCount: 1
-  - damage: 24
+  - damage: 33.1
     cooldown: 1
     projectileCount: 1
-  - damage: 31
+  - damage: 40.1
     cooldown: 1.1
     projectileCount: 2
-  - damage: 35
+  - damage: 44.1
     cooldown: 1.05
     projectileCount: 2
-  - damage: 39
+  - damage: 48.1
     cooldown: 1
     projectileCount: 2
-  - damage: 43
+  - damage: 52.1
     cooldown: 0.95
     projectileCount: 3
-  - damage: 48
+  - damage: 57.1
     cooldown: 0.9
     projectileCount: 3
-  - damage: 53
+  - damage: 62.1
     cooldown: 0.85
     projectileCount: 3
-  - damage: 59
+  - damage: 68.1
     cooldown: 0.8
     projectileCount: 4
-  - damage: 65
+  - damage: 74.1
     cooldown: 0.7
     projectileCount: 4

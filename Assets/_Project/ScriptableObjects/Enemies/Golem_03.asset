@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Golem_03
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
   maxHealth: 112
-  moveSpeed: 1.8
+  moveSpeed: 2.424
   contactDamage: 14
   attackCooldown: 1.8
   attackRange: 1.7

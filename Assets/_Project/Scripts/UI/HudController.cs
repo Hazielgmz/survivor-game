@@ -4,6 +4,9 @@ using UnityEngine;
 [DefaultExecutionOrder(100)]
 public class HudController : MonoBehaviour
 {
+    private const float LevelUpPulseDuration = 0.6f;
+    private static readonly Color LevelUpGold = new Color32(255, 194, 84, 255);
+
     [SerializeField] private Health health;
     [SerializeField] private PlayerExperience experience;
     [SerializeField] private RunStats runStats;
@@ -12,6 +15,7 @@ public class HudController : MonoBehaviour
     [SerializeField, Min(0f), Tooltip("Margen transparente bajo los pies en el sprite del jugador.")]
     private float healthBarSpritePadding = 21f / 32f;
     [SerializeField] private UnityEngine.UI.Image experienceFill;
+    [SerializeField] private UnityEngine.UI.Image experienceTrack;
     [SerializeField] private TMP_Text levelText;
     [SerializeField] private TMP_Text timerText;
     [SerializeField] private TMP_Text killText;
@@ -23,13 +27,22 @@ public class HudController : MonoBehaviour
     private int displayedKills = -1;
     private bool displayedOvertime;
     private Color normalTimerColor;
+    private Color normalExperienceColor;
+    private Color normalTrackColor;
+    private float experienceProgress;
+    private float levelUpPulseTime = LevelUpPulseDuration;
     private RectTransform healthBar;
     private RectTransform healthBarParent;
     private Canvas hudCanvas;
     private Transform playerVisual;
     private Camera gameplayCamera;
 
-    private void Awake() => normalTimerColor = timerText.color;
+    private void Awake()
+    {
+        normalTimerColor = timerText.color;
+        normalExperienceColor = experienceFill.color;
+        if (experienceTrack != null) normalTrackColor = experienceTrack.color;
+    }
 
     private void Start()
     {
@@ -57,10 +70,17 @@ public class HudController : MonoBehaviour
             playerVisual = health.transform.Find("Visual");
         healthBar.gameObject.SetActive(false);
         Subscribe();
+        if (health != null) MapHud.Create(hudCanvas, health, runStats, killText.rectTransform, moneyText.rectTransform);
     }
 
     private void LateUpdate()
     {
+        if (levelUpPulseTime < LevelUpPulseDuration)
+        {
+            levelUpPulseTime = Mathf.Min(levelUpPulseTime + Time.unscaledDeltaTime, LevelUpPulseDuration);
+            RenderLevelUpPulse();
+        }
+
         if (gameplayCamera == null || !gameplayCamera.isActiveAndEnabled)
             gameplayCamera = Camera.main;
 
@@ -100,9 +120,9 @@ public class HudController : MonoBehaviour
         if (experience != null)
         {
             experience.OnExperienceChanged += UpdateExperience;
-            experience.OnLevelUp += UpdateLevel;
+            experience.OnLevelUp += HandleLevelUp;
             UpdateExperience(experience.CurrentXp, experience.RequiredXp);
-            UpdateLevel(experience.Level);
+            levelText.SetText("NIVEL {0}", experience.Level);
         }
         if (runStats != null)
         {
@@ -124,7 +144,7 @@ public class HudController : MonoBehaviour
         if (experience != null)
         {
             experience.OnExperienceChanged -= UpdateExperience;
-            experience.OnLevelUp -= UpdateLevel;
+            experience.OnLevelUp -= HandleLevelUp;
         }
         if (runStats != null)
         {
@@ -141,10 +161,28 @@ public class HudController : MonoBehaviour
         healthText.SetText("{0} / {1}", Mathf.CeilToInt(current), Mathf.CeilToInt(max));
     }
 
-    private void UpdateExperience(float current, float required) =>
-        experienceFill.fillAmount = required > 0f ? Mathf.Clamp01(current / required) : 0f;
+    private void UpdateExperience(float current, float required)
+    {
+        experienceProgress = required > 0f ? Mathf.Clamp01(current / required) : 0f;
+        if (levelUpPulseTime >= LevelUpPulseDuration) experienceFill.fillAmount = experienceProgress;
+    }
 
-    private void UpdateLevel(int level) => levelText.SetText("NIVEL {0}", level);
+    private void HandleLevelUp(int level)
+    {
+        levelText.SetText("NIVEL {0}", level);
+        levelUpPulseTime = 0f;
+        RenderLevelUpPulse();
+    }
+
+    private void RenderLevelUpPulse()
+    {
+        float glow = 1f - Mathf.SmoothStep(0f, 1f, levelUpPulseTime / LevelUpPulseDuration);
+        float reset = Mathf.InverseLerp(0.16f, 0.46f, levelUpPulseTime);
+        experienceFill.fillAmount = Mathf.SmoothStep(1f, experienceProgress, reset);
+        experienceFill.color = Color.Lerp(normalExperienceColor, LevelUpGold, glow);
+        if (experienceTrack != null)
+            experienceTrack.color = Color.Lerp(normalTrackColor, LevelUpGold, glow * 0.35f);
+    }
 
     private void UpdateTimer(int second)
     {

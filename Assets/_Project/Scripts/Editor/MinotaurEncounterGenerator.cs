@@ -98,7 +98,7 @@ public static class MinotaurEncounterGenerator
         var data = AssetDatabase.LoadAssetAtPath<EnemyData>(dataPath);
         if (data == null)
         {
-            data = ScriptableObject.CreateInstance<EnemyData>(); data.maxHealth = 320; data.moveSpeed = 3.2f;
+            data = ScriptableObject.CreateInstance<EnemyData>(); data.maxHealth = 320;
             data.contactDamage = 16; data.attackCooldown = 2f; data.attackRange = 2.1f;
             data.experienceReward = 30; data.moneyReward = 15;
             AssetDatabase.CreateAsset(data, dataPath);

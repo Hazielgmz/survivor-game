@@ -1465,7 +1465,6 @@ MonoBehaviour:
   inventoryPanel: {fileID: 3847375004607030723}
   statsPanel: {fileID: 8093719461590695148}
   tooltip: {fileID: 2375537140440459382}
-  summary: {fileID: 0}
   confirmMessage: {fileID: 9161309742251044250}
   sensitivityPercent: {fileID: 2245057716303101815}
   zoomPercent: {fileID: 1229178249371194282}
@@ -1480,7 +1479,6 @@ MonoBehaviour:
   zoomSlider: {fileID: 1094265403168582472}
   mainMenuSceneName: MainMenu
   restartSceneName: Map1
-  mapDisplayName: 
 --- !u!1 &1649907401376192892
 GameObject:
   m_ObjectHideFlags: 0
@@ -5704,8 +5702,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "WASD: mover | Espacio: saltar | Clic derecho + mouse: girar c\xE1mara
-    | Rueda: zoom | Esc: pausa"
+  m_text: "WASD: mover | Espacio: saltar | Mouse: girar c\xE1mara | Rueda: zoom |
+    Esc: pausa"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

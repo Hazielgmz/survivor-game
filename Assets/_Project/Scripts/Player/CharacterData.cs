@@ -19,7 +19,7 @@ public struct StatBlock
 
     public static StatBlock Default => new StatBlock
     {
-        MaxHealth = 100f, HealthRegen = 0.5f, MoveSpeed = 5f,
+        MaxHealth = 100f, HealthRegen = 0.5f, MoveSpeed = 3.696f,
         Damage = 1f, AttackSpeed = 1f, PickupRange = 2f, ExperienceGain = 1f
     };
 

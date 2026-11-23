@@ -40,9 +40,9 @@ public static class FireCharacterSetup
         meteor.impactFramesPerSecond = 12f;
         meteor.impactFrames = Frames(Effects + "meteor_impact", bottomAligned: true);
 
-        var impact = MakePower("Estallido", "Un proyectil que explota al golpear a un enemigo.", burst, 14f, 3.3f, 12f,
+        var impact = MakePower("Estallido", "Un proyectil que explota al golpear a un enemigo.", burst, 44.3f, 1.3f, 12f,
             PowerStat.Damage, PowerStat.Cooldown, PowerStat.Projectiles, PowerStat.CriticalChance, PowerStat.AttackSpeed, PowerStat.Area);
-        var strike = MakePower("Meteoro", "Marca una zona y deja caer un rayo de fuego que explota.", meteor, 20f, 5f, 12f,
+        var strike = MakePower("Meteoro", "Marca una zona y deja caer un rayo de fuego que explota.", meteor, 147f, 3.7f, 12f,
             PowerStat.Damage, PowerStat.Cooldown, PowerStat.Projectiles, PowerStat.Area);
         var character = Asset<CharacterData>(Root + "ScriptableObjects/Characters/FireAdventurer.asset");
         var water = AssetDatabase.LoadAssetAtPath<CharacterData>(Root + "ScriptableObjects/Characters/MaleAdventurer.asset");
@@ -170,7 +170,6 @@ public static class FireCharacterSetup
         power.icon = projectile.frames[2];
         power.targetLayers = LayerMask.GetMask("Enemy");
         power.targetingRange = range;
-        power.spreadAngle = projectile.targetedStrike ? 24f : 9f;
         power.randomUpgrades = true;
         power.levels[0] = new ProjectilePowerData.Level { damage = damage, cooldown = cooldown, projectileCount = 1 };
         var root = new GameObject(name);

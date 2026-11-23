@@ -69,26 +69,13 @@ public sealed class ProjectilePower : Power
             remaining = Mathf.Max(remaining, settings.projectile.lifetime);
             return;
         }
-        bool separated = settings.projectileSpacing > 0f && !targetedStrike;
-        Vector3 sideways = separated ? Vector3.Cross(Vector3.up, direction).normalized : Vector3.zero;
-        // Keep wide volleys in front of the caster and limit how far away they spawn.
-        float laneScale = separated ? Mathf.Clamp01(3f / Mathf.Max(1, projectileCount / 2)) : 1f;
+        Vector3 radialForward = Vector3.ProjectOnPlane(direction, Vector3.up).normalized;
+        if (radialForward == Vector3.zero) radialForward = owner.forward;
         for (int i = 0; i < projectileCount; i++)
         {
-            var origin = owner.position;
-            float lane = i - (projectileCount - 1) * 0.5f;
-            if (separated)
-            {
-                // One shot stays on target. Alternate which side gets the extra shot.
-                int side = (i + automaticShots) % 2 == 0 ? -1 : 1;
-                lane = ((i + 1) / 2) * side * laneScale;
-                origin += sideways * (lane * settings.projectileSpacing);
-            }
-            float angle = lane * settings.spreadAngle;
-            var instance = PoolManager.Instance.Get(projectilePrefab, origin, Quaternion.identity, container);
-            Vector3 heading = Quaternion.AngleAxis(angle, Vector3.up) * direction;
+            var instance = PoolManager.Instance.Get(projectilePrefab, owner.position, Quaternion.identity, container);
             var projectile = instance.GetComponent<Projectile>();
-            if (settings.projectile.targetedStrike)
+            if (targetedStrike)
             {
                 var enemy = strikeTargets[i % strikeTargets.Count].collider;
                 Vector3 point = enemy.bounds.center;
@@ -97,8 +84,10 @@ public sealed class ProjectilePower : Power
                 projectile.LaunchStrike(settings.projectile, point, damage, settings.targetLayers, stats, crit, area, i / strikeTargets.Count * 0.18f);
                 continue;
             }
+            // Keep the first shot aimed at the enemy and space the rest evenly around the player.
+            Vector3 heading = i == 0 ? direction : Quaternion.AngleAxis(360f * i / projectileCount, Vector3.up) * radialForward;
             projectile.Launch(settings.projectile, heading,
-                damage, settings.targetLayers, target.transform, stats,
+                damage, settings.targetLayers, i == 0 ? target.transform : null, stats,
                 crit, area, stats.Get(StatType.ProjectileSpeed));
         }
     }

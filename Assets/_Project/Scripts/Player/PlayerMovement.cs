@@ -19,6 +19,7 @@ public class PlayerMovement : MonoBehaviour
 
     public bool IsGrounded => controller != null && controller.isGrounded;
     public bool IsDead => animationDriver != null && animationDriver.IsDead;
+    public bool IsMoving { get; private set; }
     public float AirTime => 2f * Mathf.Sqrt(2f * Mathf.Max(0f, jumpHeight) / Mathf.Max(0.001f, gravity));
     public event System.Action OnJump;
 
@@ -56,6 +57,10 @@ public class PlayerMovement : MonoBehaviour
         if (!IsDead && Time.deltaTime > 0f) PlayMovementSound(previousPosition, movement != Vector3.zero);
         if ((flags & CollisionFlags.Above) != 0 && verticalSpeed > 0f) verticalSpeed = 0f;
         if (IsGrounded && verticalSpeed <= 0f) { jumpsUsed = 0; verticalSpeed = -2f; }
+        Vector3 displacement = transform.position - previousPosition;
+        if (IsGrounded) displacement.y = 0f;
+        IsMoving = !IsDead && Time.deltaTime > 0f &&
+            (displacement.sqrMagnitude > 0.000001f || jumpsUsed > 0);
     }
 
     private void TryJump()

@@ -30,6 +30,7 @@ public sealed class BlessingAltar : MonoBehaviour
         ring.positionCount = segments;
         ring.SetPositions(positions);
         SetRing(false);
+        MapLandmark.Track(this, MapLandmark.Kind.Blessing);
     }
 
     public void SetRing(bool visible) => ring.enabled = visible && !Used;

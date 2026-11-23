@@ -36,14 +36,15 @@ public static class ProgressionChecks
         var stats=player.GetComponent<PlayerStats>(); var inventory=player.GetComponent<PlayerInventory>();
         var xp=player.GetComponent<PlayerExperience>(); var balance=manager.balance; var session=manager.Session;
         Check(balance.items.Length==16,"Expected 16 items");
-        Check(Near(stats.Get(StatType.CriticalChance),1) && Near(stats.EffectiveCriticalChance,0),"Initial critical baseline");
+        float baseCritical = 1f + stats.CharacterData.baseStats.CriticalChance;
+        Check(Near(stats.Get(StatType.CriticalChance), baseCritical) && Near(stats.EffectiveCriticalChance, baseCritical - 1f),"Initial critical baseline");
         var crit=new StatModifier(StatType.CriticalChance,StatModifierType.Flat,.25f); stats.AddModifier(crit);
-        Check(Near(stats.Get(StatType.CriticalChance),1.25f) && Near(stats.EffectiveCriticalChance,.25f),"125% display = 25% effective");
+        Check(Near(stats.Get(StatType.CriticalChance), baseCritical + .25f) && Near(stats.EffectiveCriticalChance, baseCritical - .75f),"Effective critical chance includes added modifier");
         var cap=new StatModifier(StatType.CriticalChance,StatModifierType.Flat,2); stats.AddModifier(cap);
         Check(Near(stats.Get(StatType.CriticalChance),2) && Near(stats.EffectiveCriticalChance,1),"Critical cap");
         stats.RemoveModifier(cap); stats.RemoveModifier(crit);
         var negative=new StatModifier(StatType.CriticalChance,StatModifierType.Flat,-.5f); stats.AddModifier(negative);
-        Check(Near(stats.Get(StatType.CriticalChance),.5f) && Near(stats.EffectiveCriticalChance,0),"Negative effective chance prevented"); stats.RemoveModifier(negative);
+        Check(Near(stats.Get(StatType.CriticalChance), baseCritical - .5f) && Near(stats.EffectiveCriticalChance,0),"Negative effective chance prevented"); stats.RemoveModifier(negative);
         var dodge=new StatModifier(StatType.Evasion,StatModifierType.Flat,5); stats.AddModifier(dodge);
         Check(Near(stats.Get(StatType.Evasion),.6f),"Evasion cap"); stats.RemoveModifier(dodge);
         Check(inventory.Powers.Count==1,"Initial power");
@@ -100,7 +101,7 @@ public static class ProgressionChecks
         Check(session.Refreshes==5 && manager.Generation==afterRefresh,"Five refreshes maximum");
         ItemData firstBanished=null;
         for(int i=0;i<5;i++) {
-            int index=manager.Offers.ToList().FindIndex(o=>o.item!=null && !o.reserve);
+            int index=manager.Offers.ToList().FindIndex(o=>o.item!=null);
             Check(index>=0,"Banishable item exists"); var item=manager.Offers[index].item;
             if(firstBanished==null) firstBanished=item;
             int pending=manager.Pending; manager.ToggleBanish(); manager.Select(index,manager.Generation);
@@ -126,18 +127,23 @@ public static class ProgressionChecks
         var owned=inventory.Items.First(i=>!session.Banished.Contains(i.data)).data;
         Check(inventory.AddItem(owned) && inventory.ToolLevel(owned)==2,"Owned tool can level up at capacity");
         manager.Generate();
-        Check(manager.Offers.All(o=>o.item==null || o.reserve || inventory.ToolLevel(o.item)>0),"Full inventory excludes new tool cards");
+        Check(manager.Offers.All(o=>o.item==null || inventory.ToolLevel(o.item)>0),"Full inventory excludes new tool cards");
         for(int i=0;i<manager.Offers.Count;i++) {
             var offer=manager.Offers[i];
-            if(offer.item!=null && !offer.reserve)
+            if(offer.item!=null)
                 Check(manager.panel.cardTexts[i].text.Contains($"Nivel actual: {inventory.ToolLevel(offer.item)}/"),"Tool card shows current level");
         }
         foreach(var entry in inventory.Items) {
             while(inventory.AddItem(entry.data)) {}
             Check(inventory.IsItemAtMax(entry.data) && !inventory.AddItem(entry.data),"Tool level cap: "+entry.data.name);
         }
+        int queued = manager.Pending;
+        int modifiersAtCap = session.Modifiers.Count;
         manager.Generate();
-        Check(manager.Offers.Count==3 && manager.Offers.All(o=>o.reserve),"Reserve cards when exhausted");
+        Check(queued > 0 && session.Modifiers.Count == modifiersAtCap + queued,
+            "Queued levels each grant a reserve when normal upgrades are exhausted");
+        Check(manager.Pending == 0 && manager.Offers.Count == 0 && !manager.panel.gameObject.activeSelf && !PauseManager.IsPaused,
+            "Automatic reserves close the panel and release the pause");
         var clone=new GameObject("Session rebind test");
         clone.AddComponent<Health>(); var rebound=clone.AddComponent<PlayerStats>(); var reboundInventory=clone.AddComponent<PlayerInventory>();
         Check(reboundInventory.Powers.Count==inventory.Powers.Count && reboundInventory.Powers[0].level==10,"Power state rebind");
@@ -145,9 +151,16 @@ public static class ProgressionChecks
         UnityEngine.Object.Destroy(clone);
         var originalReserves=balance.reserveRewards;
         try {
-            balance.reserveRewards=new[]{originalReserves[0]}; manager.Generate(); Check(manager.Offers.Count==1,"Fewer than three valid choices");
-            balance.reserveRewards=new ItemData[0]; manager.Generate(); Check(manager.Offers.Count==0 && manager.panel.continueEmpty.gameObject.activeSelf,"Empty pool can continue");
-        } finally { balance.reserveRewards=originalReserves; manager.Generate(); }
+            balance.reserveRewards = new[]{originalReserves[0]};
+            int before = session.Modifiers.Count;
+            xp.GrantLevels(2);
+            Check(session.Modifiers.Count == before + 2 && manager.Pending == 0 && !PauseManager.IsPaused,
+                "A single eligible reserve is awarded once per level without pausing");
+            balance.reserveRewards = new ItemData[0];
+            xp.GrantLevels(1);
+            Check(session.Modifiers.Count == before + 2 && manager.Pending == 0 && !manager.panel.gameObject.activeSelf && !PauseManager.IsPaused,
+                "An empty reserve pool does not interrupt the game");
+        } finally { balance.reserveRewards=originalReserves; }
         return $"Passed {checks} integration assertions; common/rare power cards={commonCards}, epic/legendary={epicCards}. Stop Play to discard test progression.";
     }
 }

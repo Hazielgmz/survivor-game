@@ -5,7 +5,7 @@ public sealed class UpgradeOffer
 {
     public PowerData power;
     public ItemData item;
-    public bool reserve, newPower;
+    public bool newPower;
     public UpgradeRarity rarity;
     public PowerStat[] stats;
 }
@@ -44,7 +44,6 @@ public sealed class LevelUpManager : MonoBehaviour
         if(pending == 1)
         {
             AudioManager.PlayUi(SoundCue.LevelUp, .9f);
-            PauseManager.Request(this);
             Generate();
         }
     }
@@ -57,6 +56,7 @@ public sealed class LevelUpManager : MonoBehaviour
     }
     public void Generate()
     {
+        if (pending <= 0) return;
         choosingBanish=false; offers.Clear(); generation++;
         var candidates=new List<UpgradeOffer>();
         var seenPowers=new HashSet<PowerData>();
@@ -68,13 +68,18 @@ public sealed class LevelUpManager : MonoBehaviour
                 if(power != null && power.powerPrefab != null && stats.CharacterData != null && power.element == stats.CharacterData.element &&
                     inventory.FindPower(power) == null && seenPowers.Add(power)) candidates.Add(new UpgradeOffer { power=power, newPower=true });
         AddItems(candidates,balance.items,false);
-        if(candidates.Count == 0) AddItems(candidates,balance.reserveRewards,true);
+        if (candidates.Count == 0)
+        {
+            ApplyReserveRewards();
+            return;
+        }
         while(offers.Count<3 && candidates.Count>0) {
             int index=Random.Range(0,candidates.Count);
             var offer=candidates[index]; candidates.RemoveAt(index);
             offer.rarity=balance.Roll(stats.Get(StatType.Luck));
             if(offer.power != null && !offer.newPower) {
                 var eligible=CompatibleStats(offer.power);
+                if (eligible.Count == 2 && offer.rarity >= UpgradeRarity.Epic) offer.rarity = UpgradeRarity.Rare;
                 int count=offer.rarity >= UpgradeRarity.Epic ? 3 : 2;
                 if(eligible.Count<count) continue;
                 var selected=new List<PowerStat>();
@@ -83,7 +88,31 @@ public sealed class LevelUpManager : MonoBehaviour
             }
             offers.Add(offer);
         }
+        if (offers.Count == 0)
+        {
+            ApplyReserveRewards();
+            return;
+        }
+        PauseManager.Request(this);
         panel.gameObject.SetActive(true); panel.Render();
+    }
+
+    private void ApplyReserveRewards()
+    {
+        panel.gameObject.SetActive(false);
+        var reserves = new List<UpgradeOffer>();
+        while (pending > 0 && !health.IsDead)
+        {
+            reserves.Clear();
+            AddItems(reserves, balance.reserveRewards, true);
+            if (reserves.Count == 0) break;
+
+            var reward = reserves[Random.Range(0, reserves.Count)].item;
+            pending--;
+            reward.Apply(stats, balance.Roll(stats.Get(StatType.Luck)));
+        }
+        pending = 0;
+        PauseManager.Release(this);
     }
     private void AddItems(List<UpgradeOffer> list, ItemData[] items, bool reserve)
     {
@@ -92,7 +121,7 @@ public sealed class LevelUpManager : MonoBehaviour
         foreach(var item in items)
             if(item != null && seen.Add(item) && item.HasBenefit(stats,balance) &&
                 (reserve || (!Session.Banished.Contains(item) && inventory.CanAddItem(item))))
-                list.Add(new UpgradeOffer { item=item, reserve=reserve });
+                list.Add(new UpgradeOffer { item=item });
     }
     public List<PowerStat> CompatibleStats(PowerData power)
     {
@@ -115,13 +144,12 @@ public sealed class LevelUpManager : MonoBehaviour
         if(pending<=0 || health.IsDead || generation!=expectedGeneration || index<0 || index>=offers.Count) return;
         var offer=offers[index];
         if(choosingBanish) {
-            if(offer.item == null || offer.reserve || Session.Banishes>=balance.banishUses) return;
+            if(offer.item == null || Session.Banishes>=balance.banishUses) return;
             Session.Banished.Add(offer.item); Session.Banishes++; Generate(); return;
         }
         bool applied;
         if(offer.power != null) applied=offer.newPower ? inventory.AddPower(offer.power)
             : inventory.UpgradePower(offer.power,offer.stats,balance.rarities[(int)offer.rarity]);
-        else if(offer.reserve) { offer.item.Apply(stats,offer.rarity); applied=true; }
         else applied=inventory.AddItem(offer.item,offer.rarity);
         if(applied) Complete(); else Generate();
     }

@@ -5,7 +5,7 @@ public sealed class EnemyData : ScriptableObject
 {
     [Header("Stats")]
     [Min(1f)] public float maxHealth = 40f;
-    [Min(0f)] public float moveSpeed = 2.5f;
+    [Min(0f)] public float moveSpeed = 3.36f;
     [Min(0f)] public float contactDamage = 8f;
     [Min(0.1f)] public float attackCooldown = 1.25f;
     [Min(0.1f)] public float attackRange = 1.35f;

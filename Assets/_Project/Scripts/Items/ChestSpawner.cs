@@ -3,6 +3,8 @@ using UnityEngine;
 
 public sealed class ChestSpawner : MonoBehaviour
 {
+    private const int BossRewardCount = 3;
+
     [SerializeField] private GameObject epicPrefab, crownedPrefab;
     [SerializeField] private ChestItemData[] rewards;
     [SerializeField] private ChestRewardPanel rewardPanel;
@@ -77,17 +79,67 @@ public sealed class ChestSpawner : MonoBehaviour
                     Random.Range(edgeMargin,size.z-edgeMargin), out position);
             if (!found) continue;
             bool paid = kinds[i];
-            var instance = Instantiate(paid ? crownedPrefab : epicPrefab, position,
-                Quaternion.Euler(0, Random.Range(0,360), 0), transform);
-            var chest = instance.GetComponent<ChestInteraction>();
-            if (chest == null) chest = instance.AddComponent<ChestInteraction>();
-            chest.Initialize(this, paid);
-            locations.Add(position); spawned.Add(chest);
+            SpawnChest(position, Quaternion.Euler(0, Random.Range(0,360), 0), paid);
             if (paid) createdCrowned++; else createdEpic++;
         }
         if (createdEpic < epicCount || createdCrowned < crownedCount)
             Debug.LogWarning($"Cofres: se colocaron {createdEpic}/{epicCount} Epic y {createdCrowned}/{crownedCount} Crowned; reduce margen o separación.", this);
     }
+
+    internal void SpawnBossRewards(Transform portal)
+    {
+        if (epicPrefab == null || rewardPanel == null || inventory == null) return;
+
+        int placed = 0;
+        float sector = 360f / BossRewardCount;
+        for (int index = 0; index < BossRewardCount; index++)
+        {
+            // Center the gap between two chests on the portal entrance.
+            float angle = portal.eulerAngles.y + sector * (index + 0.5f);
+            if (!TryBossRewardPosition(portal.position, angle, out Vector3 position)) continue;
+
+            Vector3 towardPortal = portal.position - position;
+            towardPortal.y = 0f;
+            SpawnChest(position, Quaternion.LookRotation(towardPortal), paid: false);
+            placed++;
+        }
+
+        if (placed < BossRewardCount)
+            Debug.LogWarning($"Cofres: se colocaron {placed}/{BossRewardCount} recompensas alrededor del portal.", this);
+    }
+
+    private bool TryBossRewardPosition(Vector3 center, float angle, out Vector3 position)
+    {
+        // Try the closest ring first, alternating sides when the preferred spot is blocked.
+        for (float radius = 4.5f; radius <= 9f; radius += 1.5f)
+        {
+            for (int attempt = 0; attempt < 24; attempt++)
+            {
+                int step = (attempt + 1) / 2 * (attempt % 2 == 0 ? 1 : -1);
+                Vector3 offset = Quaternion.Euler(0f, angle + 15f * step, 0f) * Vector3.forward * radius;
+                if (!BossGround.TrySample(center + offset, out position) ||
+                    Mathf.Abs(position.y - center.y) > 1.5f || HasChestNear(position, 2.5f) ||
+                    Physics.CheckSphere(position + Vector3.up * 0.65f, 0.55f, ~0, QueryTriggerInteraction.Ignore))
+                    continue;
+                return true;
+            }
+        }
+
+        position = default;
+        return false;
+    }
+
+    private void SpawnChest(Vector3 position, Quaternion rotation, bool paid)
+    {
+        var instance = Instantiate(paid ? crownedPrefab : epicPrefab, position, rotation, transform);
+        var chest = instance.GetComponent<ChestInteraction>();
+        if (chest == null) chest = instance.AddComponent<ChestInteraction>();
+        chest.Initialize(this, paid);
+        MapLandmark.Track(chest, paid ? MapLandmark.Kind.Chest : MapLandmark.Kind.FreeChest);
+        locations.Add(position);
+        spawned.Add(chest);
+    }
+
     private void SpawnJackpots()
     {
         if (jackpotPrefab == null || jackpotCount == 0) return;
@@ -119,6 +171,7 @@ public sealed class ChestSpawner : MonoBehaviour
             towardPlayer.y = 0f;
             var machine = Instantiate(jackpotPrefab, position, Quaternion.LookRotation(towardPlayer), transform);
             machine.Bind(player, this, stats, run, enemies, panel);
+            MapLandmark.Track(machine, MapLandmark.Kind.Jackpot);
             locations.Add(position);
         }
     }

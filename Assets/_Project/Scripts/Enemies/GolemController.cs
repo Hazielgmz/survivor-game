@@ -272,6 +272,7 @@ public sealed class GolemController : MonoBehaviour, IDamageable, ISlowable
         else SetAnimation("Dying");
         AudioManager.PlayAt(SoundCue.EnemyDefeat, transform.position, .42f);
 
+        TryDropHealingPotion();
         var xp = player != null ? player.GetComponent<PlayerExperience>() : null;
         if (xp != null) xp.AddExperience(data.experienceReward * spawnExperienceMultiplier);
         RunStats runStats = FindAnyObjectByType<RunStats>();
@@ -282,6 +283,16 @@ public sealed class GolemController : MonoBehaviour, IDamageable, ISlowable
             runStats.AddMoneyReward(data.moneyReward * multiplier);
         }
         StartCoroutine(ReturnAfterDeath());
+    }
+
+    private void TryDropHealingPotion()
+    {
+        if (playerDamageable is not Health health || Random.Range(0, 100) >= HealingPotion.DropPercentage)
+            return;
+
+        Vector3 position = transform.position;
+        if (owner != null && owner.TryFindGround(position, out Vector3 ground)) position = ground;
+        HealingPotion.Spawn(position, health);
     }
 
     private IEnumerator ReturnAfterDeath()

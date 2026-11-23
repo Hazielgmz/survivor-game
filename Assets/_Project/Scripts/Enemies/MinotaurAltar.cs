@@ -19,6 +19,7 @@ public sealed class MinotaurAltar : MonoBehaviour, IMapInteraction
         if (portal != null) portal.gameObject.SetActive(false);
         bossName = !string.IsNullOrEmpty(summonName) ? summonName :
             bossPrefab.GetComponent<ForestEnemyVisual>() != null ? "Roble Hueco" : "Minotauro";
+        MapLandmark.Track(this, MapLandmark.Kind.Boss);
     }
     private void Update()
     {
@@ -59,6 +60,7 @@ public sealed class MinotaurAltar : MonoBehaviour, IMapInteraction
         portal.transform.position = position;
         portal.gameObject.SetActive(true);
         portal.Initialize();
+        FindAnyObjectByType<ChestSpawner>()?.SpawnBossRewards(portal.transform);
     }
     private void OnDestroy() { if (boss != null) boss.Defeated -= HandleDefeat; }
 }

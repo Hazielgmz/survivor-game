@@ -9,8 +9,7 @@ public class ProjectilePowerData : PowerData
     }
     public ProjectileData projectile;
     public LayerMask targetLayers;
-    public float targetingRange = 12, spreadAngle = 8;
-    [Min(0f)] public float projectileSpacing;
+    public float targetingRange = 12;
     public bool randomUpgrades;
     public bool guaranteedDamagePerLevel;
     public Level[] levels = new Level[ProgressionBalance.PowerLevelLimit];

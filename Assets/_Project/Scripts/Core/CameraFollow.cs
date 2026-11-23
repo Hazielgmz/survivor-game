@@ -11,8 +11,6 @@ public class CameraFollow : MonoBehaviour
     [SerializeField] private float smoothTime = 0.12f;
 
     [Header("Órbita con el mouse")]
-    [Tooltip("Si está activo, solo rota mientras mantienes el clic derecho.")]
-    [SerializeField] private bool holdRightMouseToRotate = true;
     [SerializeField] private float rotationSpeed = 3f;
     [SerializeField] private bool invertVertical = false;
     [SerializeField] private float yaw = 0f;
@@ -29,6 +27,7 @@ public class CameraFollow : MonoBehaviour
     [SerializeField] private float zoomSmoothTime = 0.1f;
     [SerializeField] private bool invertZoom = false;
 
+    private PlayerMovement playerMovement;
     private Vector3 followVelocity;
     private float currentDistance;   // distancia real, suavizada hacia 'distance'
     private float zoomVelocity;
@@ -38,6 +37,9 @@ public class CameraFollow : MonoBehaviour
     private float jackpotBlend;
     private Vector3 bossAwakeningPoint;
     private float bossAwakeningHeight, bossAwakeningBlend;
+
+    private bool CanControlCamera => target != null && Application.isFocused &&
+        !PauseManager.IsPaused && Time.timeScale > 0f;
 
     internal void SetBossAwakening(Vector3 point, float height, float blend)
     {
@@ -61,6 +63,7 @@ public class CameraFollow : MonoBehaviour
         zoomVelocity = 0f;
 
         if (target == null) return;
+        playerMovement = target.GetComponent<PlayerMovement>();
 
         // Empieza sobre el jugador, sin desplazamiento inicial.
         transform.position = target.position;
@@ -70,12 +73,12 @@ public class CameraFollow : MonoBehaviour
 
     private void Update()
     {
-        if (target == null) return;
-        if (!PauseManager.IsPaused) HandleInput();
+        if (CanControlCamera) HandleInput();
     }
 
     private void LateUpdate()
     {
+        SetCursorCaptured(CanControlCamera && playerMovement != null && playerMovement.IsMoving);
         if (target == null) return;
 
         transform.position = Vector3.SmoothDamp(
@@ -87,6 +90,20 @@ public class CameraFollow : MonoBehaviour
         ApplyCameraPose();
         ApplyJackpotPose();
         ApplyBossAwakeningPose();
+    }
+
+    private void OnDisable() => SetCursorCaptured(false);
+
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        if (!hasFocus) SetCursorCaptured(false);
+    }
+
+    private static void SetCursorCaptured(bool captured)
+    {
+        CursorLockMode lockMode = captured ? CursorLockMode.Locked : CursorLockMode.None;
+        if (Cursor.lockState != lockMode) Cursor.lockState = lockMode;
+        if (Cursor.visible == captured) Cursor.visible = !captured;
     }
 
     private void ApplyJackpotPose()
@@ -147,15 +164,12 @@ public class CameraFollow : MonoBehaviour
 
     private void HandleInput()
     {
-        ReadMouse(out Vector2 look, out float scroll, out bool rightHeld);
+        ReadMouse(out Vector2 look, out float scroll);
 
         // Órbita: mouse a la derecha gira la vista a la derecha; arriba mira hacia arriba.
-        if (!holdRightMouseToRotate || rightHeld)
-        {
-            yaw += look.x * rotationSpeed * GameSettings.CameraSensitivity;
-            float vertical = invertVertical ? look.y : -look.y;
-            pitch = Mathf.Clamp(pitch + vertical * rotationSpeed * GameSettings.CameraSensitivity, minPitch, maxPitch);
-        }
+        yaw += look.x * rotationSpeed * GameSettings.CameraSensitivity;
+        float vertical = invertVertical ? look.y : -look.y;
+        pitch = Mathf.Clamp(pitch + vertical * rotationSpeed * GameSettings.CameraSensitivity, minPitch, maxPitch);
 
         // Zoom: rueda hacia adelante acerca, hacia atrás aleja.
         if (Mathf.Abs(scroll) > 0.001f)
@@ -179,7 +193,7 @@ public class CameraFollow : MonoBehaviour
     }
 
     // Lee el mouse con el sistema de input que tenga activo el proyecto.
-    private static void ReadMouse(out Vector2 look, out float scroll, out bool rightHeld)
+    private static void ReadMouse(out Vector2 look, out float scroll)
     {
 #if ENABLE_INPUT_SYSTEM && !ENABLE_LEGACY_INPUT_MANAGER
         var mouse = Mouse.current;
@@ -187,16 +201,13 @@ public class CameraFollow : MonoBehaviour
         {
             look = Vector2.zero;
             scroll = 0f;
-            rightHeld = false;
             return;
         }
         look = mouse.delta.ReadValue() * 0.1f;   // misma escala que el Input clásico
         scroll = Mathf.Clamp(mouse.scroll.ReadValue().y, -1f, 1f);
-        rightHeld = mouse.rightButton.isPressed;
 #else
         look = new Vector2(Input.GetAxis("Mouse X"), Input.GetAxis("Mouse Y"));
         scroll = Input.mouseScrollDelta.y;
-        rightHeld = Input.GetMouseButton(1);
 #endif
     }
 }

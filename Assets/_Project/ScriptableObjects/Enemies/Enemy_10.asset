@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Enemy_10
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
   maxHealth: 48
-  moveSpeed: 2.5
+  moveSpeed: 3.36
   contactDamage: 7
   attackCooldown: 1.5
   attackRange: 1.35

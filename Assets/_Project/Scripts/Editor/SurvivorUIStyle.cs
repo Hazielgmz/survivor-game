@@ -157,23 +157,16 @@ public static class SurvivorUIStyle
     {
         foreach (var image in root.GetComponentsInChildren<Image>(true))
         {
-            if (image.transform.parent.name is not ("HealthBar" or "ExperienceBar")) continue;
+            if (image.transform.parent.name != "HealthBar") continue;
             if (image.name == "Background")
             {
                 SetPlate(image, plate);
                 image.color = Ink;
                 var bar = (RectTransform)image.transform.parent;
-                if (bar.name == "HealthBar")
-                    bar.sizeDelta = new Vector2(305, 34);
-                else
-                {
-                    bar.anchorMin = bar.anchorMax = new Vector2(.5f, 0);
-                    bar.sizeDelta = new Vector2(520, 16);
-                    bar.anchoredPosition = new Vector2(0, 24);
-                }
+                bar.sizeDelta = new Vector2(305, 34);
             }
             else if (image.name == "Fill")
-                image.color = image.transform.parent.name == "HealthBar" ? Coral : Cyan;
+                image.color = Coral;
         }
         foreach (var text in root.GetComponentsInChildren<TextMeshProUGUI>(true))
         {

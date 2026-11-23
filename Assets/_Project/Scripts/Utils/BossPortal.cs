@@ -5,7 +5,12 @@ public sealed class BossPortal : MonoBehaviour, IMapInteraction
     [SerializeField] private string nextScene = "Map2";
     private bool loading;
     private Collider player;
-    public void Initialize() { loading = false; player = null; }
+    public void Initialize()
+    {
+        loading = false;
+        player = null;
+        MapLandmark.Track(this, MapLandmark.Kind.Portal);
+    }
     private void OnTriggerStay(Collider other)
     { if (other.CompareTag("Player")) player = other; }
     private void OnTriggerExit(Collider other)

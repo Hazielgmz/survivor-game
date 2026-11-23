@@ -61,9 +61,16 @@ public class StatsPanel : MonoBehaviour
     public void Refresh()
     {
         if (stats == null) return;
+        float baseMoveSpeed = stats.CharacterData != null ? stats.CharacterData.baseStats.MoveSpeed : 0f;
+        if (baseMoveSpeed <= 0f) baseMoveSpeed = StatBlock.Default.MoveSpeed;
         for (int i = 0; i < values.Count; i++)
         {
             float value = stats.Get(rows[i].stat); string format = "0"; string suffix = "";
+            if (rows[i].stat == StatType.MoveSpeed)
+            {
+                values[i].text = (100f * value / baseMoveSpeed).ToString("0.#", CultureInfo.InvariantCulture) + "%";
+                continue;
+            }
             switch (rows[i].format)
             {
                 case StatFormat.Decimal: format="0.0"; break;

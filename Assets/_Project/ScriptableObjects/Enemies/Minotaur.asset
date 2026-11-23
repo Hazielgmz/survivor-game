@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Minotaur
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
   maxHealth: 360
-  moveSpeed: 3.2
+  moveSpeed: 3.36
   contactDamage: 18
   attackCooldown: 1.8
   attackRange: 2.1

@@ -18,9 +18,9 @@ public static class GolemAssetGenerator
     private static readonly Dictionary<string, (float hp, float speed, float damage, float cooldown, float range, float xp, int money, float unlock, float weight)> Stats =
         new Dictionary<string, (float, float, float, float, float, float, int, float, float)>
         {
-            { "Golem_01", (40f, 2.5f, 8f, 1.25f, 1.35f, 3f, 1, 0f, 1f) },
-            { "Golem_02", (85f, 2.15f, 13f, 1.45f, 1.5f, 6f, 2, 0.18f, 0.8f) },
-            { "Golem_03", (160f, 1.8f, 20f, 1.7f, 1.7f, 12f, 5, 0.42f, 0.65f) }
+            { "Golem_01", (40f, 3.36f, 8f, 1.25f, 1.35f, 3f, 1, 0f, 1f) },
+            { "Golem_02", (85f, 2.892f, 13f, 1.45f, 1.5f, 6f, 2, 0.18f, 0.8f) },
+            { "Golem_03", (160f, 2.424f, 20f, 1.7f, 1.7f, 12f, 5, 0.42f, 0.65f) }
         };
 
     [MenuItem("Tools/Enemies/Generate Golem System")]

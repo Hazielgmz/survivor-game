@@ -77,9 +77,9 @@ public sealed class LevelUpPanel : MonoBehaviour
                 cardIcons[i].sprite = icon;
                 cardIcons[i].enabled = icon != null;
                 cardBands[i].color = offer.power != null ? new Color(.97f,.70f,.26f)
-                    : offer.reserve ? new Color(.78f,.64f,.95f) : new Color(.38f,.84f,.92f);
+                    : new Color(.38f,.84f,.92f);
                 string category = offer.power != null ? (offer.newPower ? "PODER NUEVO" : "PODER")
-                    : offer.reserve ? "RESERVA" : "HERRAMIENTA";
+                    : "HERRAMIENTA";
                 cardCategories[i].text = $"[{i + 1}]  {category}";
                 RenderRank(cardRanks[i], offer.rarity, rarity);
             }
@@ -88,7 +88,7 @@ public sealed class LevelUpPanel : MonoBehaviour
                 cardNames[i].text = offer.power != null ? offer.power.displayName : offer.item.displayName;
             cardTexts[i].text=Describe(offer,rarity,styled,separateName);
             cards[i].GetComponent<UnityEngine.UI.Outline>().effectColor=rarity.color;
-            cards[i].interactable=!manager.ChoosingBanish || (offer.item!=null && !offer.reserve);
+            cards[i].interactable=!manager.ChoosingBanish || offer.item!=null;
             cards[i].onClick.RemoveAllListeners(); int index=i, generation=manager.Generation;
             cards[i].onClick.AddListener(()=>manager.Select(index,generation));
         }
@@ -98,7 +98,7 @@ public sealed class LevelUpPanel : MonoBehaviour
         refresh.interactable=session.Refreshes<balance.refreshUses;
         skip.interactable=session.Skips<balance.skipUses;
         bool hasItem=false;
-        foreach(var offer in manager.Offers) if(offer.item!=null && !offer.reserve) hasItem=true;
+        foreach(var offer in manager.Offers) if(offer.item!=null) hasItem=true;
         banish.interactable=hasItem && session.Banishes<balance.banishUses;
         continueEmpty.gameObject.SetActive(manager.Offers.Count==0);
         if(manager.Offers.Count==0) heading.text="No quedan mejoras disponibles";
@@ -125,7 +125,7 @@ public sealed class LevelUpPanel : MonoBehaviour
             }
         } else {
             int level=manager.ToolLevel(offer.item);
-            text.AppendLine(offer.reserve ? "\nMejora de reserva" : level == 0
+            text.AppendLine(level == 0
                 ? "\nNueva herramienta · Nivel 1"
                 : $"\nHerramienta · Nivel actual: {level}/{FindAnyObjectByType<PlayerInventory>().ToolLimit(offer.item)} → Nivel {level+1}");
             foreach(var mod in offer.item.GetModifiers(offer.rarity)) text.AppendLine(StatLabels.Benefit(mod));
